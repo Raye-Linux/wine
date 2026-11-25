@@ -1,0 +1,19 @@
+# Free Windows programs the compatibility bench opens. Every file is the
+# vendor's own download, checked by SHA-256 before it runs. "vendor" means
+# the hash is the one the vendor publishes; "first" means the vendor
+# publishes none, and the hash is the one measured at the first download
+# (2026-11-25). Downloads happen in the test VM only.
+#
+# id	arch	kind	url	sha256	hash	args	run	window	wait
+putty64	x64	exe	https://the.earth.li/~sgtatham/putty/0.85/w64/putty.exe	d01fdb5aae8f112526040a39b0bfb9e27d813003178645e65f8d1cfdb2a26c87	vendor	-	putty.exe	PuTTY Configuration	20
+putty32	x86	exe	https://the.earth.li/~sgtatham/putty/0.85/w32/putty.exe	4c70267ca03a00ea761ec358498b990a7221decb36eace9b7dbe6a751be0fb3b	vendor	-	putty.exe	PuTTY Configuration	20
+npp-portable	x64	zip	https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.portable.x64.zip	cbcefa34677e10fe6dd19802f7d6b3b9860cd6de62afeaae7680e09c51b47779	vendor	-	notepad++.exe	Notepad\+\+	25
+npp-setup	x64	installer	https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe	ce3267f5c4e7e42f847e00f4b20234da6150647203033cdde34a69593efc3152	vendor	/S	C:\Program Files\Notepad++\notepad++.exe	Notepad\+\+	25
+7zip	x64	installer	https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe	9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec	vendor	/S	C:\Program Files\7-Zip\7zFM.exe	7-Zip|Program Files	20
+7zip32	x86	installer	https://github.com/ip7z/7zip/releases/download/26.06/7z2606.exe	5e38f80c3752de43887e7a99ad10668c14bf64dcc929a636510b54616ea7dec7	vendor	/S	C:\Program Files (x86)\7-Zip\7zFM.exe	7-Zip|Program Files	20
+sumatra	x64	zip	https://www.sumatrapdfreader.org/dl/rel/3.6.1/SumatraPDF-3.6.1-64.zip	98b33a518d42986856d225064b0cd2d3643ecf78cbf84ab873d26cc51877a544	first	-	SumatraPDF-3.6.1-64.exe	SumatraPDF	25
+vlc	x64	zip	https://get.videolan.org/vlc/3.0.24/win64/vlc-3.0.24-win64.zip	fcf30850371ad10c9373cc4f0f4501e7dee49e3e9ae9f20c72fb2661a1ca6323	vendor	-	vlc-3.0.24/vlc.exe	VLC media player	40
+procexp64	x64	exe	https://live.sysinternals.com/procexp64.exe	425c773cf1ae99f79616493cbd60c2b7fa9941ff5854ea0d71b2549d59703429	first	-accepteula	procexp64.exe	^Process Explorer - Sysinternals	30
+audacity-msi	x64	msi	https://github.com/audacity/audacity/releases/download/Audacity-4.0.2/audacity-win-4.0.2-x86_64.msi	ff6cad670befee96fee563056965fa5e17bfa8c7ea3aba10c461c18799409e22	vendor	/qn	C:\Program Files\Audacity 4\bin\Audacity4.exe	Audacity	60
+obsidian	x64	installer	https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe	218c7d30acc065355ce94719dd996d5e2a2347cde3811ea5dc29380583f02b58	vendor	/S	C:\users\testr\AppData\Local\Programs\Obsidian\Obsidian.exe	Obsidian	60
+screentogif	x64	zip	https://github.com/NickeManarin/ScreenToGif/releases/download/2.43.2/ScreenToGif.2.43.2.Portable.x64.zip	42a0b53d67ecae22698b4881ffb2c9c7a9049663f5fbdd2edb779e1971000664	vendor	-	ScreenToGif.exe	ScreenToGif	45
