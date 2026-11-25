@@ -1,0 +1,99 @@
+Subject: powershell: a question it cannot answer takes the else branch
+
+Installers made with electron-builder ask PowerShell whether their
+program is running (if (...) { exit 0 } else { exit 1 }). The stub said 0
+to everything, so they believed it was and quit with code 2 before
+installing anything (Obsidian, measured). The stub now returns the exit
+code of the else branch of such a command.
+---
+diff --git a/programs/powershell/main.c b/programs/powershell/main.c
+index 25a4d13..e1ab5ff 100644
+--- a/programs/powershell/main.c
++++ b/programs/powershell/main.c
+@@ -20,6 +20,57 @@
+ 
+ WINE_DEFAULT_DEBUG_CHANNEL(powershell);
+ 
++/* raye: begin else-branch */
++/* Installers often ask PowerShell a yes or no question and read the
++ * answer from the exit code:  if (<test>) { exit 0 } else { exit 1 }.
++ * This stub cannot evaluate <test>. Answering 0 to all of them says yes
++ * to every question: electron-builder installers then believe their
++ * program is already running and give up with exit code 2. A question
++ * the stub cannot answer takes the else branch instead. Returns that
++ * branch's exit code, or -1 when the command has no such else. */
++static WCHAR raye_lower(WCHAR c)
++{
++    return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : c;
++}
++
++static int raye_space(WCHAR c)
++{
++    return c == ' ' || c == '\t' || c == '\r' || c == '\n';
++}
++
++static int raye_word(const WCHAR *s, const char *w)
++{
++    while (*w)
++        if (raye_lower(*s++) != (WCHAR)*w++) return 0;
++    return 1;
++}
++
++static int raye_else_exit_code(const WCHAR *s)
++{
++    const WCHAR *p, *last = NULL;
++    int code;
++
++    for (p = s; *p; p++)
++        if (raye_word(p, "else") && (p == s || raye_space(p[-1]) || p[-1] == '}'))
++            last = p;
++    if (!last) return -1;
++    p = last + 4;
++    while (raye_space(*p)) p++;
++    if (*p++ != '{') return -1;
++    while (raye_space(*p)) p++;
++    if (!raye_word(p, "exit")) return -1;
++    p += 4;
++    if (!raye_space(*p)) return -1;
++    while (raye_space(*p)) p++;
++    if (*p < '0' || *p > '9') return -1;
++    for (code = 0; *p >= '0' && *p <= '9' && code < 100000; p++)
++        code = code * 10 + (*p - '0');
++    while (raye_space(*p)) p++;
++    if (*p != '}') return -1;
++    return code;
++}
++/* raye: end else-branch */
++
+ int __cdecl wmain(int argc, WCHAR *argv[])
+ {
+     int i;
+@@ -28,6 +79,28 @@ int __cdecl wmain(int argc, WCHAR *argv[])
+     for (i = 0; i < argc; i++)
+     {
+         WINE_FIXME("argv[%d] %s\n", i, wine_dbgstr_w(argv[i]));
++        if ((!wcsicmp(argv[i], L"-command") || !wcsicmp(argv[i], L"-c")) && i < argc - 1 &&
++            wcscmp(argv[i + 1], L"-"))
++        {
++            WCHAR command[8192];
++            const WCHAR *a;
++            int code, j, n = 0, max = sizeof(command) / sizeof(command[0]) - 1;
++
++            for (j = i + 1; j < argc && n < max; j++)
++            {
++                if (n) command[n++] = ' ';
++                for (a = argv[j]; *a && n < max; a++) command[n++] = *a;
++            }
++            command[n] = 0;
++            code = raye_else_exit_code(command);
++            if (code >= 0)
++            {
++                WINE_FIXME("cannot evaluate %s, answering with its else branch: %d\n",
++                           wine_dbgstr_w(command), code);
++                return code;
++            }
++            break;
++        }
+         if (!wcsicmp(argv[i], L"-command") && i < argc - 1 && !wcscmp(argv[i + 1], L"-"))
+         {
+             char command[4096], *p;
