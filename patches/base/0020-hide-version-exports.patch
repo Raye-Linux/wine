@@ -11,7 +11,7 @@ registry says. Off by default: nothing changes for other programs.
 diff --git a/dlls/ntdll/loader.c b/dlls/ntdll/loader.c
 --- a/dlls/ntdll/loader.c
 +++ b/dlls/ntdll/loader.c
-@@ -98,6 +98,7 @@
+@@ -98,6 +98,7 @@ static UNICODE_STRING system_dll_path; /* path to search for system dependency d
  static DWORD default_search_flags;  /* default flags set by LdrSetDefaultDllDirectories */
  static WCHAR *default_load_path;    /* default dll search path */
  static HANDLE known_dlls_ntdir;  /* NT directory containing known dlls sections */
@@ -19,7 +19,7 @@ diff --git a/dlls/ntdll/loader.c b/dlls/ntdll/loader.c
  
  struct dll_dir_entry
  {
-@@ -2060,6 +2061,14 @@
+@@ -2052,6 +2053,14 @@ NTSTATUS WINAPI LdrUnlockLoaderLock( ULONG flags, ULONG_PTR magic )
  }
  
  
@@ -34,15 +34,19 @@ diff --git a/dlls/ntdll/loader.c b/dlls/ntdll/loader.c
  /******************************************************************
   *		LdrGetProcedureAddress  (NTDLL.@)
   */
-@@ -2080,6 +2089,7 @@
-     {
-         void *proc = name ? find_named_export( module, exports, exp_size, name->Buffer, -1, NULL, wm, TRUE )
-                           : find_ordinal_export( module, exports, exp_size, ord - exports->Base, NULL, wm, TRUE );
-+        if (is_hidden_export( proc )) proc = NULL;
-         if (proc)
-         {
-             *address = proc;
-@@ -4223,6 +4233,81 @@
+@@ -2072,6 +2081,11 @@ NTSTATUS WINAPI LdrGetProcedureAddress(HMODULE module, const ANSI_STRING *name,
+             ret = find_named_export( &context, name->Buffer, -1, (FARPROC *)address );
+         else
+             ret = find_ordinal_export( &context, ord - context.exports->Base, (FARPROC *)address );
++        if (!ret && is_hidden_export( *address ))
++        {
++            *address = NULL;
++            ret = STATUS_PROCEDURE_NOT_FOUND;
++        }
+ 
+         if (ret) WARN( "%s (ordinal %lu) not found in %s\n", debugstr_a(name ? name->Buffer : NULL),
+                        ord, debugstr_us(&context.importer->ldr.FullDllName) );
+@@ -4208,6 +4222,81 @@ static void load_global_options(void)
      }
  }
  
@@ -124,7 +128,7 @@ diff --git a/dlls/ntdll/loader.c b/dlls/ntdll/loader.c
  static BOOL needs_elevation(void)
  {
      ACTIVATION_CONTEXT_RUN_LEVEL_INFORMATION run_level;
-@@ -4490,6 +4575,7 @@
+@@ -4475,6 +4564,7 @@ void loader_init( CONTEXT *context, void **entry )
  
          init_user_process_params();
          load_global_options();
@@ -135,7 +139,7 @@ diff --git a/dlls/ntdll/loader.c b/dlls/ntdll/loader.c
 diff --git a/dlls/ntdll/ntdll_misc.h b/dlls/ntdll/ntdll_misc.h
 --- a/dlls/ntdll/ntdll_misc.h
 +++ b/dlls/ntdll/ntdll_misc.h
-@@ -106,6 +106,10 @@
+@@ -106,6 +106,10 @@ static inline TEB64 *NtCurrentTeb64(void) { return NULL; }
  static inline TEB64 *NtCurrentTeb64(void) { return (TEB64 *)NtCurrentTeb()->GdiBatchCount; }
  #endif
  

@@ -77,7 +77,11 @@ class Patch(unittest.TestCase):
         code = added("dlls/ntdll/loader.c")
         for name in HIDDEN:
             self.assertIn("(const void *)" + name, code)
-        self.assertIn("if (is_hidden_export( proc )) proc = NULL;", code)
+        # since 11.22 the lookup returns a status and fills *address: a
+        # hidden export must come back as "not found", never as an address
+        self.assertRegex(code, r"if \(!ret && is_hidden_export\( \*address \)\)")
+        self.assertIn("*address = NULL;", code)
+        self.assertIn("ret = STATUS_PROCEDURE_NOT_FOUND;", code)
         # read once, at process start, before any program code runs
         self.assertIn("load_hide_exports_option();", code)
 
