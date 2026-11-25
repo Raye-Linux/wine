@@ -5,7 +5,6 @@ tools/po-rename.py and tools/names-fr.tsv. Other languages fall back to
 the new English text.
 ---
 diff --git a/po/fr.po b/po/fr.po
-index 5926147..4c46fed 100644
 --- a/po/fr.po
 +++ b/po/fr.po
 @@ -166,27 +166,17 @@ msgid "Comments:"
@@ -289,7 +288,7 @@ index 5926147..4c46fed 100644
  
  #: dlls/shell32/shell32.rc:153
  msgid "Trash"
-@@ -13598,8 +13575,8 @@ msgid "&Close\tAlt+F4"
+@@ -13664,8 +13641,8 @@ msgid "&Close\tAlt+F4"
  msgstr "&Fermer\tAlt+F4"
  
  #: dlls/user32/user32.rc:38
@@ -300,7 +299,7 @@ index 5926147..4c46fed 100644
  
  #: dlls/user32/user32.rc:49
  msgid "&Close\tCtrl+F4"
-@@ -13984,8 +13961,9 @@ msgstr "Erreur d'exécution Microsoft VBScript"
+@@ -14050,8 +14027,9 @@ msgstr "Erreur d'exécution Microsoft VBScript"
  
  #: dlls/winemac.drv/winemac.rc:32 programs/wineboot/wineboot.rc:42
  #: programs/winecfg/winecfg.rc:144
@@ -312,7 +311,7 @@ index 5926147..4c46fed 100644
  
  #: dlls/winemac.drv/winemac.rc:33
  msgid "Hide %@"
-@@ -14778,8 +14756,8 @@ msgstr ""
+@@ -14844,8 +14822,8 @@ msgstr ""
  "connecté au réseau."
  
  #: dlls/winmm/winmm.rc:136
@@ -323,7 +322,7 @@ index 5926147..4c46fed 100644
  
  #: dlls/winmm/winmm.rc:137
  msgid "Volume"
-@@ -15481,7 +15459,7 @@ msgid ""
+@@ -15547,7 +15525,7 @@ msgid ""
  "where <variable> and <value> are character strings. There must be no space\n"
  "before the equals sign, nor can the variable name have embedded spaces.\n"
  "\n"
@@ -332,7 +331,7 @@ index 5926147..4c46fed 100644
  "into the Win32 environment, there will generally therefore be many more\n"
  "values than in a native Win32 implementation. Note that it is not possible\n"
  "to affect the operating system environment from within cmd.\n"
-@@ -15497,7 +15475,7 @@ msgstr ""
+@@ -15563,7 +15541,7 @@ msgstr ""
  "où <variable> et <valeur> sont des chaînes de caractères. Il ne peut y\n"
  "avoir aucun espace avant le signe « = », ni dans <variable>.\n"
  "\n"
@@ -341,7 +340,7 @@ index 5926147..4c46fed 100644
  "Win32, il y aura par conséquent généralement bien plus de valeurs que dans\n"
  "un système Win32 natif. Notez qu'il n'est pas possible de modifier\n"
  "l'environnement du système d'exploitation dans cmd.\n"
-@@ -15598,7 +15576,7 @@ msgid ""
+@@ -15664,7 +15642,7 @@ msgid ""
  "VERIFY OFF\tClear the flag.\n"
  "VERIFY\t\tDisplays ON or OFF as appropriate.\n"
  "\n"
@@ -350,7 +349,7 @@ index 5926147..4c46fed 100644
  msgstr ""
  "VERIFY est utilisé pour positionner, effacer ou tester l'indicateur de\n"
  "vérification. Les formes suivantes sont correctes :\n"
-@@ -15607,7 +15585,7 @@ msgstr ""
+@@ -15673,7 +15651,7 @@ msgstr ""
  "VERIFY OFF\tEfface l'indicateur.\n"
  "VERIFY\t\tAffiche l'état ON ou OFF de l'indicateur.\n"
  "\n"
@@ -359,7 +358,7 @@ index 5926147..4c46fed 100644
  
  #: programs/cmd/cmd.rc:253
  msgid "VER displays the version of cmd you are running.\n"
-@@ -15960,8 +15938,8 @@ msgid "Press any key to continue... "
+@@ -16026,8 +16004,8 @@ msgid "Press any key to continue... "
  msgstr "Appuyez sur une touche pour continuer... "
  
  #: programs/cmd/cmd.rc:392
@@ -370,7 +369,7 @@ index 5926147..4c46fed 100644
  
  #: programs/cmd/cmd.rc:393
  msgid "Microsoft Windows %1!S!\n"
-@@ -16256,8 +16234,8 @@ msgid "Usage: dxdiag [/whql:off | /whql:on] [/t filename | /x filename]"
+@@ -16322,8 +16300,8 @@ msgid "Usage: dxdiag [/whql:off | /whql:on] [/t filename | /x filename]"
  msgstr "Usage : dxdiag [/whql:off | /whql:on] [/t fichier | /x fichier]"
  
  #: programs/explorer/explorer.rc:32
@@ -381,7 +380,7 @@ index 5926147..4c46fed 100644
  
  #: programs/explorer/explorer.rc:34
  msgid "Start"
-@@ -16280,13 +16258,6 @@ msgid ""
+@@ -16346,13 +16324,6 @@ msgid ""
  "Are you sure you want to close all programs and exit the virtual desktop?"
  msgstr "Voulez-vous réellement supprimer ces valeurs ?"
  
@@ -395,7 +394,7 @@ index 5926147..4c46fed 100644
  #: programs/findstr/findstr.rc:28
  #, fuzzy
  #| msgid "Use c&onnection string"
-@@ -17136,10 +17107,10 @@ msgstr "Activer les connexions à &distance (Win95 uniquement)"
+@@ -17202,10 +17173,10 @@ msgstr "Activer les connexions à &distance (Win95 uniquement)"
  #: programs/oleview/oleview.rc:173
  msgid ""
  "These settings change only registry values.\n"
@@ -408,7 +407,7 @@ index 5926147..4c46fed 100644
  
  #: programs/oleview/oleview.rc:180
  msgid "Default Interface Viewer"
-@@ -17202,8 +17173,8 @@ msgid "Change machine wide Distributed COM settings"
+@@ -17268,8 +17239,8 @@ msgid "Change machine wide Distributed COM settings"
  msgstr "Modifier les paramètres COM distribués de niveau système"
  
  #: programs/oleview/oleview.rc:108
@@ -419,7 +418,7 @@ index 5926147..4c46fed 100644
  
  #: programs/oleview/oleview.rc:109
  msgid "Quit the application. Prompts to save changes"
-@@ -18818,12 +18789,12 @@ msgstr "Modification de la valeur QWORD"
+@@ -18884,12 +18855,12 @@ msgstr "Modification de la valeur QWORD"
  
  #: programs/regsvr32/regsvr32.rc:33
  msgid ""
@@ -434,7 +433,7 @@ index 5926147..4c46fed 100644
  "\n"
  "Fournit des services d'enregistrement de DLL.\n"
  "\n"
-@@ -18905,7 +18876,6 @@ msgid "regsvr32: Successfully uninstalled DLL '%1'\n"
+@@ -18971,7 +18942,6 @@ msgid "regsvr32: Successfully uninstalled DLL '%1'\n"
  msgstr "regsvr32 : DLL « %1 » désinstallée avec succès\n"
  
  #: programs/start/start.rc:56
@@ -442,7 +441,7 @@ index 5926147..4c46fed 100644
  #| msgid ""
  #| "Start a program, or open a document in the program normally used for "
  #| "files\n"
-@@ -18960,11 +18930,11 @@ msgid ""
+@@ -19026,11 +18996,11 @@ msgid ""
  "/node n        Start the program on the specified NUMA node.\n"
  "/affinity mask Start the program with the specified affinity mask.\n"
  "/machine arch  Force using a specific architecture (x86,arm,amd64,arm64).\n"
@@ -459,7 +458,7 @@ index 5926147..4c46fed 100644
  "/ProgIDOpen    Open a document using the specified progID.\n"
  "/?             Display this help and exit.\n"
  msgstr ""
-@@ -18996,7 +18966,7 @@ msgstr ""
+@@ -19062,7 +19032,7 @@ msgstr ""
  "                 son code de sortie.\n"
  "/unix            Interpréter fichier_programme ou fichier_document comme un\n"
  "                 chemin Unix.\n"
@@ -468,7 +467,7 @@ index 5926147..4c46fed 100644
  "/ProgIDOpen      Ouvrir un document via le programme identifié par progID.\n"
  "/?               Afficher cette aide et se terminer.\n"
  
-@@ -19968,8 +19938,8 @@ msgid ""
+@@ -20034,8 +20004,8 @@ msgid ""
  msgstr ""
  
  #: programs/uninstaller/uninstaller.rc:29
@@ -479,7 +478,7 @@ index 5926147..4c46fed 100644
  
  #: programs/uninstaller/uninstaller.rc:30
  msgid ""
-@@ -19998,14 +19968,14 @@ msgstr "uninstaller : option [%1] invalide\n"
+@@ -20064,14 +20034,14 @@ msgstr "uninstaller : option [%1] invalide\n"
  
  #: programs/uninstaller/uninstaller.rc:35
  msgid ""
@@ -498,7 +497,7 @@ index 5926147..4c46fed 100644
  "\n"
  
  #: programs/uninstaller/uninstaller.rc:43
-@@ -20015,7 +19985,7 @@ msgid ""
+@@ -20081,7 +20051,7 @@ msgid ""
  "\n"
  "Options:\n"
  "  --help\t    Display this information.\n"
@@ -507,7 +506,7 @@ index 5926147..4c46fed 100644
  "  --remove {GUID}   Uninstall the specified application.\n"
  "\t\t    Use '--list' to determine the application GUID.\n"
  "  [no option]       Launch the graphical version of this program.\n"
-@@ -20026,8 +19996,8 @@ msgstr ""
+@@ -20092,8 +20062,8 @@ msgstr ""
  "\n"
  "Options :\n"
  "  --help\t    Afficher ces informations.\n"
@@ -518,7 +517,7 @@ index 5926147..4c46fed 100644
  "  --remove {GUID}   Désinstaller l'application spécifiée.\n"
  "\t\t    Utilisez « --list » pour déterminer le GUID de l'application.\n"
  "  [aucune option]   Lancer la version graphique de ce programme.\n"
-@@ -20078,10 +20048,8 @@ msgstr ""
+@@ -20144,10 +20114,8 @@ msgstr ""
  "Si vous l'arrêtez, vous pouvez perdre toutes les données non enregistrées."
  
  #: programs/wineboot/wineboot.rc:46
@@ -531,7 +530,7 @@ index 5926147..4c46fed 100644
  
  #: programs/winecfg/winecfg.rc:147
  msgid ""
-@@ -20113,14 +20081,13 @@ msgstr "Paramètres des applications"
+@@ -20179,14 +20147,13 @@ msgstr "Paramètres des applications"
  
  #: programs/winecfg/winecfg.rc:161
  msgid ""
@@ -552,7 +551,7 @@ index 5926147..4c46fed 100644
  
  #: programs/winecfg/winecfg.rc:165
  msgid "Add appli&cation..."
-@@ -20173,12 +20140,12 @@ msgstr "Remplacement de DLL"
+@@ -20239,12 +20206,12 @@ msgstr "Remplacement de DLL"
  #: programs/winecfg/winecfg.rc:198
  msgid ""
  "Dynamic Link Libraries can be specified individually to be either builtin "
@@ -568,7 +567,7 @@ index 5926147..4c46fed 100644
  "utilisée par un programme."
  
  #: programs/winecfg/winecfg.rc:200
-@@ -20206,8 +20173,8 @@ msgid "Load order"
+@@ -20272,8 +20239,8 @@ msgid "Load order"
  msgstr "Ordre de chargement"
  
  #: programs/winecfg/winecfg.rc:215
@@ -579,7 +578,7 @@ index 5926147..4c46fed 100644
  
  #: programs/winecfg/winecfg.rc:216
  msgid "&Native (Windows)"
-@@ -20392,8 +20359,8 @@ msgid "About"
+@@ -20458,8 +20425,8 @@ msgid "About"
  msgstr "À propos"
  
  #: programs/winecfg/winecfg.rc:43
@@ -590,7 +589,7 @@ index 5926147..4c46fed 100644
  
  #: programs/winecfg/winecfg.rc:45
  msgid "Theme files (*.msstyles; *.theme)"
-@@ -20412,8 +20379,8 @@ msgid "Links to"
+@@ -20478,8 +20445,8 @@ msgid "Links to"
  msgstr "Pointe vers"
  
  #: programs/winecfg/winecfg.rc:44
@@ -601,7 +600,7 @@ index 5926147..4c46fed 100644
  
  #: programs/winecfg/winecfg.rc:83
  msgid "Selected driver: %s"
-@@ -20500,8 +20467,8 @@ msgid "Default Settings"
+@@ -20566,8 +20533,8 @@ msgid "Default Settings"
  msgstr "Paramètres par défaut"
  
  #: programs/winecfg/winecfg.rc:61
@@ -612,7 +611,7 @@ index 5926147..4c46fed 100644
  
  #: programs/winecfg/winecfg.rc:62
  msgid "Use global settings"
-@@ -20705,10 +20672,10 @@ msgstr "Barre de menu"
+@@ -20771,10 +20738,10 @@ msgstr "Barre de menu"
  
  #: programs/wineconsole/wineconsole.rc:29
  msgid ""
@@ -625,7 +624,7 @@ index 5926147..4c46fed 100644
  "La commande est invalide.\n"
  
  #: programs/winedbg/winedbg.rc:51 programs/winedbg/winedbg.rc:38
-@@ -20725,14 +20692,11 @@ msgstr ""
+@@ -20791,14 +20758,13 @@ msgstr ""
  
  #: programs/winedbg/winedbg.rc:60
  msgid ""
@@ -633,18 +632,20 @@ index 5926147..4c46fed 100644
 -"may want to check the <a href=\"https://appdb.winehq.org\">Application "
 -"Database</a> for tips about running this application."
 +"This can be caused by a problem in the program, or by a part of Windows that "
-+"Raye does not provide yet."
++"Raye does not provide yet. <a href=\"https://rayelinux.com/en/windows-"
++"programs/#missing\">See what you can try</a>."
  msgstr ""
 -"Cela peut être causé par une erreur dans le programme ou un défaut dans "
 -"Wine. Vous pouvez consulter la <a href=\"https://appdb.winehq.org\">base de "
 -"données d'applications</a> pour obtenir des conseils sur la façon d'exécuter "
 -"cette application."
 +"Cela peut venir d'un problème dans le programme, ou d'une partie de Windows "
-+"que Raye ne fournit pas encore."
++"que Raye ne fournit pas encore. <a href=\"https://rayelinux.com/programmes-"
++"windows/#missing\">Voir ce que vous pouvez essayer</a>."
  
  #: programs/winedbg/winedbg.rc:63
  msgid "Show &Details"
-@@ -20744,24 +20708,18 @@ msgstr "Détails de l'erreur du programme"
+@@ -20810,24 +20776,18 @@ msgstr "Détails de l'erreur du programme"
  
  #: programs/winedbg/winedbg.rc:75
  msgid ""
@@ -676,7 +677,7 @@ index 5926147..4c46fed 100644
  
  #: programs/winedbg/winedbg.rc:41
  msgid "(unidentified)"
-@@ -20853,8 +20811,8 @@ msgid "Tile &Vertically\tCtrl+F4"
+@@ -20919,8 +20879,8 @@ msgid "Tile &Vertically\tCtrl+F4"
  msgstr "Arranger &verticalement\tCtrl+F4"
  
  #: programs/winefile/winefile.rc:84
@@ -687,7 +688,7 @@ index 5926147..4c46fed 100644
  
  #: programs/winefile/winefile.rc:121
  msgid "Select destination"
-@@ -20930,8 +20888,8 @@ msgid "Error while selecting new font."
+@@ -20996,8 +20956,8 @@ msgid "Error while selecting new font."
  msgstr "Erreur lors de la sélection de la nouvelle police."
  
  #: programs/winefile/winefile.rc:96
@@ -698,7 +699,7 @@ index 5926147..4c46fed 100644
  
  #: programs/winefile/winefile.rc:98
  msgid "root fs"
-@@ -20994,8 +20952,8 @@ msgid "&Fastest Times"
+@@ -21060,8 +21020,8 @@ msgid "&Fastest Times"
  msgstr "Meilleurs &temps"
  
  #: programs/winemine/winemine.rc:54
@@ -709,7 +710,7 @@ index 5926147..4c46fed 100644
  
  #: programs/winemine/winemine.rc:61
  msgid "Fastest Times"
-@@ -21042,6 +21000,7 @@ msgid "Columns"
+@@ -21108,6 +21068,7 @@ msgid "Columns"
  msgstr "Colonnes"
  
  #: programs/winemine/winemine.rc:94
@@ -717,7 +718,7 @@ index 5926147..4c46fed 100644
  msgid "Mines"
  msgstr "Mines"
  
-@@ -21049,10 +21008,6 @@ msgstr "Mines"
+@@ -21115,10 +21076,6 @@ msgstr "Mines"
  msgid "All results will be lost. Are you sure?"
  msgstr "Tous les résultats seront perdus. Êtes-vous sûr ?"
  
@@ -728,7 +729,7 @@ index 5926147..4c46fed 100644
  #: programs/winemine/winemine.rc:31
  msgid "Nobody"
  msgstr "Anonyme"
-@@ -21098,8 +21053,8 @@ msgid "&Help on help\tF1"
+@@ -21164,8 +21121,8 @@ msgid "&Help on help\tF1"
  msgstr "&Utiliser l'aide\tF1"
  
  #: programs/winhlp32/winhlp32.rc:59
@@ -739,7 +740,7 @@ index 5926147..4c46fed 100644
  
  #: programs/winhlp32/winhlp32.rc:67
  msgid "Annotation..."
-@@ -21117,10 +21072,6 @@ msgstr "Index"
+@@ -21183,10 +21140,6 @@ msgstr "Index"
  msgid "Search"
  msgstr "Recherche"
  
@@ -750,7 +751,7 @@ index 5926147..4c46fed 100644
  #: programs/winhlp32/winhlp32.rc:86
  msgid "Error while reading the help file `%s'"
  msgstr "Erreur lors de la lecture du fichier d'aide « %s »"
-@@ -21294,8 +21245,8 @@ msgid "&Pale yellow\tCtrl+2"
+@@ -21360,8 +21313,8 @@ msgid "&Pale yellow\tCtrl+2"
  msgstr "&Jaune pâle\tCtrl+2"
  
  #: programs/wordpad/wordpad.rc:104
