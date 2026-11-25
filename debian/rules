@@ -89,6 +89,10 @@ override_dh_auto_install:
 	# say plainly why a Store app can't open
 	install -D -m 755 release/windows/raye-windows-package \
 		$(STAGE)/usr/bin/raye-windows-package
+	# what a .exe or .msi is (processor, installer, quiet switches), read
+	# from its headers before anything runs it
+	install -D -m 755 release/windows/raye-windows-inspect \
+		$(STAGE)/usr/bin/raye-windows-inspect
 	install -D -m 644 release/windows/org.raye.windows.package.desktop \
 		$(STAGE)/usr/share/applications/org.raye.windows.package.desktop
 	install -d $(STAGE)/usr/share/raye/windows-titles \

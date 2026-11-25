@@ -1,0 +1,184 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Says what a Windows program file is before anything runs it.
+
+    raye-windows-inspect FILE        JSON on standard output
+    raye-windows-inspect --text FILE one plain sentence
+
+Nothing in the file is executed: the headers are read as bytes. What it
+reports, for a .exe:
+
+- the processor it is built for (x86, x64, arm64), so a 64-bit only
+  program is not offered on a 32-bit layer, and an ARM-only one is
+  refused before the download finishes rather than after;
+- whether it is a window program or a console one, and whether it is a
+  .NET program;
+- the installer it was made with, when it is one Raye knows (NSIS, Inno
+  Setup, WiX bundle, InstallShield, 7-Zip archive), and the switches
+  that install it without questions. An installer's own processor is not
+  that of the program it installs (32-bit NSIS and Inno stubs install
+  64-bit programs), so for an installer only the installer is named.
+
+For a .msi it says so, and how it installs quietly. Anything else is
+"unknown", never a guess.
+
+Exit status: 0 read, 1 not a Windows program, 2 could not read the file.
+"""
+import json
+import os
+import struct
+import sys
+
+MACHINES = {0x14C: "x86", 0x8664: "x64", 0xAA64: "arm64", 0x1C4: "arm", 0x200: "ia64"}
+SUBSYSTEMS = {2: "window", 3: "console"}
+OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+# How much of the program image and of what follows it is read. The
+# markers sit in the resources (inside the image) or at the start of the
+# data appended after it; neither needs the hundreds of megabytes a
+# large installer carries.
+IMAGE_CAP = 16 << 20
+OVERLAY_READ = 1 << 20
+
+# (installer, marker found in the image or the overlay, quiet switches)
+INSTALLERS = (
+    ("nsis", (b"NullsoftInst", b"Nullsoft.NSIS"), ["/S"]),
+    ("inno", (b"Inno Setup Setup Data", b"JR.Inno.Setup", b"InnoSetupLdrWindow"),
+     ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"]),
+    ("wix-burn", (b".wixburn",), ["/quiet", "/norestart"]),
+    ("installshield", (b"InstallShield",), None),
+    ("7zip-sfx", (b"7z\xbc\xaf\x27\x1c",), ["-y"]),
+)
+LABELS = {
+    "nsis": "an NSIS installer",
+    "inno": "an Inno Setup installer",
+    "wix-burn": "a WiX installer bundle",
+    "installshield": "an InstallShield installer",
+    "7zip-sfx": "a self-extracting 7-Zip archive",
+    "msi": "a Windows Installer package (.msi)",
+}
+
+
+class NotWindows(Exception):
+    pass
+
+
+def read_pe(f, size):
+    """Header facts and the byte ranges worth searching."""
+    f.seek(0)
+    dos = f.read(64)
+    if len(dos) < 64 or dos[:2] != b"MZ":
+        raise NotWindows("no MZ header")
+    pe_at = struct.unpack_from("<I", dos, 0x3C)[0]
+    if pe_at + 24 > size:
+        raise NotWindows("the PE header is past the end of the file")
+    f.seek(pe_at)
+    head = f.read(24)
+    if head[:4] != b"PE\0\0":
+        raise NotWindows("an MZ file without a PE header (a DOS program)")
+    machine, nsections, _, _, _, opt_size, chars = struct.unpack_from("<HHIIIHH", head, 4)
+    opt = f.read(opt_size)
+    if len(opt) < 72:
+        raise NotWindows("the optional header is cut short")
+    magic = struct.unpack_from("<H", opt, 0)[0]
+    if magic not in (0x10B, 0x20B):
+        raise NotWindows("unknown optional header")
+    subsystem = struct.unpack_from("<H", opt, 68)[0]
+    dirs_at, ndirs_at = (96, 92) if magic == 0x10B else (112, 108)
+    ndirs = struct.unpack_from("<I", opt, ndirs_at)[0] if len(opt) >= ndirs_at + 4 else 0
+    clr = False
+    if ndirs > 14 and len(opt) >= dirs_at + 15 * 8:
+        rva, length = struct.unpack_from("<II", opt, dirs_at + 14 * 8)
+        clr = rva != 0 and length != 0
+    sections = []
+    for _ in range(nsections):
+        s = f.read(40)
+        if len(s) < 40:
+            break
+        name = s[:8].rstrip(b"\0")
+        raw_size, raw_at = struct.unpack_from("<II", s, 16)
+        sections.append((name, raw_at, raw_size))
+    image_end = max([a + n for _, a, n in sections] or [f.tell()])
+    return {
+        "machine": MACHINES.get(machine, "0x%x" % machine),
+        "bits": 64 if magic == 0x20B else 32,
+        "subsystem": SUBSYSTEMS.get(subsystem, "other"),
+        "dll": bool(chars & 0x2000),
+        "dotnet": clr,
+        "sections": [n.decode("ascii", "replace") for n, _, _ in sections],
+        "image_end": image_end,
+    }
+
+
+def find_installer(f, size, pe):
+    names = set(pe["sections"])
+    f.seek(0)
+    image = f.read(min(pe["image_end"], IMAGE_CAP))
+    overlay = b""
+    if pe["image_end"] < size:
+        f.seek(pe["image_end"])
+        overlay = f.read(OVERLAY_READ)
+    for kind, markers, quiet in INSTALLERS:
+        for m in markers:
+            if m.decode("latin-1") in names or m in image or m in overlay:
+                return kind, quiet
+    return None, None
+
+
+def inspect(path):
+    size = os.path.getsize(path)
+    with open(path, "rb") as f:
+        start = f.read(8)
+        if start == OLE:
+            if path.lower().endswith(".msi"):
+                return {"file": path, "type": "msi", "machine": None, "installer": "msi",
+                        "quiet": ["msiexec", "/i", path, "/qn", "/norestart"],
+                        "runs": True, "why": None}
+            raise NotWindows("an Office or other compound document, not a program")
+        pe = read_pe(f, size)
+        kind, quiet = find_installer(f, size, pe)
+    runs, why = True, None
+    if pe["machine"] in ("arm", "arm64", "ia64"):
+        runs, why = False, "it is built for %s processors only" % pe["machine"].upper()
+    elif pe["dll"]:
+        runs, why = False, "it is a library (DLL), not a program"
+    return {"file": path, "type": "dll" if pe["dll"] else "exe", "machine": pe["machine"],
+            "bits": pe["bits"], "subsystem": pe["subsystem"], "dotnet": pe["dotnet"],
+            "installer": kind, "quiet": quiet, "runs": runs, "why": why}
+
+
+def sentence(info):
+    if info["type"] == "dll":
+        return "This is a library (DLL), not a program: it can't be opened on its own."
+    if not info["runs"]:
+        return "This program can't run on Raye: %s." % info["why"]
+    what = LABELS.get(info["installer"])
+    if what:
+        # an installer's own processor says little about what it puts on
+        # the disk: NSIS and Inno stubs are 32-bit for 64-bit programs
+        return "This is %s%s." % (what, "; it can install without questions" if info["quiet"] else "")
+    arch = {"x64": "64-bit", "x86": "32-bit"}.get(info["machine"], info["machine"])
+    kind = "console program" if info["subsystem"] == "console" else "program"
+    return "This is a %s Windows %s%s." % (arch, kind, " (.NET)" if info["dotnet"] else "")
+
+
+def main(argv):
+    text = "--text" in argv
+    args = [a for a in argv if a != "--text"]
+    if len(args) != 1:
+        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        return 2
+    try:
+        info = inspect(args[0])
+    except NotWindows as e:
+        print(json.dumps({"file": args[0], "type": None, "why": str(e)}) if not text
+              else "This is not a Windows program (%s)." % e)
+        return 1
+    except OSError as e:
+        print("raye-windows-inspect: %s" % e, file=sys.stderr)
+        return 2
+    print(sentence(info) if text else json.dumps(info))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
