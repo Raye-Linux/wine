@@ -1,3 +1,17 @@
+raye-wine (11.22-1~raye2) resolute; urgency=medium
+
+  * Windows programs run on Wine 11.22: newer locale data, address space
+    randomization, better Tahoma, and 34 fixes from the release.
+  * Installers built with electron-builder (Obsidian and many others)
+    install again instead of quitting at once.
+  * When a Windows program crashes, the message now links to a page that
+    says what you can try, in English and French.
+  * New raye-windows-inspect command: says whether a .exe or .msi is a
+    32-bit, 64-bit or ARM program, or which installer it is and how it
+    installs without questions, without running it.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Thu, 26 Nov 2026 02:00:00 +0000
+
 raye-wine (11.21-1~raye7) resolute; urgency=medium
 
   * rekordbox gets its own settings, and programs that refuse to start
