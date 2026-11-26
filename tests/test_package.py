@@ -18,6 +18,7 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -236,10 +237,22 @@ class Launch(unittest.TestCase):
 
 
 class Words(unittest.TestCase):
-    def test_every_message_in_english_and_french(self):
-        for key, pair in pkg.TEXT.items():
-            self.assertEqual(set(pair), {"en", "fr"}, key)
-            self.assertNotEqual(pair["en"], pair["fr"], key)
+    def test_every_message_in_every_language(self):
+        import string
+        langs = {"en", "fr", "es", "de", "pt", "it"}
+        for key, texts in pkg.TEXT.items():
+            self.assertEqual(set(texts), langs, key)
+            fields = sorted(f for _, f, _, _ in string.Formatter().parse(texts["en"]) if f)
+            for lang in langs - {"en"}:
+                self.assertNotEqual(texts["en"], texts[lang], (key, lang))
+                self.assertEqual(sorted(f for _, f, _, _ in string.Formatter().parse(texts[lang]) if f),
+                                 fields, (key, lang))
+
+    def test_the_language_of_the_session(self):
+        for value, want in (("de_DE.UTF-8", "de"), ("pt_BR:en_US", "pt"), ("it", "it"),
+                            ("es_MX.UTF-8", "es"), ("fr_CA.UTF-8", "fr"), ("ja_JP.UTF-8", "en")):
+            with mock.patch.dict(os.environ, {"LANGUAGE": value}):
+                self.assertEqual(pkg.lang(), want, value)
 
     def test_never_the_layer_name(self):
         import re

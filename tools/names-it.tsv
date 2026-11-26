@@ -1,0 +1,47 @@
+# old English	new English	new it (po escapes), for po-rename.py; rows of names-fr.tsv left out keep the new English
+Wine Gecko Installer	Web content support	Supporto per i contenuti web
+Wine could not find a Gecko package which is needed for applications embedding HTML to work correctly. Wine can automatically download and install it for you.\n\nNote: it is recommended to use your distribution's packages instead. See <a href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Gecko\">https://gitlab.winehq.org/wine/wine/-/wikis/Gecko</a> for details.	Some programs show web pages inside their windows and need an extra component for it. It can be downloaded and installed now.	Alcuni programmi mostrano pagine web nelle loro finestre e hanno bisogno di un componente aggiuntivo. Può essere scaricato e installato ora.
+Wine Mono Installer	.NET support	Supporto per .NET
+Wine could not find a wine-mono package which is needed for .NET applications to work correctly. Wine can automatically download and install it for you.\n\nNote: it is recommended to use your distribution's packages instead. See <a href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono\">https://gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono</a> for details.	This program needs .NET support, which is missing. It can be downloaded and installed now.	Questo programma ha bisogno del supporto per .NET, che manca. Può essere scaricato e installato ora.
+Wine AVI-default-filehandler	AVI default file handler	Gestore predefinito dei file AVI
+Wine can automatically select the certificate store, or you can specify a location for the certificates.	Raye can automatically select the certificate store, or you can specify a location for the certificates.	Raye può selezionare automaticamente l'archivio certificati, oppure puoi specificare una posizione per i certificati.
+Configure Wine Internet Browser and related settings	Configure the Internet browser and related settings	Configura il browser Internet e le impostazioni correlate
+Wine MS-RLE video codec\nCopyright 2002 by Michael Guennewig	MS-RLE video codec\nCopyright 2002 by Michael Guennewig	Codec video MS-RLE\nCopyright 2002 di Michael Guennewig
+Wine MS-RLE video codec	MS-RLE video codec	Codec video MS-RLE
+Wine Application Uninstaller	Add or remove programs	Installazione applicazioni
+Wine configuration	Windows programs settings	Impostazioni dei programmi Windows
+Wine configuration for %s	Windows programs settings for %s	Impostazioni dei programmi Windows per %s
+Wine Video 1 video codec	Video 1 video codec	Codec video Video 1
+Wine Internet Explorer	Internet Explorer	Internet Explorer
+Wine &license	&License	&Licenza
+Wine was brought to you by:	Windows programs in Raye exist thanks to:	I programmi Windows esistono in Raye grazie a:
+Type the name of a program, folder, document, or Internet resource, and Wine will open it for you.	Type the name of a program, folder, document, or Internet resource, and Raye will open it for you.	Digita il nome di un programma, una cartella, un documento o una risorsa Internet e Raye lo aprirà.
+Do you want to shutdown your Wine session?	Close all Windows programs?	Chiudere tutti i programmi Windows?
+Wine Control Panel	Control Panel	Pannello di controllo
+Wine License	License	Licenza
+&About Wine	&About Windows programs	&Informazioni sui programmi Windows
+Wine Sound Mapper	Sound Mapper	Mapper audio
+Wine Command Prompt	Command Prompt	Prompt dei comandi
+Wine Explorer	File Explorer	Esplora file
+Wine Desktop	Windows programs	Programmi Windows
+These settings change only registry values.\nThey have no effect on Wine performance.	These settings change only registry values.\nThey have no effect on performance.	Queste impostazioni modificano solo valori del Registro di sistema.\nNon influiscono sulle prestazioni.
+Run the Wine registry editor	Run the registry editor	Esegui l'editor del Registro di sistema
+Wine DLL Registration Utility\n\nProvides DLL registration services.\n\n	DLL Registration Utility\n\nProvides DLL registration services.\n\n	Utilità di registrazione DLL\n\nFornisce servizi di registrazione delle DLL.\n\n
+Wine Application Uninstaller\n\nUninstall applications from the current Wine prefix.\n\n	Add or remove programs\n\nUninstall programs from this Windows space.\n\n	Installazione applicazioni\n\nDisinstalla i programmi da questo spazio Windows.\n\n
+The Wine configuration in %s is being updated, please wait...	Setting up Windows programs. This can take a minute.	Configurazione dei programmi Windows. Può richiedere un minuto.
+Wine can mimic different Windows versions for each application. This tab is linked to the Libraries and Graphics tabs to allow you to change system-wide or per-application settings in those tabs as well.	Each program can be shown a different Windows version. This tab is linked to the Libraries and Graphics tabs to allow you to change system-wide or per-application settings in those tabs as well.	A ogni programma può essere mostrata una versione di Windows diversa. Questa scheda è collegata alle schede Librerie e Grafica, così puoi modificare anche lì le impostazioni di sistema o di ogni applicazione.
+Dynamic Link Libraries can be specified individually to be either builtin (provided by Wine) or native (taken from Windows or provided by the application).	Dynamic Link Libraries can be specified individually to be either builtin (provided by Raye) or native (taken from Windows or provided by the application).	Le librerie a collegamento dinamico possono essere specificate singolarmente come integrate (fornite da Raye) o native (prese da Windows o fornite dall'applicazione).
+&Builtin (Wine)	&Builtin (Raye)	&Integrata (Raye)
+Wine Programs (*.exe; *.exe.so)	Programs (*.exe; *.exe.so)	Programmi (*.exe; *.exe.so)
+wineconsole: Starting program %s failed.\nThe command is invalid.\n	Console: Starting program %s failed.\nThe command is invalid.\n	Console: impossibile avviare il programma %s.\nIl comando non è valido.\n
+This can be caused by a problem in the program or a deficiency in Wine. You may want to check the <a href=\"https://appdb.winehq.org\">Application Database</a> for tips about running this application.	This can be caused by a problem in the program, or by a part of Windows that Raye does not provide yet. <a href=\"https://rayelinux.com/en/windows-programs/#missing\">See what you can try</a>.	Può essere causato da un problema del programma o da una parte di Windows che Raye non fornisce ancora. <a href=\"https://rayelinux.com/en/windows-programs/#missing\">Scopri cosa puoi provare</a>.
+If this problem is not present under Windows and has not been reported yet, you can save the detailed information to a file using the \"Save As\" button, then <a href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Bugs\">file a bug report</a> and attach that file to the report.	You can save these details to a file with the \"Save As\" button and attach it when you report the problem.	Puoi salvare questi dettagli in un file con il pulsante \"Salva con nome\" e allegarlo quando segnali il problema.
+A program on your system has crashed, but WineDbg was unable to attach to the process to obtain a backtrace.	A program on your system has crashed, but Raye could not collect the details.	Un programma del sistema si è arrestato in modo anomalo, ma Raye non è riuscito a raccogliere i dettagli.
+&About Wine File Manager	&About File Manager	&Informazioni su File Manager
+Wine File Manager	File Manager	File Manager
+&About WineMine	&About Mines	&Informazioni su Campo minato
+WineMine	Mines	Campo minato
+&About Wine Help	&About Help	&Informazioni sulla Guida
+Wine Help	Help	Guida
+&About Wine Wordpad	&About WordPad	&Informazioni su WordPad
+Wine	Windows programs	Programmi Windows

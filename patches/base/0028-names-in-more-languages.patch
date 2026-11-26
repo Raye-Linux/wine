@@ -1,0 +1,2512 @@
+Subject: po: Spanish, German, Brazilian Portuguese and Italian for the new names
+
+Translations of the strings the patches above change, made with
+tools/po-rename.py and tools/names-<language>.tsv, as 0009 does for
+French. A row left out of a table keeps the new English text.
+---
+diff --git a/po/es.po b/po/es.po
+--- a/po/es.po
++++ b/po/es.po
+@@ -167,25 +167,16 @@
+ msgstr "Comentarios:"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:102
+-msgid "Wine Gecko Installer"
+-msgstr "Instalador Wine Gecko"
++msgid "Web content support"
++msgstr "Compatibilidad con contenido web"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:105
+ msgid ""
+-"Wine could not find a Gecko package which is needed for applications "
+-"embedding HTML to work correctly. Wine can automatically download and "
+-"install it for you.\n"
+-"\n"
+-"Note: it is recommended to use your distribution's packages instead. See <a "
+-"href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Gecko\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Gecko</a> for details."
+-msgstr ""
+-"Wine no pudo encontrar el paquete Gecko, el cual es necesario para que las "
+-"aplicaciones con HTML embebido funcionen correctamente. Wine puede "
+-"descargarlo e instalarlo automáticamente por usted.\n"
+-"\n"
+-"Nota: Si le es posible utilice los paquetes de su distribución. Visite "
+-"https://gitlab.winehq.org/wine/wine/-/wikis/Gecko para más detalles."
++"Some programs show web pages inside their windows and need an extra "
++"component for it. It can be downloaded and installed now."
++msgstr ""
++"Algunos programas muestran páginas web dentro de sus ventanas y necesitan un "
++"componente adicional para ello. Se puede descargar e instalar ahora."
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:111 dlls/appwiz.cpl/appwiz.rc:126
+ msgid "&Install"
+@@ -235,26 +226,16 @@
+ msgstr "Cancelar"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:117
+-msgid "Wine Mono Installer"
+-msgstr "Instalador Wine Mono"
++msgid ".NET support"
++msgstr "Compatibilidad con .NET"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:120
+ msgid ""
+-"Wine could not find a wine-mono package which is needed for .NET "
+-"applications to work correctly. Wine can automatically download and install "
+-"it for you.\n"
+-"\n"
+-"Note: it is recommended to use your distribution's packages instead. See <a "
+-"href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono</a> for details."
+-msgstr ""
+-"Wine no pudo encontrar el paquete wine-mono, el cual es necesario para que "
+-"las aplicaciones .NET funcionen correctamente. Wine puede descargarlo e "
+-"instalarlo automáticamente por usted.\n"
+-"\n"
+-"Nota: Si le es posible utilice los paquetes de su distribución. Visite  <a "
+-"href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono</a>  para más detalles."
++"This program needs .NET support, which is missing. It can be downloaded and "
++"installed now."
++msgstr ""
++"Este programa necesita compatibilidad con .NET, que falta. Se puede "
++"descargar e instalar ahora."
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:31
+ msgid "Add/Remove Programs"
+@@ -390,8 +371,8 @@
+ msgstr "audio"
+ 
+ #: dlls/avifil32/avifil32.rc:36
+-msgid "Wine AVI-default-filehandler"
+-msgstr "Manejador AVI por defecto de Wine"
++msgid "AVI default file handler"
++msgstr "Controlador de archivos AVI predeterminado"
+ 
+ #: dlls/avifil32/avifil32.rc:37
+ msgid "uncompressed"
+@@ -448,6 +429,7 @@
+ #: dlls/comctl32/comctl32.rc:74 dlls/comctl32/comctl32.rc:88
+ #: dlls/comdlg32/comdlg32.rc:309 dlls/user32/user32.rc:99
+ #: dlls/user32/user32.rc:81
++#: programs/winhlp32/winhlp32.rc:81
+ msgid "Help"
+ msgstr "Ayuda"
+ 
+@@ -2486,11 +2468,11 @@
+ 
+ #: dlls/cryptui/cryptui.rc:316
+ msgid ""
+-"Wine can automatically select the certificate store, or you can specify a "
++"Raye can automatically select the certificate store, or you can specify a "
+ "location for the certificates."
+ msgstr ""
+-"Wine puede seleccionar el almacén de certificados automáticamente, o puedes "
+-"seleccionar una ubicación para los certificados."
++"Raye puede seleccionar automáticamente el almacén de certificados, o puedes "
++"especificar una ubicación para los certificados."
+ 
+ #: dlls/cryptui/cryptui.rc:318
+ msgid "&Automatically select certificate store"
+@@ -3805,8 +3787,8 @@
+ msgstr "Preferencias de Internet"
+ 
+ #: dlls/inetcpl.cpl/inetcpl.rc:32
+-msgid "Configure Wine Internet Browser and related settings"
+-msgstr "Configurar el Navegador de Internet de Wine y opciones relacionadas"
++msgid "Configure the Internet browser and related settings"
++msgstr "Configurar el explorador de Internet y la configuración relacionada"
+ 
+ #: dlls/inetcpl.cpl/inetcpl.rc:33
+ msgid "Security settings for zone: "
+@@ -9251,16 +9233,16 @@
+ msgstr ""
+ 
+ #: dlls/msrle32/msrle32.rc:31
+-msgid "Wine MS-RLE video codec"
+-msgstr "Códec de vídeo MS-RLE de Wine"
++msgid "MS-RLE video codec"
++msgstr "Códec de vídeo MS-RLE"
+ 
+ #: dlls/msrle32/msrle32.rc:32
+ msgid ""
+-"Wine MS-RLE video codec\n"
++"MS-RLE video codec\n"
+ "Copyright 2002 by Michael Guennewig"
+ msgstr ""
+-"Códec de vídeo MS-RLE de Wine\n"
+-"Copyright 2002 por Michael Günnewig"
++"Códec de vídeo MS-RLE\n"
++"Copyright 2002 de Michael Guennewig"
+ 
+ #: dlls/msvfw32/msvfw32.rc:33
+ msgid "Video Compression"
+@@ -9299,8 +9281,8 @@
+ msgstr "Cuadros completos (no comprimidos)"
+ 
+ #: dlls/msvidc32/msvidc32.rc:29
+-msgid "Wine Video 1 video codec"
+-msgstr "Códec de vídeo Wine Video 1"
++msgid "Video 1 video codec"
++msgstr "Códec de vídeo Video 1"
+ 
+ #: dlls/msxml3/msxml.mc:31
+ #, fuzzy
+@@ -10745,8 +10727,8 @@
+ msgstr "Desplazar a la derecha"
+ 
+ #: dlls/shdoclc/shdoclc.rc:28
+-msgid "Wine Internet Explorer"
+-msgstr "Internet Explorer de Wine"
++msgid "Internet Explorer"
++msgstr "Internet Explorer"
+ 
+ #: dlls/shdoclc/shdoclc.rc:33
+ msgid "&w&bPage &p"
+@@ -10881,16 +10863,16 @@
+ msgstr "Acerca de %s"
+ 
+ #: dlls/shell32/shell32.rc:325
+-msgid "Wine &license"
+-msgstr "&Licencia de Wine"
++msgid "&License"
++msgstr "&Licencia"
+ 
+ #: dlls/shell32/shell32.rc:330
+ msgid "Running on %s"
+ msgstr "Ejecutándose en %s"
+ 
+ #: dlls/shell32/shell32.rc:331
+-msgid "Wine was brought to you by:"
+-msgstr "Wine es posible gracias a:"
++msgid "Windows programs in Raye exist thanks to:"
++msgstr "Los programas de Windows existen en Raye gracias a:"
+ 
+ #: dlls/shell32/shell32.rc:336
+ msgid "Run"
+@@ -10898,11 +10880,11 @@
+ 
+ #: dlls/shell32/shell32.rc:340
+ msgid ""
+-"Type the name of a program, folder, document, or Internet resource, and Wine "
++"Type the name of a program, folder, document, or Internet resource, and Raye "
+ "will open it for you."
+ msgstr ""
+-"Introduzca el nombre de un programa, carpeta, documento o recurso de "
+-"Internet, y Wine lo abrirá para usted."
++"Escribe el nombre de un programa, carpeta, documento o recurso de Internet y "
++"Raye lo abrirá."
+ 
+ #: dlls/shell32/shell32.rc:341
+ msgid "&Open:"
+@@ -11008,6 +10990,7 @@
+ msgstr "Mi PC"
+ 
+ #: dlls/shell32/shell32.rc:154
++#: dlls/shell32/shell32.rc:242
+ msgid "Control Panel"
+ msgstr "Panel de Control"
+ 
+@@ -11036,8 +11019,8 @@
+ msgstr "Apagar"
+ 
+ #: dlls/shell32/shell32.rc:192
+-msgid "Do you want to shutdown your Wine session?"
+-msgstr "¿Desea cerrar su sesión de Wine?"
++msgid "Close all Windows programs?"
++msgstr "¿Cerrar todos los programas de Windows?"
+ 
+ #: dlls/shell32/shell32.rc:203 programs/progman/progman.rc:83
+ msgid "Programs"
+@@ -11242,10 +11225,6 @@
+ "de la carpeta seleccionada, éstos serán reemplazados. ¿Está seguro de que\n"
+ "desea mover o copiar la carpeta?"
+ 
+-#: dlls/shell32/shell32.rc:242
+-msgid "Wine Control Panel"
+-msgstr "Panel de Control de Wine"
+-
+ #: dlls/shell32/shell32.rc:195
+ #, fuzzy
+ #| msgid "Unable to display Run File dialog box (internal error)"
+@@ -11332,8 +11311,8 @@
+ "Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA."
+ 
+ #: dlls/shell32/shell32.rc:258
+-msgid "Wine License"
+-msgstr "Licencia de Wine"
++msgid "License"
++msgstr "Licencia"
+ 
+ #: dlls/shell32/shell32.rc:153
+ msgid "Trash"
+@@ -13728,8 +13707,8 @@
+ msgstr "&Cerrar\tAlt+F4"
+ 
+ #: dlls/user32/user32.rc:38
+-msgid "&About Wine"
+-msgstr "&Acerca de Wine"
++msgid "&About Windows programs"
++msgstr "&Acerca de los programas de Windows"
+ 
+ #: dlls/user32/user32.rc:49
+ msgid "&Close\tCtrl+F4"
+@@ -14121,8 +14100,9 @@
+ 
+ #: dlls/winemac.drv/winemac.rc:32 programs/wineboot/wineboot.rc:42
+ #: programs/winecfg/winecfg.rc:144
+-msgid "Wine"
+-msgstr "Wine"
++#: programs/explorer/explorer.rc:38
++msgid "Windows programs"
++msgstr "Programas de Windows"
+ 
+ #: dlls/winemac.drv/winemac.rc:33
+ msgid "Hide %@"
+@@ -14932,8 +14912,8 @@
+ "espacio en disco o de que permanece conectado a la red."
+ 
+ #: dlls/winmm/winmm.rc:136
+-msgid "Wine Sound Mapper"
+-msgstr "Mapeador de Sonido Wine"
++msgid "Sound Mapper"
++msgstr "Asignador de sonido"
+ 
+ #: dlls/winmm/winmm.rc:137
+ msgid "Volume"
+@@ -16106,8 +16086,8 @@
+ msgstr "Pulse cualquier tecla para continuar... "
+ 
+ #: programs/cmd/cmd.rc:392
+-msgid "Wine Command Prompt"
+-msgstr "Símbolo del sistema de Wine"
++msgid "Command Prompt"
++msgstr "Símbolo del sistema"
+ 
+ #: programs/cmd/cmd.rc:393
+ msgid "Microsoft Windows %1!S!\n"
+@@ -16402,8 +16382,8 @@
+ msgstr "Uso: dxdiag [/whql:off | /whql:on] [/t fichero | /x fichero]"
+ 
+ #: programs/explorer/explorer.rc:32
+-msgid "Wine Explorer"
+-msgstr "Explorador de Wine"
++msgid "File Explorer"
++msgstr "Explorador de archivos"
+ 
+ #: programs/explorer/explorer.rc:34
+ msgid "Start"
+@@ -16426,13 +16406,6 @@
+ "Are you sure you want to close all programs and exit the virtual desktop?"
+ msgstr "¿Está seguro que desea eliminar estos valores?"
+ 
+-#: programs/explorer/explorer.rc:38
+-#, fuzzy
+-#| msgctxt "display name"
+-#| msgid "Desktop"
+-msgid "Wine Desktop"
+-msgstr "Escritorio"
+-
+ #: programs/findstr/findstr.rc:28
+ #, fuzzy
+ #| msgid "Use c&onnection string"
+@@ -17286,10 +17259,10 @@
+ #: programs/oleview/oleview.rc:173
+ msgid ""
+ "These settings change only registry values.\n"
+-"They have no effect on Wine performance."
++"They have no effect on performance."
+ msgstr ""
+-"Estas opciones sólo cambian valores del registro.\n"
+-"No tienen ningún efecto sobre el rendimiento de Wine."
++"Esta configuración solo cambia valores del registro.\n"
++"No afecta al rendimiento."
+ 
+ #: programs/oleview/oleview.rc:180
+ msgid "Default Interface Viewer"
+@@ -17352,8 +17325,8 @@
+ msgstr "Cambiar las opciones de COM Distribuido generales"
+ 
+ #: programs/oleview/oleview.rc:108
+-msgid "Run the Wine registry editor"
+-msgstr "Ejecutar el editor de registro de Wine"
++msgid "Run the registry editor"
++msgstr "Ejecutar el editor del registro"
+ 
+ #: programs/oleview/oleview.rc:109
+ msgid "Quit the application. Prompts to save changes"
+@@ -18685,12 +18658,12 @@
+ 
+ #: programs/regsvr32/regsvr32.rc:33
+ msgid ""
+-"Wine DLL Registration Utility\n"
++"DLL Registration Utility\n"
+ "\n"
+ "Provides DLL registration services.\n"
+ "\n"
+ msgstr ""
+-"Utilidad de registro de DLL de Wine\n"
++"Utilidad de registro de DLL\n"
+ "\n"
+ "Proporciona servicios de registro de DLL.\n"
+ "\n"
+@@ -19756,8 +19729,8 @@
+ msgstr ""
+ 
+ #: programs/uninstaller/uninstaller.rc:29
+-msgid "Wine Application Uninstaller"
+-msgstr "Desinstalador de aplicaciones de Wine"
++msgid "Add or remove programs"
++msgstr "Agregar o quitar programas"
+ 
+ #: programs/uninstaller/uninstaller.rc:30
+ msgid ""
+@@ -19786,14 +19759,14 @@
+ 
+ #: programs/uninstaller/uninstaller.rc:35
+ msgid ""
+-"Wine Application Uninstaller\n"
++"Add or remove programs\n"
+ "\n"
+-"Uninstall applications from the current Wine prefix.\n"
++"Uninstall programs from this Windows space.\n"
+ "\n"
+ msgstr ""
+-"Desinstalador de aplicaciones Wine\n"
++"Agregar o quitar programas\n"
+ "\n"
+-"Desinstale aplicaciones del prefijo Wine actual.\n"
++"Desinstala programas de este espacio de Windows.\n"
+ "\n"
+ 
+ #: programs/uninstaller/uninstaller.rc:43
+@@ -19854,9 +19827,8 @@
+ "Si termina el programa puede perder los datos no grabados."
+ 
+ #: programs/wineboot/wineboot.rc:46
+-msgid "The Wine configuration in %s is being updated, please wait..."
+-msgstr ""
+-"La configuración de Wine en %s está siendo actualizada, por favor espere..."
++msgid "Setting up Windows programs. This can take a minute."
++msgstr "Configurando los programas de Windows. Esto puede tardar un minuto."
+ 
+ #: programs/winecfg/winecfg.rc:147
+ msgid ""
+@@ -19888,13 +19860,14 @@
+ 
+ #: programs/winecfg/winecfg.rc:161
+ msgid ""
+-"Wine can mimic different Windows versions for each application. This tab is "
+-"linked to the Libraries and Graphics tabs to allow you to change system-wide "
+-"or per-application settings in those tabs as well."
+-msgstr ""
+-"Wine puede imitar distintas versiones de Windows para cada aplicación. Esta "
+-"pestaña está enlazada a las pestañas de Librerías y Gráficos para permitirte "
+-"cambiar la configuración global o la configuración por aplicación."
++"Each program can be shown a different Windows version. This tab is linked to "
++"the Libraries and Graphics tabs to allow you to change system-wide or "
++"per-application settings in those tabs as well."
++msgstr ""
++"A cada programa se le puede mostrar una versión de Windows diferente. Esta "
++"pestaña está vinculada a las pestañas Bibliotecas y Gráficos para que "
++"también puedas cambiar en ellas la configuración de todo el sistema o de "
++"cada aplicación."
+ 
+ #: programs/winecfg/winecfg.rc:165
+ msgid "Add appli&cation..."
+@@ -19947,12 +19920,12 @@
+ #: programs/winecfg/winecfg.rc:198
+ msgid ""
+ "Dynamic Link Libraries can be specified individually to be either builtin "
+-"(provided by Wine) or native (taken from Windows or provided by the "
++"(provided by Raye) or native (taken from Windows or provided by the "
+ "application)."
+ msgstr ""
+-"Se puede seleccionar cada Librería de Enlace Dinámico (DLL) para que sea "
+-"interna (proporcionada por Wine) o bien nativa (obtenida de Windows o "
+-"proporcionada por la aplicación)."
++"Las bibliotecas de vínculos dinámicos se pueden especificar individualmente "
++"como integradas (proporcionadas por Raye) o nativas (tomadas de Windows o "
++"proporcionadas por la aplicación)."
+ 
+ #: programs/winecfg/winecfg.rc:200
+ msgid "&New override for library:"
+@@ -19979,8 +19952,8 @@
+ msgstr "Orden de carga"
+ 
+ #: programs/winecfg/winecfg.rc:215
+-msgid "&Builtin (Wine)"
+-msgstr "&Interna (Wine)"
++msgid "&Builtin (Raye)"
++msgstr "&Integrada (Raye)"
+ 
+ #: programs/winecfg/winecfg.rc:216
+ msgid "&Native (Windows)"
+@@ -20165,8 +20138,8 @@
+ msgstr "Acerca de"
+ 
+ #: programs/winecfg/winecfg.rc:43
+-msgid "Wine configuration"
+-msgstr "Configuración de Wine"
++msgid "Windows programs settings"
++msgstr "Configuración de programas de Windows"
+ 
+ #: programs/winecfg/winecfg.rc:45
+ msgid "Theme files (*.msstyles; *.theme)"
+@@ -20185,8 +20158,8 @@
+ msgstr "Enlaza a"
+ 
+ #: programs/winecfg/winecfg.rc:44
+-msgid "Wine configuration for %s"
+-msgstr "Configuración de Wine para %s"
++msgid "Windows programs settings for %s"
++msgstr "Configuración de programas de Windows para %s"
+ 
+ #: programs/winecfg/winecfg.rc:83
+ msgid "Selected driver: %s"
+@@ -20271,8 +20244,8 @@
+ msgstr "Configuración por defecto"
+ 
+ #: programs/winecfg/winecfg.rc:61
+-msgid "Wine Programs (*.exe; *.exe.so)"
+-msgstr "Programas de Wine (*.exe; *.exe.so)"
++msgid "Programs (*.exe; *.exe.so)"
++msgstr "Programas (*.exe; *.exe.so)"
+ 
+ #: programs/winecfg/winecfg.rc:62
+ msgid "Use global settings"
+@@ -20474,11 +20447,11 @@
+ 
+ #: programs/wineconsole/wineconsole.rc:29
+ msgid ""
+-"wineconsole: Starting program %s failed.\n"
++"Console: Starting program %s failed.\n"
+ "The command is invalid.\n"
+ msgstr ""
+-"wineconsole: El arranque del programa %s falló.\n"
+-"El comando es inválido.\n"
++"Consola: no se pudo iniciar el programa %s.\n"
++"El comando no es válido.\n"
+ 
+ #: programs/winedbg/winedbg.rc:51 programs/winedbg/winedbg.rc:38
+ msgid "Program Error"
+@@ -20494,13 +20467,15 @@
+ 
+ #: programs/winedbg/winedbg.rc:60
+ msgid ""
+-"This can be caused by a problem in the program or a deficiency in Wine. You "
+-"may want to check the <a href=\"https://appdb.winehq.org\">Application "
+-"Database</a> for tips about running this application."
+-msgstr ""
+-"Esto puede ser causado por un problema en el programa o a una deficiencia en "
+-"Wine. Quizá quieras verificar en <a href=\"https://appdb.winehq.org\">Base "
+-"de Aplicaciones</a> consejos sobre cómo ejecutar esta aplicación."
++"This can be caused by a problem in the program, or by a part of Windows that "
++"Raye does not provide yet. <a href=\""
++"https://rayelinux.com/en/windows-programs/#missing\">See what you can "
++"try</a>."
++msgstr ""
++"Puede deberse a un problema del programa o a una parte de Windows que Raye "
++"todavía no proporciona. <a href=\""
++"https://rayelinux.com/en/windows-programs/#missing\">Mira qué puedes "
++"probar</a>."
+ 
+ #: programs/winedbg/winedbg.rc:63
+ msgid "Show &Details"
+@@ -20512,23 +20487,17 @@
+ 
+ #: programs/winedbg/winedbg.rc:75
+ msgid ""
+-"If this problem is not present under Windows and has not been reported yet, "
+-"you can save the detailed information to a file using the \"Save As\" "
+-"button, then <a href=\"https://gitlab.winehq.org/wine/wine/-/wikis/"
+-"Bugs\">file a bug report</a> and attach that file to the report."
+-msgstr ""
+-"Si este problema no esta presente en Windows y no ha sido informado todavía, "
+-"puedes salvar la información detallada usando el botón \"Salvar Como\", "
+-"entonces podrás <a href=\"https://gitlab.winehq.org/wine/wine/-/wikis/"
+-"Bugs\">informar de un error</a> y adjuntar ese archivo al informe de fallo."
++"You can save these details to a file with the \"Save As\" button and attach "
++"it when you report the problem."
++msgstr ""
++"Puedes guardar estos detalles en un archivo con el botón \"Guardar como\" y "
++"adjuntarlo cuando informes del problema."
+ 
+ #: programs/winedbg/winedbg.rc:40
+ msgid ""
+-"A program on your system has crashed, but WineDbg was unable to attach to "
+-"the process to obtain a backtrace."
++"A program on your system has crashed, but Raye could not collect the details."
+ msgstr ""
+-"Un programa en su sistema se ha bloqueado, pero WineDbg no pudo conectarse "
+-"al proceso para obtener un seguimiento de trazas."
++"Un programa del sistema se bloqueó, pero Raye no pudo recopilar los detalles."
+ 
+ #: programs/winedbg/winedbg.rc:41
+ msgid "(unidentified)"
+@@ -20619,8 +20588,8 @@
+ msgstr "Mosaico &vertical\tCtrl+F4"
+ 
+ #: programs/winefile/winefile.rc:84
+-msgid "&About Wine File Manager"
+-msgstr "&Acerca del gestor de archivos Wine"
++msgid "&About File Manager"
++msgstr "&Acerca del Administrador de archivos"
+ 
+ #: programs/winefile/winefile.rc:121
+ msgid "Select destination"
+@@ -20696,8 +20665,8 @@
+ msgstr "Error seleccionando la nueva fuente."
+ 
+ #: programs/winefile/winefile.rc:96
+-msgid "Wine File Manager"
+-msgstr "Gestor de archivos Wine"
++msgid "File Manager"
++msgstr "Administrador de archivos"
+ 
+ #: programs/winefile/winefile.rc:98
+ msgid "root fs"
+@@ -20760,8 +20729,8 @@
+ msgstr "&Mejores tiempos"
+ 
+ #: programs/winemine/winemine.rc:54
+-msgid "&About WineMine"
+-msgstr "&Acerca de WineMine"
++msgid "&About Mines"
++msgstr "&Acerca de Buscaminas"
+ 
+ #: programs/winemine/winemine.rc:61
+ msgid "Fastest Times"
+@@ -20808,6 +20777,7 @@
+ msgstr "Columnas"
+ 
+ #: programs/winemine/winemine.rc:94
++#: programs/winemine/winemine.rc:30
+ msgid "Mines"
+ msgstr "Minas"
+ 
+@@ -20815,10 +20785,6 @@
+ msgid "All results will be lost. Are you sure?"
+ msgstr "Se perderán todos los resultados. ¿Está seguro?"
+ 
+-#: programs/winemine/winemine.rc:30
+-msgid "WineMine"
+-msgstr "WineMine"
+-
+ #: programs/winemine/winemine.rc:31
+ msgid "Nobody"
+ msgstr "Nadie"
+@@ -20864,8 +20830,8 @@
+ msgstr "A&yuda sobre la ayuda\tF1"
+ 
+ #: programs/winhlp32/winhlp32.rc:59
+-msgid "&About Wine Help"
+-msgstr "Sobre la ayuda de &Wine"
++msgid "&About Help"
++msgstr "&Acerca de Ayuda"
+ 
+ #: programs/winhlp32/winhlp32.rc:67
+ msgid "Annotation..."
+@@ -20883,10 +20849,6 @@
+ msgid "Search"
+ msgstr "Buscar"
+ 
+-#: programs/winhlp32/winhlp32.rc:81
+-msgid "Wine Help"
+-msgstr "Ayuda de Wine"
+-
+ #: programs/winhlp32/winhlp32.rc:86
+ msgid "Error while reading the help file `%s'"
+ msgstr "Error al leer el archivo de ayuda `%s'"
+@@ -21066,8 +21028,8 @@
+ msgstr "&Amarillo pálido\tCtrl+2"
+ 
+ #: programs/wordpad/wordpad.rc:104
+-msgid "&About Wine Wordpad"
+-msgstr "&Acerca de Wordpad para Wine"
++msgid "&About WordPad"
++msgstr "&Acerca de WordPad"
+ 
+ #: programs/wordpad/wordpad.rc:141
+ msgid "Automatic"
+diff --git a/po/de.po b/po/de.po
+--- a/po/de.po
++++ b/po/de.po
+@@ -167,26 +167,17 @@
+ msgstr "Kommentare:"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:102
+-msgid "Wine Gecko Installer"
+-msgstr "Wine-Gecko-Installation"
++msgid "Web content support"
++msgstr "Unterstützung für Webinhalte"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:105
+ msgid ""
+-"Wine could not find a Gecko package which is needed for applications "
+-"embedding HTML to work correctly. Wine can automatically download and "
+-"install it for you.\n"
+-"\n"
+-"Note: it is recommended to use your distribution's packages instead. See <a "
+-"href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Gecko\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Gecko</a> for details."
+-msgstr ""
+-"Wine konnte das Gecko-Paket nicht finden. Es wird von Programmen mit "
+-"eingebettetem HTML benötigt, damit diese richtig funktionieren. Wine kann "
+-"das Paket für Sie herunterladen und installieren.\n"
+-"\n"
+-"Hinweis: Es wird empfohlen, das Paket ihrer Distribution zu verwenden. "
+-"Weitere Hinweise finden Sie unter <a href=\"https://gitlab.winehq.org/wine/"
+-"wine/-/wikis/Gecko\"> https://gitlab.winehq.org/wine/wine/-/wikis/Gecko</a>."
++"Some programs show web pages inside their windows and need an extra "
++"component for it. It can be downloaded and installed now."
++msgstr ""
++"Einige Programme zeigen Webseiten in ihren Fenstern an und benötigen dafür "
++"eine zusätzliche Komponente. Sie kann jetzt heruntergeladen und installiert "
++"werden."
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:111 dlls/appwiz.cpl/appwiz.rc:126
+ msgid "&Install"
+@@ -236,27 +227,16 @@
+ msgstr "Abbrechen"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:117
+-msgid "Wine Mono Installer"
+-msgstr "Wine-Mono-Installation"
++msgid ".NET support"
++msgstr "Unterstützung für .NET"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:120
+ msgid ""
+-"Wine could not find a wine-mono package which is needed for .NET "
+-"applications to work correctly. Wine can automatically download and install "
+-"it for you.\n"
+-"\n"
+-"Note: it is recommended to use your distribution's packages instead. See <a "
+-"href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono</a> for details."
+-msgstr ""
+-"Wine konnte das wine-mono-Paket nicht finden. Es wird von .NET-Programmen "
+-"benötigt, damit diese richtig funktionieren. Wine kann das Paket für Sie "
+-"herunterladen und installieren.\n"
+-"\n"
+-"Hinweis: Es wird empfohlen, das Paket ihrer Distribution zu verwenden. "
+-"Weitere Hinweise finden Sie unter <a href=\"https://gitlab.winehq.org/wine/"
+-"wine/-/wikis/Wine-Mono\"> https://gitlab.winehq.org/wine/wine/-/wikis/Wine-"
+-"Mono</a>."
++"This program needs .NET support, which is missing. It can be downloaded and "
++"installed now."
++msgstr ""
++"Dieses Programm benötigt die fehlende Unterstützung für .NET. Sie kann jetzt "
++"heruntergeladen und installiert werden."
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:31
+ msgid "Add/Remove Programs"
+@@ -392,8 +372,8 @@
+ msgstr "Audio"
+ 
+ #: dlls/avifil32/avifil32.rc:36
+-msgid "Wine AVI-default-filehandler"
+-msgstr "Wine-AVI-Standard-Dateibehandlungsroutine"
++msgid "AVI default file handler"
++msgstr "Standard-Dateihandler für AVI"
+ 
+ #: dlls/avifil32/avifil32.rc:37
+ msgid "uncompressed"
+@@ -450,6 +430,7 @@
+ #: dlls/comctl32/comctl32.rc:74 dlls/comctl32/comctl32.rc:88
+ #: dlls/comdlg32/comdlg32.rc:309 dlls/user32/user32.rc:99
+ #: dlls/user32/user32.rc:81
++#: programs/winhlp32/winhlp32.rc:81
+ msgid "Help"
+ msgstr "&Hilfe"
+ 
+@@ -2482,11 +2463,11 @@
+ 
+ #: dlls/cryptui/cryptui.rc:316
+ msgid ""
+-"Wine can automatically select the certificate store, or you can specify a "
++"Raye can automatically select the certificate store, or you can specify a "
+ "location for the certificates."
+ msgstr ""
+-"Wine kann automatisch einen Zertifikatsspeicher wählen, oder Sie wählen "
+-"einen aus."
++"Raye kann den Zertifikatspeicher automatisch auswählen, oder Sie können "
++"einen Speicherort für die Zertifikate angeben."
+ 
+ #: dlls/cryptui/cryptui.rc:318
+ msgid "&Automatically select certificate store"
+@@ -3795,8 +3776,8 @@
+ msgstr "Internet-Einstellungen"
+ 
+ #: dlls/inetcpl.cpl/inetcpl.rc:32
+-msgid "Configure Wine Internet Browser and related settings"
+-msgstr "Wine-Internet-Browser und zugehörige Einstellungen anpassen"
++msgid "Configure the Internet browser and related settings"
++msgstr "Internetbrowser und zugehörige Einstellungen konfigurieren"
+ 
+ #: dlls/inetcpl.cpl/inetcpl.rc:33
+ msgid "Security settings for zone: "
+@@ -8993,16 +8974,16 @@
+ "Datei existiert und lesbar ist."
+ 
+ #: dlls/msrle32/msrle32.rc:31
+-msgid "Wine MS-RLE video codec"
+-msgstr "Wine-MS-RLE-Videodekoder"
++msgid "MS-RLE video codec"
++msgstr "MS-RLE-Videocodec"
+ 
+ #: dlls/msrle32/msrle32.rc:32
+ msgid ""
+-"Wine MS-RLE video codec\n"
++"MS-RLE video codec\n"
+ "Copyright 2002 by Michael Guennewig"
+ msgstr ""
+-"Wine-MS-RLE-Videodekoder\n"
+-"Copyright 2002 Michael Günnewig"
++"MS-RLE-Videocodec\n"
++"Copyright 2002 von Michael Guennewig"
+ 
+ #: dlls/msvfw32/msvfw32.rc:33
+ msgid "Video Compression"
+@@ -9041,8 +9022,8 @@
+ msgstr "Vollständige Frames (Unkomprimiert)"
+ 
+ #: dlls/msvidc32/msvidc32.rc:29
+-msgid "Wine Video 1 video codec"
+-msgstr "Wine-Video-1-Videocodec"
++msgid "Video 1 video codec"
++msgstr "Video 1-Videocodec"
+ 
+ #: dlls/msxml3/msxml.mc:31
+ #, fuzzy
+@@ -10459,8 +10440,8 @@
+ msgstr "Nach rechts scrollen"
+ 
+ #: dlls/shdoclc/shdoclc.rc:28
+-msgid "Wine Internet Explorer"
+-msgstr "Wine-Internet-Explorer"
++msgid "Internet Explorer"
++msgstr "Internet Explorer"
+ 
+ #: dlls/shdoclc/shdoclc.rc:33
+ msgid "&w&bPage &p"
+@@ -10595,7 +10576,7 @@
+ msgstr "Über %s"
+ 
+ #: dlls/shell32/shell32.rc:325
+-msgid "Wine &license"
++msgid "&License"
+ msgstr "&Lizenz"
+ 
+ #: dlls/shell32/shell32.rc:330
+@@ -10603,8 +10584,8 @@
+ msgstr "Wine-Version %s"
+ 
+ #: dlls/shell32/shell32.rc:331
+-msgid "Wine was brought to you by:"
+-msgstr "Wine wurde für Sie gekeltert von:"
++msgid "Windows programs in Raye exist thanks to:"
++msgstr "Windows-Programme gibt es in Raye dank:"
+ 
+ #: dlls/shell32/shell32.rc:336
+ msgid "Run"
+@@ -10612,11 +10593,11 @@
+ 
+ #: dlls/shell32/shell32.rc:340
+ msgid ""
+-"Type the name of a program, folder, document, or Internet resource, and Wine "
++"Type the name of a program, folder, document, or Internet resource, and Raye "
+ "will open it for you."
+ msgstr ""
+-"Geben sie den Namen eines Programms, eines Ordners, eines Dokuments oder "
+-"einer Internet-Ressource ein, und Wine wird es für Sie öffnen."
++"Geben Sie den Namen eines Programms, Ordners, Dokuments oder einer "
++"Internetressource an, und Raye öffnet es für Sie."
+ 
+ #: dlls/shell32/shell32.rc:341
+ msgid "&Open:"
+@@ -10722,6 +10703,7 @@
+ msgstr "Arbeitsplatz"
+ 
+ #: dlls/shell32/shell32.rc:154
++#: dlls/shell32/shell32.rc:242
+ msgid "Control Panel"
+ msgstr "Systemsteuerung"
+ 
+@@ -10750,8 +10732,8 @@
+ msgstr "Beenden"
+ 
+ #: dlls/shell32/shell32.rc:192
+-msgid "Do you want to shutdown your Wine session?"
+-msgstr "Möchten Sie die aktuelle Wine-Sitzung beenden?"
++msgid "Close all Windows programs?"
++msgstr "Alle Windows-Programme schließen?"
+ 
+ #: dlls/shell32/shell32.rc:203 programs/progman/progman.rc:83
+ msgid "Programs"
+@@ -10959,10 +10941,6 @@
+ "werden diese durch Inhalte des Quellordners ersetzt.\n"
+ "Möchten Sie trotzdem fortfahren?"
+ 
+-#: dlls/shell32/shell32.rc:242
+-msgid "Wine Control Panel"
+-msgstr "Wine-Systemsteuerung"
+-
+ #: dlls/shell32/shell32.rc:195
+ msgid "Unable to display Run dialog box (internal error)"
+ msgstr "Ausführen-Dialog konnte nicht angezeigt werden (interner Fehler)"
+@@ -11047,8 +11025,8 @@
+ "Boston, MA 02110-1301, USA."
+ 
+ #: dlls/shell32/shell32.rc:258
+-msgid "Wine License"
+-msgstr "Wine-Lizenz"
++msgid "License"
++msgstr "Lizenz"
+ 
+ #: dlls/shell32/shell32.rc:153
+ msgid "Trash"
+@@ -13161,8 +13139,8 @@
+ msgstr "&Schließen\tAlt+F4"
+ 
+ #: dlls/user32/user32.rc:38
+-msgid "&About Wine"
+-msgstr "Ü&ber Wine"
++msgid "&About Windows programs"
++msgstr "&Info zu Windows-Programmen"
+ 
+ #: dlls/user32/user32.rc:49
+ msgid "&Close\tCtrl+F4"
+@@ -13543,8 +13521,9 @@
+ 
+ #: dlls/winemac.drv/winemac.rc:32 programs/wineboot/wineboot.rc:42
+ #: programs/winecfg/winecfg.rc:144
+-msgid "Wine"
+-msgstr "Wine"
++#: programs/explorer/explorer.rc:38
++msgid "Windows programs"
++msgstr "Windows-Programme"
+ 
+ #: dlls/winemac.drv/winemac.rc:33
+ msgid "Hide %@"
+@@ -14338,8 +14317,8 @@
+ "noch besteht."
+ 
+ #: dlls/winmm/winmm.rc:136
+-msgid "Wine Sound Mapper"
+-msgstr "Wine-Soundmapper"
++msgid "Sound Mapper"
++msgstr "Audiozuordnung"
+ 
+ #: dlls/winmm/winmm.rc:137
+ msgid "Volume"
+@@ -15510,8 +15489,8 @@
+ msgstr "Drücken Sie eine Taste um fortzufahren... "
+ 
+ #: programs/cmd/cmd.rc:392
+-msgid "Wine Command Prompt"
+-msgstr "Wine-Befehlsprozessor"
++msgid "Command Prompt"
++msgstr "Eingabeaufforderung"
+ 
+ #: programs/cmd/cmd.rc:393
+ msgid "Microsoft Windows %1!S!\n"
+@@ -15805,8 +15784,8 @@
+ msgstr "Aufruf: dxdiag [/whql:off | /whql:on] [/t Dateiname | /x Dateiname]"
+ 
+ #: programs/explorer/explorer.rc:32
+-msgid "Wine Explorer"
+-msgstr "Wine-Explorer"
++msgid "File Explorer"
++msgstr "Datei-Explorer"
+ 
+ #: programs/explorer/explorer.rc:34
+ msgid "Start"
+@@ -15829,13 +15808,6 @@
+ "Are you sure you want to close all programs and exit the virtual desktop?"
+ msgstr "Möchten Sie diese Werte wirklich löschen?"
+ 
+-#: programs/explorer/explorer.rc:38
+-#, fuzzy
+-#| msgctxt "display name"
+-#| msgid "Desktop"
+-msgid "Wine Desktop"
+-msgstr "Desktop"
+-
+ #: programs/findstr/findstr.rc:28
+ msgid "Usage: findstr /options string\n"
+ msgstr "Aufruf: findstr /Optionen String\n"
+@@ -16664,10 +16636,10 @@
+ #: programs/oleview/oleview.rc:173
+ msgid ""
+ "These settings change only registry values.\n"
+-"They have no effect on Wine performance."
++"They have no effect on performance."
+ msgstr ""
+ "Diese Einstellungen ändern nur Registrierungswerte.\n"
+-"Sie haben keinen Einfluss auf die Wine-Performance."
++"Sie haben keine Auswirkung auf die Leistung."
+ 
+ #: programs/oleview/oleview.rc:180
+ msgid "Default Interface Viewer"
+@@ -16730,8 +16702,8 @@
+ msgstr "Maschinenweite Distributed-COM-Einstellungen ändern"
+ 
+ #: programs/oleview/oleview.rc:108
+-msgid "Run the Wine registry editor"
+-msgstr "Wine-Registrierungs-Editor ausführen"
++msgid "Run the registry editor"
++msgstr "Registrierungs-Editor ausführen"
+ 
+ #: programs/oleview/oleview.rc:109
+ msgid "Quit the application. Prompts to save changes"
+@@ -18264,12 +18236,12 @@
+ 
+ #: programs/regsvr32/regsvr32.rc:33
+ msgid ""
+-"Wine DLL Registration Utility\n"
++"DLL Registration Utility\n"
+ "\n"
+ "Provides DLL registration services.\n"
+ "\n"
+ msgstr ""
+-"Wine-DLL-Registrierungswerkzeug\n"
++"DLL-Registrierungsdienstprogramm\n"
+ "\n"
+ "Stellt Dienste zur DLL-Registrierung bereit.\n"
+ "\n"
+@@ -19367,8 +19339,8 @@
+ msgstr ""
+ 
+ #: programs/uninstaller/uninstaller.rc:29
+-msgid "Wine Application Uninstaller"
+-msgstr "Wine-Anwendungsentferner"
++msgid "Add or remove programs"
++msgstr "Programme hinzufügen oder entfernen"
+ 
+ #: programs/uninstaller/uninstaller.rc:30
+ msgid ""
+@@ -19396,14 +19368,14 @@
+ 
+ #: programs/uninstaller/uninstaller.rc:35
+ msgid ""
+-"Wine Application Uninstaller\n"
++"Add or remove programs\n"
+ "\n"
+-"Uninstall applications from the current Wine prefix.\n"
++"Uninstall programs from this Windows space.\n"
+ "\n"
+ msgstr ""
+-"Wine-Anwendungsentferner\n"
++"Programme hinzufügen oder entfernen\n"
+ "\n"
+-"Deinstalliert Anwendungen aus dem aktuellen Wineprefix.\n"
++"Deinstalliert Programme aus diesem Windows-Bereich.\n"
+ "\n"
+ 
+ #: programs/uninstaller/uninstaller.rc:43
+@@ -19476,8 +19448,8 @@
+ "Wenn Sie den Prozess beenden, könnten Sie ungesicherte Daten verlieren."
+ 
+ #: programs/wineboot/wineboot.rc:46
+-msgid "The Wine configuration in %s is being updated, please wait..."
+-msgstr "Die Konfiguration von Wine in %s wird aktualisiert, bitte warten..."
++msgid "Setting up Windows programs. This can take a minute."
++msgstr "Windows-Programme werden eingerichtet. Dies kann eine Minute dauern."
+ 
+ #: programs/winecfg/winecfg.rc:147
+ msgid ""
+@@ -19509,14 +19481,14 @@
+ 
+ #: programs/winecfg/winecfg.rc:161
+ msgid ""
+-"Wine can mimic different Windows versions for each application. This tab is "
+-"linked to the Libraries and Graphics tabs to allow you to change system-wide "
+-"or per-application settings in those tabs as well."
+-msgstr ""
+-"Wine kann für jede Anwendung eine unterschiedliche Windows-Version "
+-"nachahmen. Dieser Reiter ist mit den Reitern 'Bibliotheken' und 'Grafik' "
+-"verknüpft, so dass Sie entweder systemweite oder anwendungsabhängige "
+-"Einstellungen in diesen Reitern vornehmen können."
++"Each program can be shown a different Windows version. This tab is linked to "
++"the Libraries and Graphics tabs to allow you to change system-wide or "
++"per-application settings in those tabs as well."
++msgstr ""
++"Jedem Programm kann eine andere Windows-Version angezeigt werden. Diese "
++"Registerkarte ist mit den Registerkarten „Bibliotheken“ und „Grafik“ "
++"verknüpft, sodass Sie dort ebenfalls systemweite oder anwendungsspezifische "
++"Einstellungen ändern können."
+ 
+ #: programs/winecfg/winecfg.rc:165
+ msgid "Add appli&cation..."
+@@ -19569,12 +19541,12 @@
+ #: programs/winecfg/winecfg.rc:198
+ msgid ""
+ "Dynamic Link Libraries can be specified individually to be either builtin "
+-"(provided by Wine) or native (taken from Windows or provided by the "
++"(provided by Raye) or native (taken from Windows or provided by the "
+ "application)."
+ msgstr ""
+-"DLLs (Dynamic Link Libraries) können einzeln eingestellt werden, entweder "
+-"Builtin (gestellt durch Wine) oder Native (von Windows oder durch die "
+-"Anwendung gestellt)."
++"Dynamische Bibliotheken (DLLs) können einzeln als integriert (von Raye "
++"bereitgestellt) oder nativ (aus Windows übernommen oder von der Anwendung "
++"bereitgestellt) festgelegt werden."
+ 
+ #: programs/winecfg/winecfg.rc:200
+ msgid "&New override for library:"
+@@ -19601,8 +19573,8 @@
+ msgstr "Ladereihenfolge"
+ 
+ #: programs/winecfg/winecfg.rc:215
+-msgid "&Builtin (Wine)"
+-msgstr "&Builtin (Wine)"
++msgid "&Builtin (Raye)"
++msgstr "&Integriert (Raye)"
+ 
+ #: programs/winecfg/winecfg.rc:216
+ msgid "&Native (Windows)"
+@@ -19787,8 +19759,8 @@
+ msgstr "Über"
+ 
+ #: programs/winecfg/winecfg.rc:43
+-msgid "Wine configuration"
+-msgstr "Wine-Konfiguration"
++msgid "Windows programs settings"
++msgstr "Einstellungen für Windows-Programme"
+ 
+ #: programs/winecfg/winecfg.rc:45
+ msgid "Theme files (*.msstyles; *.theme)"
+@@ -19807,8 +19779,8 @@
+ msgstr "Verknüpft mit"
+ 
+ #: programs/winecfg/winecfg.rc:44
+-msgid "Wine configuration for %s"
+-msgstr "Wine-Konfiguration für %s"
++msgid "Windows programs settings for %s"
++msgstr "Einstellungen für Windows-Programme für %s"
+ 
+ #: programs/winecfg/winecfg.rc:83
+ msgid "Selected driver: %s"
+@@ -19893,8 +19865,8 @@
+ msgstr "Standardeinstellungen"
+ 
+ #: programs/winecfg/winecfg.rc:61
+-msgid "Wine Programs (*.exe; *.exe.so)"
+-msgstr "Wine-Programme (*.exe; *.exe.so)"
++msgid "Programs (*.exe; *.exe.so)"
++msgstr "Programme (*.exe; *.exe.so)"
+ 
+ #: programs/winecfg/winecfg.rc:62
+ msgid "Use global settings"
+@@ -20098,10 +20070,10 @@
+ 
+ #: programs/wineconsole/wineconsole.rc:29
+ msgid ""
+-"wineconsole: Starting program %s failed.\n"
++"Console: Starting program %s failed.\n"
+ "The command is invalid.\n"
+ msgstr ""
+-"wineconsole: Starten des Programms %s fehlgeschlagen.\n"
++"Konsole: Das Programm %s konnte nicht gestartet werden.\n"
+ "Der Befehl ist ungültig.\n"
+ 
+ #: programs/winedbg/winedbg.rc:51 programs/winedbg/winedbg.rc:38
+@@ -20118,13 +20090,15 @@
+ 
+ #: programs/winedbg/winedbg.rc:60
+ msgid ""
+-"This can be caused by a problem in the program or a deficiency in Wine. You "
+-"may want to check the <a href=\"https://appdb.winehq.org\">Application "
+-"Database</a> for tips about running this application."
+-msgstr ""
+-"Die Ursache kann ein Problem im Programm oder ein Fehler in Wine sein. Sie "
+-"können in der <a href=\"https://appdb.winehq.org\">Anwendungsdatenbank</a> "
+-"Tipps zum Ausführen der Anwendung einholen."
++"This can be caused by a problem in the program, or by a part of Windows that "
++"Raye does not provide yet. <a href=\""
++"https://rayelinux.com/en/windows-programs/#missing\">See what you can "
++"try</a>."
++msgstr ""
++"Ursache kann ein Problem im Programm sein oder ein Teil von Windows, den "
++"Raye noch nicht bereitstellt. <a href=\""
++"https://rayelinux.com/en/windows-programs/#missing\">Lösungsvorschläge "
++"anzeigen</a>."
+ 
+ #: programs/winedbg/winedbg.rc:63
+ msgid "Show &Details"
+@@ -20136,24 +20110,18 @@
+ 
+ #: programs/winedbg/winedbg.rc:75
+ msgid ""
+-"If this problem is not present under Windows and has not been reported yet, "
+-"you can save the detailed information to a file using the \"Save As\" "
+-"button, then <a href=\"https://gitlab.winehq.org/wine/wine/-/wikis/"
+-"Bugs\">file a bug report</a> and attach that file to the report."
+-msgstr ""
+-"Tritt dieses Problem unter Windows nicht auf und wurde es noch nicht "
+-"gemeldet, können Sie mit \"Speichern unter\" die detaillierten Informationen "
+-"in einer Datei speichern, danach <a href=\"https://gitlab.winehq.org/wine/"
+-"wine/-/wikis/Bugs\">einen Fehlerbericht hinterlassen</a> und die Datei dort "
+-"anhängen."
++"You can save these details to a file with the \"Save As\" button and attach "
++"it when you report the problem."
++msgstr ""
++"Sie können diese Details mit der Schaltfläche \"Speichern unter\" in einer "
++"Datei speichern und beim Melden des Problems anhängen."
+ 
+ #: programs/winedbg/winedbg.rc:40
+ msgid ""
+-"A program on your system has crashed, but WineDbg was unable to attach to "
+-"the process to obtain a backtrace."
++"A program on your system has crashed, but Raye could not collect the details."
+ msgstr ""
+-"Ein Programm auf Ihrem System ist abgestürzt, aber WineDbg konnte nicht an "
+-"den Prozess anknüpfen, um eine Backtrace zu erstellen."
++"Ein Programm auf Ihrem System ist abgestürzt, aber Raye konnte die Details "
++"nicht erfassen."
+ 
+ #: programs/winedbg/winedbg.rc:41
+ msgid "(unidentified)"
+@@ -20244,8 +20212,8 @@
+ msgstr "&Nebeneinander\tStrg+F4"
+ 
+ #: programs/winefile/winefile.rc:84
+-msgid "&About Wine File Manager"
+-msgstr "&Über Wine-Dateimanager"
++msgid "&About File Manager"
++msgstr "&Info zum Dateimanager"
+ 
+ #: programs/winefile/winefile.rc:121
+ msgid "Select destination"
+@@ -20321,8 +20289,8 @@
+ msgstr "Fehler während der Schriftart-Auswahl."
+ 
+ #: programs/winefile/winefile.rc:96
+-msgid "Wine File Manager"
+-msgstr "Wine-Dateimanager"
++msgid "File Manager"
++msgstr "Dateimanager"
+ 
+ #: programs/winefile/winefile.rc:98
+ msgid "root fs"
+@@ -20385,8 +20353,8 @@
+ msgstr "&Beste Zeiten"
+ 
+ #: programs/winemine/winemine.rc:54
+-msgid "&About WineMine"
+-msgstr "Ü&ber WineMine"
++msgid "&About Mines"
++msgstr "&Info zu Minesweeper"
+ 
+ #: programs/winemine/winemine.rc:61
+ msgid "Fastest Times"
+@@ -20433,6 +20401,7 @@
+ msgstr "Spalten"
+ 
+ #: programs/winemine/winemine.rc:94
++#: programs/winemine/winemine.rc:30
+ msgid "Mines"
+ msgstr "Minen"
+ 
+@@ -20440,10 +20409,6 @@
+ msgid "All results will be lost. Are you sure?"
+ msgstr "Sämtliche Ergebnisse werden entfernt. Sind Sie sicher?"
+ 
+-#: programs/winemine/winemine.rc:30
+-msgid "WineMine"
+-msgstr "WineMine"
+-
+ #: programs/winemine/winemine.rc:31
+ msgid "Nobody"
+ msgstr "Niemand"
+@@ -20489,8 +20454,8 @@
+ msgstr "&Hilfe benutzen\tF1"
+ 
+ #: programs/winhlp32/winhlp32.rc:59
+-msgid "&About Wine Help"
+-msgstr "&Über Wine-Hilfe"
++msgid "&About Help"
++msgstr "&Info zur Hilfe"
+ 
+ #: programs/winhlp32/winhlp32.rc:67
+ msgid "Annotation..."
+@@ -20508,10 +20473,6 @@
+ msgid "Search"
+ msgstr "Suche"
+ 
+-#: programs/winhlp32/winhlp32.rc:81
+-msgid "Wine Help"
+-msgstr "Wine-Hilfe"
+-
+ #: programs/winhlp32/winhlp32.rc:86
+ msgid "Error while reading the help file `%s'"
+ msgstr "Fehler beim Lesen der Hilfe-Datei `%s'"
+@@ -20687,8 +20648,8 @@
+ msgstr "&Blassgelb\tStrg+2"
+ 
+ #: programs/wordpad/wordpad.rc:104
+-msgid "&About Wine Wordpad"
+-msgstr "Ü&ber Wine-Wordpad"
++msgid "&About WordPad"
++msgstr "&Info zu WordPad"
+ 
+ #: programs/wordpad/wordpad.rc:141
+ msgid "Automatic"
+diff --git a/po/pt_BR.po b/po/pt_BR.po
+--- a/po/pt_BR.po
++++ b/po/pt_BR.po
+@@ -166,26 +166,16 @@
+ msgstr "Comentários:"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:102
+-msgid "Wine Gecko Installer"
+-msgstr "Instalador Wine Gecko"
++msgid "Web content support"
++msgstr "Suporte a conteúdo da web"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:105
+ msgid ""
+-"Wine could not find a Gecko package which is needed for applications "
+-"embedding HTML to work correctly. Wine can automatically download and "
+-"install it for you.\n"
+-"\n"
+-"Note: it is recommended to use your distribution's packages instead. See <a "
+-"href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Gecko\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Gecko</a> for details."
+-msgstr ""
+-"O Wine não pôde encontrar o pacote Gecko que é necessário para aplicativos "
+-"com HTML embutido funcionarem corretamente. O Wine pode automaticamente "
+-"efetuar o download e instalá-lo para você.\n"
+-"\n"
+-"Nota: é recomendável usar os pacotes da sua distribuição em vez disso. Veja "
+-"<a href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Gecko\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Gecko</a> para mais detalhes."
++"Some programs show web pages inside their windows and need an extra "
++"component for it. It can be downloaded and installed now."
++msgstr ""
++"Alguns programas mostram páginas da web dentro das janelas e precisam de um "
++"componente extra para isso. Ele pode ser baixado e instalado agora."
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:111 dlls/appwiz.cpl/appwiz.rc:126
+ msgid "&Install"
+@@ -235,26 +225,16 @@
+ msgstr "Cancelar"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:117
+-msgid "Wine Mono Installer"
+-msgstr "Instalador Wine Mono"
++msgid ".NET support"
++msgstr "Suporte ao .NET"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:120
+ msgid ""
+-"Wine could not find a wine-mono package which is needed for .NET "
+-"applications to work correctly. Wine can automatically download and install "
+-"it for you.\n"
+-"\n"
+-"Note: it is recommended to use your distribution's packages instead. See <a "
+-"href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono</a> for details."
+-msgstr ""
+-"O Wine não pôde encontrar o pacote wine-mono que é necessário para que "
+-"aplicativos .NET funcionarem corretamente. O Wine pode automaticamente "
+-"efetuar o download e instalá-lo para você.\n"
+-"\n"
+-"Nota: é recomendável usar os pacotes da sua distribuição em vez disso. Veja "
+-"<a href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono</a> para mais detalhes."
++"This program needs .NET support, which is missing. It can be downloaded and "
++"installed now."
++msgstr ""
++"Este programa precisa do suporte ao .NET, que está faltando. Ele pode ser "
++"baixado e instalado agora."
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:31
+ msgid "Add/Remove Programs"
+@@ -390,8 +370,8 @@
+ msgstr "áudio"
+ 
+ #: dlls/avifil32/avifil32.rc:36
+-msgid "Wine AVI-default-filehandler"
+-msgstr "Manipulador de AVI padrão do Wine"
++msgid "AVI default file handler"
++msgstr "Manipulador padrão de arquivos AVI"
+ 
+ #: dlls/avifil32/avifil32.rc:37
+ msgid "uncompressed"
+@@ -448,6 +428,7 @@
+ #: dlls/comctl32/comctl32.rc:74 dlls/comctl32/comctl32.rc:88
+ #: dlls/comdlg32/comdlg32.rc:309 dlls/user32/user32.rc:99
+ #: dlls/user32/user32.rc:81
++#: programs/winhlp32/winhlp32.rc:81
+ msgid "Help"
+ msgstr "Ajuda"
+ 
+@@ -2484,11 +2465,11 @@
+ 
+ #: dlls/cryptui/cryptui.rc:316
+ msgid ""
+-"Wine can automatically select the certificate store, or you can specify a "
++"Raye can automatically select the certificate store, or you can specify a "
+ "location for the certificates."
+ msgstr ""
+-"O Wine pode automaticamente selecionar o conjunto de certificados ou você "
+-"pode especificar a localização para os certificados."
++"O Raye pode selecionar automaticamente o repositório de certificados, ou "
++"você pode especificar um local para os certificados."
+ 
+ #: dlls/cryptui/cryptui.rc:318
+ msgid "&Automatically select certificate store"
+@@ -3800,8 +3781,8 @@
+ msgstr "Configurações da Internet"
+ 
+ #: dlls/inetcpl.cpl/inetcpl.rc:32
+-msgid "Configure Wine Internet Browser and related settings"
+-msgstr "Configurar o navegador de Internet do Wine e opções relacionadas"
++msgid "Configure the Internet browser and related settings"
++msgstr "Configurar o navegador da Internet e as configurações relacionadas"
+ 
+ #: dlls/inetcpl.cpl/inetcpl.rc:33
+ msgid "Security settings for zone: "
+@@ -9023,16 +9004,16 @@
+ "existe e se você tem acesso a ele."
+ 
+ #: dlls/msrle32/msrle32.rc:31
+-msgid "Wine MS-RLE video codec"
+-msgstr "Codec de vídeo Wine MS-RLE"
++msgid "MS-RLE video codec"
++msgstr "Codec de vídeo MS-RLE"
+ 
+ #: dlls/msrle32/msrle32.rc:32
+ msgid ""
+-"Wine MS-RLE video codec\n"
++"MS-RLE video codec\n"
+ "Copyright 2002 by Michael Guennewig"
+ msgstr ""
+-"Codec de vídeo Wine MS-RLE\n"
+-"Direitos autorais 2002 por Michael Günnewig"
++"Codec de vídeo MS-RLE\n"
++"Copyright 2002 por Michael Guennewig"
+ 
+ #: dlls/msvfw32/msvfw32.rc:33
+ msgid "Video Compression"
+@@ -9071,8 +9052,8 @@
+ msgstr "Imagens Completas (não comprimidas)"
+ 
+ #: dlls/msvidc32/msvidc32.rc:29
+-msgid "Wine Video 1 video codec"
+-msgstr "Codec de vídeo Wine Video 1"
++msgid "Video 1 video codec"
++msgstr "Codec de vídeo Video 1"
+ 
+ #: dlls/msxml3/msxml.mc:31
+ #, fuzzy
+@@ -10491,8 +10472,8 @@
+ msgstr "Rolar para a direita"
+ 
+ #: dlls/shdoclc/shdoclc.rc:28
+-msgid "Wine Internet Explorer"
+-msgstr "Wine Internet Explorer"
++msgid "Internet Explorer"
++msgstr "Internet Explorer"
+ 
+ #: dlls/shdoclc/shdoclc.rc:33
+ msgid "&w&bPage &p"
+@@ -10627,16 +10608,16 @@
+ msgstr "Sobre %s"
+ 
+ #: dlls/shell32/shell32.rc:325
+-msgid "Wine &license"
+-msgstr "&Licença do Wine"
++msgid "&License"
++msgstr "&Licença"
+ 
+ #: dlls/shell32/shell32.rc:330
+ msgid "Running on %s"
+ msgstr "Executando em %s"
+ 
+ #: dlls/shell32/shell32.rc:331
+-msgid "Wine was brought to you by:"
+-msgstr "Wine foi disponibilizado por:"
++msgid "Windows programs in Raye exist thanks to:"
++msgstr "Os programas do Windows existem no Raye graças a:"
+ 
+ #: dlls/shell32/shell32.rc:336
+ msgid "Run"
+@@ -10644,11 +10625,11 @@
+ 
+ #: dlls/shell32/shell32.rc:340
+ msgid ""
+-"Type the name of a program, folder, document, or Internet resource, and Wine "
++"Type the name of a program, folder, document, or Internet resource, and Raye "
+ "will open it for you."
+ msgstr ""
+-"Digite o nome do programa, pasta, documento ou endereço de Internet que o "
+-"Wine irá abri-lo."
++"Digite o nome de um programa, pasta, documento ou recurso da Internet, e o "
++"Raye o abrirá para você."
+ 
+ #: dlls/shell32/shell32.rc:341
+ msgid "&Open:"
+@@ -10754,6 +10735,7 @@
+ msgstr "Meu Computador"
+ 
+ #: dlls/shell32/shell32.rc:154
++#: dlls/shell32/shell32.rc:242
+ msgid "Control Panel"
+ msgstr "Painel de Controle"
+ 
+@@ -10782,8 +10764,8 @@
+ msgstr "Desligar"
+ 
+ #: dlls/shell32/shell32.rc:192
+-msgid "Do you want to shutdown your Wine session?"
+-msgstr "Deseja finalizar a sessão do Wine?"
++msgid "Close all Windows programs?"
++msgstr "Fechar todos os programas do Windows?"
+ 
+ #: dlls/shell32/shell32.rc:203 programs/progman/progman.rc:83
+ msgid "Programs"
+@@ -10985,10 +10967,6 @@
+ "na pasta selecionada, eles serão sobrescritos. Deseja mover ou copiar a\n"
+ "pasta mesmo assim?"
+ 
+-#: dlls/shell32/shell32.rc:242
+-msgid "Wine Control Panel"
+-msgstr "Painel de Controle do Wine"
+-
+ #: dlls/shell32/shell32.rc:195
+ msgid "Unable to display Run dialog box (internal error)"
+ msgstr ""
+@@ -11074,8 +11052,8 @@
+ "Floor, Boston, MA 02110-1301, USA."
+ 
+ #: dlls/shell32/shell32.rc:258
+-msgid "Wine License"
+-msgstr "Licença do Wine"
++msgid "License"
++msgstr "Licença"
+ 
+ #: dlls/shell32/shell32.rc:153
+ msgid "Trash"
+@@ -13301,8 +13279,8 @@
+ msgstr "&Fechar\tAlt+F4"
+ 
+ #: dlls/user32/user32.rc:38
+-msgid "&About Wine"
+-msgstr "&Sobre o Wine"
++msgid "&About Windows programs"
++msgstr "&Sobre os programas do Windows"
+ 
+ #: dlls/user32/user32.rc:49
+ msgid "&Close\tCtrl+F4"
+@@ -13682,8 +13660,9 @@
+ 
+ #: dlls/winemac.drv/winemac.rc:32 programs/wineboot/wineboot.rc:42
+ #: programs/winecfg/winecfg.rc:144
+-msgid "Wine"
+-msgstr "Wine"
++#: programs/explorer/explorer.rc:38
++msgid "Windows programs"
++msgstr "Programas do Windows"
+ 
+ #: dlls/winemac.drv/winemac.rc:33
+ msgid "Hide %@"
+@@ -14472,8 +14451,8 @@
+ "espaço em disco suficiente ou que ainda esteja conectado na rede."
+ 
+ #: dlls/winmm/winmm.rc:136
+-msgid "Wine Sound Mapper"
+-msgstr "Mapeador de Som do Wine"
++msgid "Sound Mapper"
++msgstr "Mapeador de som"
+ 
+ #: dlls/winmm/winmm.rc:137
+ msgid "Volume"
+@@ -15631,8 +15610,8 @@
+ msgstr "Pressione qualquer tecla para continuar... "
+ 
+ #: programs/cmd/cmd.rc:392
+-msgid "Wine Command Prompt"
+-msgstr "Prompt de Comando Wine"
++msgid "Command Prompt"
++msgstr "Prompt de Comando"
+ 
+ #: programs/cmd/cmd.rc:393
+ msgid "Microsoft Windows %1!S!\n"
+@@ -15925,8 +15904,8 @@
+ msgstr "Uso: dxdiag [/whql:off | /whql:on] [/t arquivo | /x arquivo]"
+ 
+ #: programs/explorer/explorer.rc:32
+-msgid "Wine Explorer"
+-msgstr "Wine Explorer"
++msgid "File Explorer"
++msgstr "Explorador de Arquivos"
+ 
+ #: programs/explorer/explorer.rc:34
+ msgid "Start"
+@@ -15949,13 +15928,6 @@
+ "Are you sure you want to close all programs and exit the virtual desktop?"
+ msgstr "Tem certeza que deseja excluir estes valores?"
+ 
+-#: programs/explorer/explorer.rc:38
+-#, fuzzy
+-#| msgctxt "display name"
+-#| msgid "Desktop"
+-msgid "Wine Desktop"
+-msgstr "Área de Trabalho"
+-
+ #: programs/findstr/findstr.rc:28
+ #, fuzzy
+ #| msgid "Use c&onnection string"
+@@ -16807,10 +16779,10 @@
+ #: programs/oleview/oleview.rc:173
+ msgid ""
+ "These settings change only registry values.\n"
+-"They have no effect on Wine performance."
++"They have no effect on performance."
+ msgstr ""
+-"Estas configurações alteram apenas valores de registro.\n"
+-"Não há consequências no desempenho do Wine."
++"Estas configurações só alteram valores do registro.\n"
++"Elas não afetam o desempenho."
+ 
+ #: programs/oleview/oleview.rc:180
+ msgid "Default Interface Viewer"
+@@ -16873,8 +16845,8 @@
+ msgstr "Alterar configurações de COM Distribuído"
+ 
+ #: programs/oleview/oleview.rc:108
+-msgid "Run the Wine registry editor"
+-msgstr "Iniciar o Editor de Registro do Wine"
++msgid "Run the registry editor"
++msgstr "Executar o editor do registro"
+ 
+ #: programs/oleview/oleview.rc:109
+ msgid "Quit the application. Prompts to save changes"
+@@ -18467,12 +18439,12 @@
+ 
+ #: programs/regsvr32/regsvr32.rc:33
+ msgid ""
+-"Wine DLL Registration Utility\n"
++"DLL Registration Utility\n"
+ "\n"
+ "Provides DLL registration services.\n"
+ "\n"
+ msgstr ""
+-"Utilitário de Registro de DLL do Wine\n"
++"Utilitário de registro de DLL\n"
+ "\n"
+ "Fornece serviços de registro de DLL.\n"
+ "\n"
+@@ -19608,8 +19580,8 @@
+ msgstr ""
+ 
+ #: programs/uninstaller/uninstaller.rc:29
+-msgid "Wine Application Uninstaller"
+-msgstr "Desinstalador de Aplicativos Wine"
++msgid "Add or remove programs"
++msgstr "Adicionar ou remover programas"
+ 
+ #: programs/uninstaller/uninstaller.rc:30
+ msgid ""
+@@ -19637,14 +19609,14 @@
+ 
+ #: programs/uninstaller/uninstaller.rc:35
+ msgid ""
+-"Wine Application Uninstaller\n"
++"Add or remove programs\n"
+ "\n"
+-"Uninstall applications from the current Wine prefix.\n"
++"Uninstall programs from this Windows space.\n"
+ "\n"
+ msgstr ""
+-"Desinstalador de Aplicativos do Wine\n"
++"Adicionar ou remover programas\n"
+ "\n"
+-"Desinstala programas do prefixo do Wine atual.\n"
++"Desinstala programas deste espaço do Windows.\n"
+ "\n"
+ 
+ #: programs/uninstaller/uninstaller.rc:43
+@@ -19716,9 +19688,8 @@
+ "Se este processo for finalizado você pode perder todos os dados não salvos."
+ 
+ #: programs/wineboot/wineboot.rc:46
+-msgid "The Wine configuration in %s is being updated, please wait..."
+-msgstr ""
+-"A configuração do Wine em %s está sendo atualizada, por favor, aguarde..."
++msgid "Setting up Windows programs. This can take a minute."
++msgstr "Configurando os programas do Windows. Isso pode levar um minuto."
+ 
+ #: programs/winecfg/winecfg.rc:147
+ msgid ""
+@@ -19750,13 +19721,13 @@
+ 
+ #: programs/winecfg/winecfg.rc:161
+ msgid ""
+-"Wine can mimic different Windows versions for each application. This tab is "
+-"linked to the Libraries and Graphics tabs to allow you to change system-wide "
+-"or per-application settings in those tabs as well."
+-msgstr ""
+-"O Wine pode imitar diferentes versões do Windows para cada aplicativo. Esta "
+-"aba é ligada às abas Bibliotecas e Gráficos para permitir alterar "
+-"configurações globais ou por aplicativo também nessas abas."
++"Each program can be shown a different Windows version. This tab is linked to "
++"the Libraries and Graphics tabs to allow you to change system-wide or "
++"per-application settings in those tabs as well."
++msgstr ""
++"Cada programa pode ver uma versão diferente do Windows. Esta guia está "
++"vinculada às guias Bibliotecas e Gráficos para que você também possa alterar "
++"nelas as configurações de todo o sistema ou de cada aplicativo."
+ 
+ #: programs/winecfg/winecfg.rc:165
+ msgid "Add appli&cation..."
+@@ -19809,11 +19780,11 @@
+ #: programs/winecfg/winecfg.rc:198
+ msgid ""
+ "Dynamic Link Libraries can be specified individually to be either builtin "
+-"(provided by Wine) or native (taken from Windows or provided by the "
++"(provided by Raye) or native (taken from Windows or provided by the "
+ "application)."
+ msgstr ""
+-"As bibliotecas dinâmicas podem ser especificadas individualmente como "
+-"embutidas (fornecidas pelo Wine) ou nativas (tiradas do Windows ou "
++"As bibliotecas de vínculo dinâmico podem ser especificadas individualmente "
++"como internas (fornecidas pelo Raye) ou nativas (obtidas do Windows ou "
+ "fornecidas pelo aplicativo)."
+ 
+ #: programs/winecfg/winecfg.rc:200
+@@ -19841,8 +19812,8 @@
+ msgstr "Ordem de Carregamento"
+ 
+ #: programs/winecfg/winecfg.rc:215
+-msgid "&Builtin (Wine)"
+-msgstr "&Embutida (Wine)"
++msgid "&Builtin (Raye)"
++msgstr "&Interna (Raye)"
+ 
+ #: programs/winecfg/winecfg.rc:216
+ msgid "&Native (Windows)"
+@@ -20027,8 +19998,8 @@
+ msgstr "Sobre"
+ 
+ #: programs/winecfg/winecfg.rc:43
+-msgid "Wine configuration"
+-msgstr "Configuração do Wine"
++msgid "Windows programs settings"
++msgstr "Configurações de programas do Windows"
+ 
+ #: programs/winecfg/winecfg.rc:45
+ msgid "Theme files (*.msstyles; *.theme)"
+@@ -20047,8 +20018,8 @@
+ msgstr "Atalho para"
+ 
+ #: programs/winecfg/winecfg.rc:44
+-msgid "Wine configuration for %s"
+-msgstr "Configuração do Wine para %s"
++msgid "Windows programs settings for %s"
++msgstr "Configurações de programas do Windows para %s"
+ 
+ #: programs/winecfg/winecfg.rc:83
+ msgid "Selected driver: %s"
+@@ -20135,8 +20106,8 @@
+ msgstr "Configurações Padrão"
+ 
+ #: programs/winecfg/winecfg.rc:61
+-msgid "Wine Programs (*.exe; *.exe.so)"
+-msgstr "Programas Wine (*.exe,*.exe.so)"
++msgid "Programs (*.exe; *.exe.so)"
++msgstr "Programas (*.exe; *.exe.so)"
+ 
+ #: programs/winecfg/winecfg.rc:62
+ msgid "Use global settings"
+@@ -20338,10 +20309,10 @@
+ 
+ #: programs/wineconsole/wineconsole.rc:29
+ msgid ""
+-"wineconsole: Starting program %s failed.\n"
++"Console: Starting program %s failed.\n"
+ "The command is invalid.\n"
+ msgstr ""
+-"wineconsole: Falha ao iniciar programa %s.\n"
++"Console: falha ao iniciar o programa %s.\n"
+ "O comando é inválido.\n"
+ 
+ #: programs/winedbg/winedbg.rc:51 programs/winedbg/winedbg.rc:38
+@@ -20358,13 +20329,15 @@
+ 
+ #: programs/winedbg/winedbg.rc:60
+ msgid ""
+-"This can be caused by a problem in the program or a deficiency in Wine. You "
+-"may want to check the <a href=\"https://appdb.winehq.org\">Application "
+-"Database</a> for tips about running this application."
+-msgstr ""
+-"Isto pode ter sido causado por um problema no programa ou no Wine. Você pode "
+-"visitar o <a href=\"https://appdb.winehq.org\">Banco de Dados de Aplicativos "
+-"</a> para dicas de como rodar este aplicativo."
++"This can be caused by a problem in the program, or by a part of Windows that "
++"Raye does not provide yet. <a href=\""
++"https://rayelinux.com/en/windows-programs/#missing\">See what you can "
++"try</a>."
++msgstr ""
++"Isso pode ser causado por um problema no programa ou por uma parte do "
++"Windows que o Raye ainda não oferece. <a href=\""
++"https://rayelinux.com/en/windows-programs/#missing\">Veja o que você pode "
++"tentar</a>."
+ 
+ #: programs/winedbg/winedbg.rc:63
+ msgid "Show &Details"
+@@ -20376,23 +20349,17 @@
+ 
+ #: programs/winedbg/winedbg.rc:75
+ msgid ""
+-"If this problem is not present under Windows and has not been reported yet, "
+-"you can save the detailed information to a file using the \"Save As\" "
+-"button, then <a href=\"https://gitlab.winehq.org/wine/wine/-/wikis/"
+-"Bugs\">file a bug report</a> and attach that file to the report."
+-msgstr ""
+-"Se este problema não está presente no Windows e não foi reportado ainda, "
+-"você pode salvar a informação detalhada do arquivo usando o botão \"Salvar "
+-"Como\", <a href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Bugs\">enviar "
+-"um relatório de erro</a> e anexar o arquivo ao relatório."
++"You can save these details to a file with the \"Save As\" button and attach "
++"it when you report the problem."
++msgstr ""
++"Você pode salvar estes detalhes em um arquivo com o botão \"Salvar como\" e "
++"anexá-lo ao relatar o problema."
+ 
+ #: programs/winedbg/winedbg.rc:40
+ msgid ""
+-"A program on your system has crashed, but WineDbg was unable to attach to "
+-"the process to obtain a backtrace."
++"A program on your system has crashed, but Raye could not collect the details."
+ msgstr ""
+-"Um programa ou sistema teve uma falha, mas WineDbg não foi capaz de se "
+-"conectar ao processo para obter os logs da pilha."
++"Um programa do sistema travou, mas o Raye não conseguiu coletar os detalhes."
+ 
+ #: programs/winedbg/winedbg.rc:41
+ msgid "(unidentified)"
+@@ -20483,8 +20450,8 @@
+ msgstr "Organizar &Verticalmente\tCtrl+F4"
+ 
+ #: programs/winefile/winefile.rc:84
+-msgid "&About Wine File Manager"
+-msgstr "&Sobre o Gerenciador de Arquivos do Wine"
++msgid "&About File Manager"
++msgstr "&Sobre o Gerenciador de Arquivos"
+ 
+ #: programs/winefile/winefile.rc:121
+ msgid "Select destination"
+@@ -20560,8 +20527,8 @@
+ msgstr "Erro ao selecionar nova fonte."
+ 
+ #: programs/winefile/winefile.rc:96
+-msgid "Wine File Manager"
+-msgstr "Gerenciador de Arquivos do Wine"
++msgid "File Manager"
++msgstr "Gerenciador de Arquivos"
+ 
+ #: programs/winefile/winefile.rc:98
+ msgid "root fs"
+@@ -20624,8 +20591,8 @@
+ msgstr "&Melhores tempos"
+ 
+ #: programs/winemine/winemine.rc:54
+-msgid "&About WineMine"
+-msgstr "&Sobre o WineMine"
++msgid "&About Mines"
++msgstr "&Sobre o Campo Minado"
+ 
+ #: programs/winemine/winemine.rc:61
+ msgid "Fastest Times"
+@@ -20672,6 +20639,7 @@
+ msgstr "Colunas"
+ 
+ #: programs/winemine/winemine.rc:94
++#: programs/winemine/winemine.rc:30
+ msgid "Mines"
+ msgstr "Minas"
+ 
+@@ -20679,10 +20647,6 @@
+ msgid "All results will be lost. Are you sure?"
+ msgstr "Todos os resultados serão perdidos. Você tem certeza?"
+ 
+-#: programs/winemine/winemine.rc:30
+-msgid "WineMine"
+-msgstr "WineMine"
+-
+ #: programs/winemine/winemine.rc:31
+ msgid "Nobody"
+ msgstr "Ninguém"
+@@ -20728,8 +20692,8 @@
+ msgstr "&Ajuda na ajuda\tF1"
+ 
+ #: programs/winhlp32/winhlp32.rc:59
+-msgid "&About Wine Help"
+-msgstr "&Sobre a Ajuda Wine"
++msgid "&About Help"
++msgstr "&Sobre a Ajuda"
+ 
+ #: programs/winhlp32/winhlp32.rc:67
+ msgid "Annotation..."
+@@ -20747,10 +20711,6 @@
+ msgid "Search"
+ msgstr "Localizar"
+ 
+-#: programs/winhlp32/winhlp32.rc:81
+-msgid "Wine Help"
+-msgstr "Ajuda Wine"
+-
+ #: programs/winhlp32/winhlp32.rc:86
+ msgid "Error while reading the help file `%s'"
+ msgstr "Erro ao ler o arquivo de ajuda `%s'"
+@@ -20925,8 +20885,8 @@
+ msgstr "&Amarelo pálido\tCtrl+2"
+ 
+ #: programs/wordpad/wordpad.rc:104
+-msgid "&About Wine Wordpad"
+-msgstr "&Sobre o Wine Wordpad"
++msgid "&About WordPad"
++msgstr "&Sobre o WordPad"
+ 
+ #: programs/wordpad/wordpad.rc:141
+ msgid "Automatic"
+diff --git a/po/it.po b/po/it.po
+--- a/po/it.po
++++ b/po/it.po
+@@ -177,26 +177,16 @@
+ msgstr "Commenti:"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:102
+-msgid "Wine Gecko Installer"
+-msgstr "Installer di Wine Gecko"
++msgid "Web content support"
++msgstr "Supporto per i contenuti web"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:105
+ msgid ""
+-"Wine could not find a Gecko package which is needed for applications "
+-"embedding HTML to work correctly. Wine can automatically download and "
+-"install it for you.\n"
+-"\n"
+-"Note: it is recommended to use your distribution's packages instead. See <a "
+-"href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Gecko\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Gecko</a> for details."
+-msgstr ""
+-"Wine non ha trovato un pacchetto Gecko, necessario ad applicazioni che "
+-"incorporano HTML per funzionare correttamente. Wine lo può scaricare e "
+-"installare automaticamente per te.\n"
+-"\n"
+-"Nota: è raccomandato usare i pacchetti delle distribuzioni. Leggi <a "
+-"href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Gecko\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Gecko</a> per i dettagli."
++"Some programs show web pages inside their windows and need an extra "
++"component for it. It can be downloaded and installed now."
++msgstr ""
++"Alcuni programmi mostrano pagine web nelle loro finestre e hanno bisogno di "
++"un componente aggiuntivo. Può essere scaricato e installato ora."
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:111 dlls/appwiz.cpl/appwiz.rc:126
+ msgid "&Install"
+@@ -246,13 +236,11 @@
+ msgstr "Annulla"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:117
+-#, fuzzy
+ #| msgid "Wine Gecko Installer"
+-msgid "Wine Mono Installer"
+-msgstr "Installer di Wine Gecko"
++msgid ".NET support"
++msgstr "Supporto per .NET"
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:120
+-#, fuzzy
+ #| msgid ""
+ #| "Wine could not find a Gecko package which is needed for applications "
+ #| "embedding HTML to work correctly. Wine can automatically download and "
+@@ -262,21 +250,11 @@
+ #| "<a href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Gecko\">https://"
+ #| "gitlab.winehq.org/wine/wine/-/wikis/Gecko</a> for details."
+ msgid ""
+-"Wine could not find a wine-mono package which is needed for .NET "
+-"applications to work correctly. Wine can automatically download and install "
+-"it for you.\n"
+-"\n"
+-"Note: it is recommended to use your distribution's packages instead. See <a "
+-"href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono</a> for details."
+-msgstr ""
+-"Wine non ha trovato un pacchetto Gecko, necessario ad applicazioni che "
+-"incorporano HTML per funzionare correttamente. Wine lo può scaricare e "
+-"installare automaticamente per te.\n"
+-"\n"
+-"Nota: è raccomandato usare i pacchetti delle distribuzioni. Leggi <a "
+-"href=\"https://gitlab.winehq.org/wine/wine/-/wikis/Gecko\">https://"
+-"gitlab.winehq.org/wine/wine/-/wikis/Gecko</a> per i dettagli."
++"This program needs .NET support, which is missing. It can be downloaded and "
++"installed now."
++msgstr ""
++"Questo programma ha bisogno del supporto per .NET, che manca. Può essere "
++"scaricato e installato ora."
+ 
+ #: dlls/appwiz.cpl/appwiz.rc:31
+ msgid "Add/Remove Programs"
+@@ -412,8 +390,8 @@
+ msgstr "Audio"
+ 
+ #: dlls/avifil32/avifil32.rc:36
+-msgid "Wine AVI-default-filehandler"
+-msgstr "Gestore predefinito di Wine dei file AVI"
++msgid "AVI default file handler"
++msgstr "Gestore predefinito dei file AVI"
+ 
+ #: dlls/avifil32/avifil32.rc:37
+ msgid "uncompressed"
+@@ -472,6 +450,7 @@
+ #: dlls/comctl32/comctl32.rc:74 dlls/comctl32/comctl32.rc:88
+ #: dlls/comdlg32/comdlg32.rc:309 dlls/user32/user32.rc:99
+ #: dlls/user32/user32.rc:81
++#: programs/winhlp32/winhlp32.rc:81
+ msgid "Help"
+ msgstr "Aiuto"
+ 
+@@ -2521,11 +2500,11 @@
+ 
+ #: dlls/cryptui/cryptui.rc:316
+ msgid ""
+-"Wine can automatically select the certificate store, or you can specify a "
++"Raye can automatically select the certificate store, or you can specify a "
+ "location for the certificates."
+ msgstr ""
+-"Wine può selezionare automaticamente il deposito certificati, oppure puoi "
+-"specificare una locazione per i certificati."
++"Raye può selezionare automaticamente l'archivio certificati, oppure puoi "
++"specificare una posizione per i certificati."
+ 
+ #: dlls/cryptui/cryptui.rc:318
+ msgid "&Automatically select certificate store"
+@@ -3867,8 +3846,8 @@
+ msgstr "Impostazioni di Internet"
+ 
+ #: dlls/inetcpl.cpl/inetcpl.rc:32
+-msgid "Configure Wine Internet Browser and related settings"
+-msgstr "Configura il browser Internet di Wine e le relative impostazioni"
++msgid "Configure the Internet browser and related settings"
++msgstr "Configura il browser Internet e le impostazioni correlate"
+ 
+ #: dlls/inetcpl.cpl/inetcpl.rc:33
+ msgid "Security settings for zone: "
+@@ -9472,16 +9451,16 @@
+ msgstr ""
+ 
+ #: dlls/msrle32/msrle32.rc:31
+-msgid "Wine MS-RLE video codec"
+-msgstr "Codec video MS-RLE di Wine"
++msgid "MS-RLE video codec"
++msgstr "Codec video MS-RLE"
+ 
+ #: dlls/msrle32/msrle32.rc:32
+ msgid ""
+-"Wine MS-RLE video codec\n"
++"MS-RLE video codec\n"
+ "Copyright 2002 by Michael Guennewig"
+ msgstr ""
+-"Codec video MS-RLE di Wine\n"
+-"Copyright 2002 Michael Günnewig"
++"Codec video MS-RLE\n"
++"Copyright 2002 di Michael Guennewig"
+ 
+ #: dlls/msvfw32/msvfw32.rc:33
+ msgid "Video Compression"
+@@ -9520,8 +9499,8 @@
+ msgstr "Frame completi (non compresso)"
+ 
+ #: dlls/msvidc32/msvidc32.rc:29
+-msgid "Wine Video 1 video codec"
+-msgstr "Codec Video Wine Video 1"
++msgid "Video 1 video codec"
++msgstr "Codec video Video 1"
+ 
+ #: dlls/msxml3/msxml.mc:31
+ #, fuzzy
+@@ -11034,8 +11013,8 @@
+ msgstr "Scorri a destra"
+ 
+ #: dlls/shdoclc/shdoclc.rc:28
+-msgid "Wine Internet Explorer"
+-msgstr "Internet Explorer di Wine"
++msgid "Internet Explorer"
++msgstr "Internet Explorer"
+ 
+ #: dlls/shdoclc/shdoclc.rc:33
+ msgid "&w&bPage &p"
+@@ -11170,16 +11149,16 @@
+ msgstr "Informazioni su %s"
+ 
+ #: dlls/shell32/shell32.rc:325
+-msgid "Wine &license"
+-msgstr "&Licenza di Wine"
++msgid "&License"
++msgstr "&Licenza"
+ 
+ #: dlls/shell32/shell32.rc:330
+ msgid "Running on %s"
+ msgstr "In esecuzione su %s"
+ 
+ #: dlls/shell32/shell32.rc:331
+-msgid "Wine was brought to you by:"
+-msgstr "Wine è disponibile grazie a:"
++msgid "Windows programs in Raye exist thanks to:"
++msgstr "I programmi Windows esistono in Raye grazie a:"
+ 
+ #: dlls/shell32/shell32.rc:336
+ #, fuzzy
+@@ -11189,11 +11168,11 @@
+ 
+ #: dlls/shell32/shell32.rc:340
+ msgid ""
+-"Type the name of a program, folder, document, or Internet resource, and Wine "
++"Type the name of a program, folder, document, or Internet resource, and Raye "
+ "will open it for you."
+ msgstr ""
+-"Digitare il nome del programma, della cartella, del documento o della "
+-"risorsa internet, e Wine la aprirà."
++"Digita il nome di un programma, una cartella, un documento o una risorsa "
++"Internet e Raye lo aprirà."
+ 
+ #: dlls/shell32/shell32.rc:341
+ msgid "&Open:"
+@@ -11313,6 +11292,7 @@
+ msgstr "Risorse del computer"
+ 
+ #: dlls/shell32/shell32.rc:154
++#: dlls/shell32/shell32.rc:242
+ msgid "Control Panel"
+ msgstr "Pannello di Controllo"
+ 
+@@ -11341,8 +11321,8 @@
+ msgstr "Termina sessione"
+ 
+ #: dlls/shell32/shell32.rc:192
+-msgid "Do you want to shutdown your Wine session?"
+-msgstr "Vuoi terminare la sessione di Wine?"
++msgid "Close all Windows programs?"
++msgstr "Chiudere tutti i programmi Windows?"
+ 
+ #: dlls/shell32/shell32.rc:203 programs/progman/progman.rc:83
+ msgid "Programs"
+@@ -11546,10 +11526,6 @@
+ "cartella selezionata, saranno sostituiti. Vuoi spostare o copiare\n"
+ "la cartella?"
+ 
+-#: dlls/shell32/shell32.rc:242
+-msgid "Wine Control Panel"
+-msgstr "Pannello di controllo di Wine"
+-
+ #: dlls/shell32/shell32.rc:195
+ #, fuzzy
+ #| msgid "Unable to display Run File dialog box (internal error)"
+@@ -11636,8 +11612,8 @@
+ "Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA."
+ 
+ #: dlls/shell32/shell32.rc:258
+-msgid "Wine License"
+-msgstr "Licenza di Wine"
++msgid "License"
++msgstr "Licenza"
+ 
+ #: dlls/shell32/shell32.rc:153
+ msgid "Trash"
+@@ -14265,8 +14241,8 @@
+ msgstr "&Chiudi\tAlt+F4"
+ 
+ #: dlls/user32/user32.rc:38
+-msgid "&About Wine"
+-msgstr "&Informazioni su Wine"
++msgid "&About Windows programs"
++msgstr "&Informazioni sui programmi Windows"
+ 
+ #: dlls/user32/user32.rc:49
+ msgid "&Close\tCtrl+F4"
+@@ -14676,8 +14652,9 @@
+ 
+ #: dlls/winemac.drv/winemac.rc:32 programs/wineboot/wineboot.rc:42
+ #: programs/winecfg/winecfg.rc:144
+-msgid "Wine"
+-msgstr "Wine"
++#: programs/explorer/explorer.rc:38
++msgid "Windows programs"
++msgstr "Programmi Windows"
+ 
+ #: dlls/winemac.drv/winemac.rc:33
+ #, fuzzy
+@@ -15507,10 +15484,9 @@
+ "sufficiente sul disco o di essere ancora connessi alla rete."
+ 
+ #: dlls/winmm/winmm.rc:136
+-#, fuzzy
+ #| msgid "Wine Gecko Installer"
+-msgid "Wine Sound Mapper"
+-msgstr "Installer di Wine Gecko"
++msgid "Sound Mapper"
++msgstr "Mapper audio"
+ 
+ #: dlls/winmm/winmm.rc:137
+ #, fuzzy
+@@ -16692,8 +16668,8 @@
+ msgstr "Premere un tasto qualsiasi per continuare... "
+ 
+ #: programs/cmd/cmd.rc:392
+-msgid "Wine Command Prompt"
+-msgstr "Prompt dei comandi di Wine"
++msgid "Command Prompt"
++msgstr "Prompt dei comandi"
+ 
+ #: programs/cmd/cmd.rc:393
+ msgid "Microsoft Windows %1!S!\n"
+@@ -16998,8 +16974,8 @@
+ msgstr "Uso: dxdiag [/whql:off | /whql:on] [/t nome_file | /x nome_file]"
+ 
+ #: programs/explorer/explorer.rc:32
+-msgid "Wine Explorer"
+-msgstr "Explorer di Wine"
++msgid "File Explorer"
++msgstr "Esplora file"
+ 
+ #: programs/explorer/explorer.rc:34
+ #, fuzzy
+@@ -17024,13 +17000,6 @@
+ "Are you sure you want to close all programs and exit the virtual desktop?"
+ msgstr "Sei sicuro di volere eliminare questi valori?"
+ 
+-#: programs/explorer/explorer.rc:38
+-#, fuzzy
+-#| msgctxt "display name"
+-#| msgid "Desktop"
+-msgid "Wine Desktop"
+-msgstr "Scrivania"
+-
+ #: programs/findstr/findstr.rc:28
+ #, fuzzy
+ #| msgid "LAN Connection"
+@@ -17919,10 +17888,10 @@
+ #: programs/oleview/oleview.rc:173
+ msgid ""
+ "These settings change only registry values.\n"
+-"They have no effect on Wine performance."
++"They have no effect on performance."
+ msgstr ""
+-"Queste impostazioni cambiano solo i valori del registro.\n"
+-"Non hanno effetto sulle prestazioni di Wine."
++"Queste impostazioni modificano solo valori del Registro di sistema.\n"
++"Non influiscono sulle prestazioni."
+ 
+ #: programs/oleview/oleview.rc:180
+ msgid "Default Interface Viewer"
+@@ -17985,8 +17954,8 @@
+ msgstr "Cambia le impostazioni per COM Distribuite per l'intera macchina"
+ 
+ #: programs/oleview/oleview.rc:108
+-msgid "Run the Wine registry editor"
+-msgstr "Esegui l'editor di registro di Wine"
++msgid "Run the registry editor"
++msgstr "Esegui l'editor del Registro di sistema"
+ 
+ #: programs/oleview/oleview.rc:109
+ msgid "Quit the application. Prompts to save changes"
+@@ -19415,11 +19384,15 @@
+ 
+ #: programs/regsvr32/regsvr32.rc:33
+ msgid ""
+-"Wine DLL Registration Utility\n"
++"DLL Registration Utility\n"
+ "\n"
+ "Provides DLL registration services.\n"
+ "\n"
+ msgstr ""
++"Utilità di registrazione DLL\n"
++"\n"
++"Fornisce servizi di registrazione delle DLL.\n"
++"\n"
+ 
+ #: programs/regsvr32/regsvr32.rc:41
+ msgid ""
+@@ -20483,8 +20456,8 @@
+ msgstr ""
+ 
+ #: programs/uninstaller/uninstaller.rc:29
+-msgid "Wine Application Uninstaller"
+-msgstr "Wine Disinstallazione Applicazioni"
++msgid "Add or remove programs"
++msgstr "Installazione applicazioni"
+ 
+ #: programs/uninstaller/uninstaller.rc:30
+ msgid ""
+@@ -20513,11 +20486,15 @@
+ 
+ #: programs/uninstaller/uninstaller.rc:35
+ msgid ""
+-"Wine Application Uninstaller\n"
++"Add or remove programs\n"
+ "\n"
+-"Uninstall applications from the current Wine prefix.\n"
++"Uninstall programs from this Windows space.\n"
+ "\n"
+ msgstr ""
++"Installazione applicazioni\n"
++"\n"
++"Disinstalla i programmi da questo spazio Windows.\n"
++"\n"
+ 
+ #: programs/uninstaller/uninstaller.rc:43
+ msgid ""
+@@ -20578,9 +20555,8 @@
+ "Se termini il processo rischi di perdere tutti i dati non salvati."
+ 
+ #: programs/wineboot/wineboot.rc:46
+-msgid "The Wine configuration in %s is being updated, please wait..."
+-msgstr ""
+-"La configurazione di Wine in %s è in aggiornamento, aspetta un momento..."
++msgid "Setting up Windows programs. This can take a minute."
++msgstr "Configurazione dei programmi Windows. Può richiedere un minuto."
+ 
+ #: programs/winecfg/winecfg.rc:147
+ msgid ""
+@@ -20612,14 +20588,13 @@
+ 
+ #: programs/winecfg/winecfg.rc:161
+ msgid ""
+-"Wine can mimic different Windows versions for each application. This tab is "
+-"linked to the Libraries and Graphics tabs to allow you to change system-wide "
+-"or per-application settings in those tabs as well."
+-msgstr ""
+-"Wine può simulare diverse versioni e stili di Windows per ogni applicazione. "
+-"Questa scheda è collegata a quelle Librerie e Grafica per permetterti di "
+-"cambiare le impostazioni a livello di sistema o per applicazione pure in "
+-"quelle schede."
++"Each program can be shown a different Windows version. This tab is linked to "
++"the Libraries and Graphics tabs to allow you to change system-wide or "
++"per-application settings in those tabs as well."
++msgstr ""
++"A ogni programma può essere mostrata una versione di Windows diversa. Questa "
++"scheda è collegata alle schede Librerie e Grafica, così puoi modificare "
++"anche lì le impostazioni di sistema o di ogni applicazione."
+ 
+ #: programs/winecfg/winecfg.rc:165
+ #, fuzzy
+@@ -20674,11 +20649,11 @@
+ #: programs/winecfg/winecfg.rc:198
+ msgid ""
+ "Dynamic Link Libraries can be specified individually to be either builtin "
+-"(provided by Wine) or native (taken from Windows or provided by the "
++"(provided by Raye) or native (taken from Windows or provided by the "
+ "application)."
+ msgstr ""
+-"Le Dynamic Link Libraries possono essere specificate individualmente per "
+-"essere integrate (fornite da Wine) o native (prese da Windows o fornite "
++"Le librerie a collegamento dinamico possono essere specificate singolarmente "
++"come integrate (fornite da Raye) o native (prese da Windows o fornite "
+ "dall'applicazione)."
+ 
+ #: programs/winecfg/winecfg.rc:200
+@@ -20706,8 +20681,8 @@
+ msgstr "Ordine di caricamento"
+ 
+ #: programs/winecfg/winecfg.rc:215
+-msgid "&Builtin (Wine)"
+-msgstr "&Integrata (Wine)"
++msgid "&Builtin (Raye)"
++msgstr "&Integrata (Raye)"
+ 
+ #: programs/winecfg/winecfg.rc:216
+ msgid "&Native (Windows)"
+@@ -20908,8 +20883,8 @@
+ msgstr "Informazioni"
+ 
+ #: programs/winecfg/winecfg.rc:43
+-msgid "Wine configuration"
+-msgstr "Configurazione di Wine"
++msgid "Windows programs settings"
++msgstr "Impostazioni dei programmi Windows"
+ 
+ #: programs/winecfg/winecfg.rc:45
+ msgid "Theme files (*.msstyles; *.theme)"
+@@ -20928,8 +20903,8 @@
+ msgstr "Collega a"
+ 
+ #: programs/winecfg/winecfg.rc:44
+-msgid "Wine configuration for %s"
+-msgstr "Configurazione di Wine per %s"
++msgid "Windows programs settings for %s"
++msgstr "Impostazioni dei programmi Windows per %s"
+ 
+ #: programs/winecfg/winecfg.rc:83
+ msgid "Selected driver: %s"
+@@ -21016,8 +20991,8 @@
+ msgstr "Impostazioni predefinite"
+ 
+ #: programs/winecfg/winecfg.rc:61
+-msgid "Wine Programs (*.exe; *.exe.so)"
+-msgstr "Programmi di Wine (*.exe,*.exe.so)"
++msgid "Programs (*.exe; *.exe.so)"
++msgstr "Programmi (*.exe; *.exe.so)"
+ 
+ #: programs/winecfg/winecfg.rc:62
+ msgid "Use global settings"
+@@ -21228,10 +21203,10 @@
+ 
+ #: programs/wineconsole/wineconsole.rc:29
+ msgid ""
+-"wineconsole: Starting program %s failed.\n"
++"Console: Starting program %s failed.\n"
+ "The command is invalid.\n"
+ msgstr ""
+-"wineconsole: impossibile avviare %s.\n"
++"Console: impossibile avviare il programma %s.\n"
+ "Il comando non è valido.\n"
+ 
+ #: programs/winedbg/winedbg.rc:51 programs/winedbg/winedbg.rc:38
+@@ -21248,14 +21223,15 @@
+ 
+ #: programs/winedbg/winedbg.rc:60
+ msgid ""
+-"This can be caused by a problem in the program or a deficiency in Wine. You "
+-"may want to check the <a href=\"https://appdb.winehq.org\">Application "
+-"Database</a> for tips about running this application."
+-msgstr ""
+-"Ciò può essere causato da un problema nel programma o da una mancanza di "
+-"Wine. Potresti voler consultare il <a href=\"https://"
+-"appdb.winehq.org\">Database delle applicazioni</a> per consigli su questa "
+-"applicazione."
++"This can be caused by a problem in the program, or by a part of Windows that "
++"Raye does not provide yet. <a href=\""
++"https://rayelinux.com/en/windows-programs/#missing\">See what you can "
++"try</a>."
++msgstr ""
++"Può essere causato da un problema del programma o da una parte di Windows "
++"che Raye non fornisce ancora. <a href=\""
++"https://rayelinux.com/en/windows-programs/#missing\">Scopri cosa puoi "
++"provare</a>."
+ 
+ #: programs/winedbg/winedbg.rc:63
+ msgid "Show &Details"
+@@ -21267,21 +21243,18 @@
+ 
+ #: programs/winedbg/winedbg.rc:75
+ msgid ""
+-"If this problem is not present under Windows and has not been reported yet, "
+-"you can save the detailed information to a file using the \"Save As\" "
+-"button, then <a href=\"https://gitlab.winehq.org/wine/wine/-/wikis/"
+-"Bugs\">file a bug report</a> and attach that file to the report."
+-msgstr ""
+-"Se questo problema non è presente sotto Windows e non è stato ancora "
+-"riportato, puoi salvare le informazioni dettagliate su un file usando il "
+-"pulsante \"Salva con nome\", poi <a href=\"https://gitlab.winehq.org/wine/"
+-"wine/-/wikis/Bugs\">segnalalo</a> e allega quel file al report del bug."
++"You can save these details to a file with the \"Save As\" button and attach "
++"it when you report the problem."
++msgstr ""
++"Puoi salvare questi dettagli in un file con il pulsante \"Salva con nome\" e "
++"allegarlo quando segnali il problema."
+ 
+ #: programs/winedbg/winedbg.rc:40
+ msgid ""
+-"A program on your system has crashed, but WineDbg was unable to attach to "
+-"the process to obtain a backtrace."
++"A program on your system has crashed, but Raye could not collect the details."
+ msgstr ""
++"Un programma del sistema si è arrestato in modo anomalo, ma Raye non è "
++"riuscito a raccogliere i dettagli."
+ 
+ #: programs/winedbg/winedbg.rc:41
+ msgid "(unidentified)"
+@@ -21372,8 +21345,8 @@
+ msgstr "Ordina &verticalmente\tCtrl+F4"
+ 
+ #: programs/winefile/winefile.rc:84
+-msgid "&About Wine File Manager"
+-msgstr "&Informazioni sul Gestore di file di Wine"
++msgid "&About File Manager"
++msgstr "&Informazioni su File Manager"
+ 
+ #: programs/winefile/winefile.rc:121
+ msgid "Select destination"
+@@ -21449,8 +21422,8 @@
+ msgstr "Si è verificato un errore durante la selezione del nuovo carattere."
+ 
+ #: programs/winefile/winefile.rc:96
+-msgid "Wine File Manager"
+-msgstr "Gestore di file di Wine"
++msgid "File Manager"
++msgstr "File Manager"
+ 
+ #: programs/winefile/winefile.rc:98
+ msgid "root fs"
+@@ -21515,8 +21488,8 @@
+ msgstr "&Tempi migliori"
+ 
+ #: programs/winemine/winemine.rc:54
+-msgid "&About WineMine"
+-msgstr "&Informazioni su WineMine"
++msgid "&About Mines"
++msgstr "&Informazioni su Campo minato"
+ 
+ #: programs/winemine/winemine.rc:61
+ msgid "Fastest Times"
+@@ -21567,6 +21540,7 @@
+ msgstr "Colonne"
+ 
+ #: programs/winemine/winemine.rc:94
++#: programs/winemine/winemine.rc:30
+ msgid "Mines"
+ msgstr "Mine"
+ 
+@@ -21574,10 +21548,6 @@
+ msgid "All results will be lost. Are you sure?"
+ msgstr ""
+ 
+-#: programs/winemine/winemine.rc:30
+-msgid "WineMine"
+-msgstr "WineMine"
+-
+ #: programs/winemine/winemine.rc:31
+ msgid "Nobody"
+ msgstr "Nessuno"
+@@ -21623,8 +21593,8 @@
+ msgstr "&Aiuto sulla Guida\tF1"
+ 
+ #: programs/winhlp32/winhlp32.rc:59
+-msgid "&About Wine Help"
+-msgstr "&Informazioni sulla Guida di Wine"
++msgid "&About Help"
++msgstr "&Informazioni sulla Guida"
+ 
+ #: programs/winhlp32/winhlp32.rc:67
+ msgid "Annotation..."
+@@ -21642,10 +21612,6 @@
+ msgid "Search"
+ msgstr "Cerca"
+ 
+-#: programs/winhlp32/winhlp32.rc:81
+-msgid "Wine Help"
+-msgstr "Guida di Wine"
+-
+ #: programs/winhlp32/winhlp32.rc:86
+ msgid "Error while reading the help file `%s'"
+ msgstr "Errore di lettura del file della Guida `%s'"
+@@ -21830,8 +21796,8 @@
+ msgstr "&Giallo di PostThat\tCtrl+2"
+ 
+ #: programs/wordpad/wordpad.rc:104
+-msgid "&About Wine Wordpad"
+-msgstr "&Informazioni su Wordpad di Wine"
++msgid "&About WordPad"
++msgstr "&Informazioni su WordPad"
+ 
+ #: programs/wordpad/wordpad.rc:141
+ msgid "Automatic"

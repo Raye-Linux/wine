@@ -82,34 +82,62 @@ TEXT = {
               "Windows that Raye does not have, so it can't open here.",
         "fr": "{name} est une appli du Microsoft Store. Ce genre d'appli a besoin de parties "
               "de Windows que Raye n'a pas : elle ne peut pas s'ouvrir ici.",
+        "es": "{name} es una aplicación de Microsoft Store. Las aplicaciones de este tipo necesitan partes de Windows que Raye no tiene, así que no se puede abrir aquí.",
+        "de": "{name} ist eine App aus dem Microsoft Store. Apps dieser Art benötigen Teile von Windows, die Raye nicht hat, daher kann sie hier nicht geöffnet werden.",
+        "pt": "{name} é um aplicativo da Microsoft Store. Aplicativos desse tipo precisam de partes do Windows que o Raye não tem, então ele não pode abrir aqui.",
+        "it": "{name} è un'app di Microsoft Store. Le app di questo tipo richiedono parti di Windows che Raye non ha, quindi non può aprirsi qui.",
     },
     "arm": {
         "en": "{name} is made for ARM processors only, and this PC can't run it.",
         "fr": "{name} est fait seulement pour les processeurs ARM, ce PC ne peut pas l'ouvrir.",
+        "es": "{name} está hecha solo para procesadores ARM y este PC no puede ejecutarla.",
+        "de": "{name} ist nur für ARM-Prozessoren gemacht und kann auf diesem PC nicht ausgeführt werden.",
+        "pt": "{name} foi feito apenas para processadores ARM, e este PC não pode executá-lo.",
+        "it": "{name} è fatta solo per processori ARM e questo PC non può eseguirla.",
     },
     "bad": {
         "en": "This file isn't an app package that Raye can read.",
         "fr": "Ce fichier n'est pas un paquet d'appli que Raye sait lire.",
+        "es": "Este archivo no es un paquete de aplicación que Raye pueda leer.",
+        "de": "Diese Datei ist kein App-Paket, das Raye lesen kann.",
+        "pt": "Este arquivo não é um pacote de aplicativo que o Raye consiga ler.",
+        "it": "Questo file non è un pacchetto di app che Raye sa leggere.",
     },
     "hint": {
         "en": "If the publisher offers a regular installer (.exe or .msi), that one can run.",
         "fr": "Si l'éditeur propose un installateur classique (.exe ou .msi), celui-là peut fonctionner.",
+        "es": "Si el editor ofrece un instalador normal (.exe o .msi), ese puede funcionar.",
+        "de": "Wenn der Herausgeber ein normales Installationsprogramm (.exe oder .msi) anbietet, kann dieses funktionieren.",
+        "pt": "Se o editor oferecer um instalador comum (.exe ou .msi), ele pode funcionar.",
+        "it": "Se l'editore offre un normale programma di installazione (.exe o .msi), quello può funzionare.",
     },
     "has_store": {
         "en": "An app for Raye does the same job. See it in the Store?",
         "fr": "Une appli pour Raye fait la même chose. La voir dans le Store ?",
+        "es": "Una aplicación para Raye hace lo mismo. ¿Verla en la Store?",
+        "de": "Eine App für Raye erledigt dasselbe. Im Store ansehen?",
+        "pt": "Um aplicativo para o Raye faz a mesma coisa. Ver na Store?",
+        "it": "Un'app per Raye fa la stessa cosa. Vederla nello Store?",
     },
     "has_web": {
         "en": "{name} also works in your web browser. Open it there?",
         "fr": "{name} fonctionne aussi dans le navigateur. L'y ouvrir ?",
+        "es": "{name} también funciona en tu explorador web. ¿Abrirla allí?",
+        "de": "{name} funktioniert auch in Ihrem Webbrowser. Dort öffnen?",
+        "pt": "{name} também funciona no seu navegador da web. Abrir lá?",
+        "it": "{name} funziona anche nel browser web. Aprirla lì?",
     },
     "failed": {
         "en": "{name} couldn't be unpacked. Check that there's enough free space and try again.",
         "fr": "Impossible de décompresser {name}. Vérifiez qu'il reste assez d'espace et réessayez.",
+        "es": "No se pudo descomprimir {name}. Comprueba que haya suficiente espacio libre e inténtalo de nuevo.",
+        "de": "{name} konnte nicht entpackt werden. Prüfen Sie, ob genügend Speicherplatz frei ist, und versuchen Sie es erneut.",
+        "pt": "Não foi possível descompactar {name}. Verifique se há espaço livre suficiente e tente novamente.",
+        "it": "Impossibile decomprimere {name}. Verifica che ci sia abbastanza spazio libero e riprova.",
     },
-    "store": {"en": "Open the Store", "fr": "Ouvrir le Store"},
-    "browser": {"en": "Open in browser", "fr": "Ouvrir dans le navigateur"},
-    "close": {"en": "Close", "fr": "Fermer"},
+    "store": {"en": "Open the Store", "fr": "Ouvrir le Store", "es": "Abrir la Store", "de": "Store öffnen", "pt": "Abrir a Store", "it": "Apri lo Store"},
+    "browser": {"en": "Open in browser", "fr": "Ouvrir dans le navigateur", "es": "Abrir en el explorador", "de": "Im Browser öffnen", "pt": "Abrir no navegador", "it": "Apri nel browser"},
+    "close": {"en": "Close", "fr": "Fermer", "es": "Cerrar", "de": "Schließen", "pt": "Fechar", "it": "Chiudi"},
 }
 
 
@@ -117,7 +145,8 @@ def lang():
     for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
         v = os.environ.get(var, "")
         if v:
-            return "fr" if v.startswith("fr") else "en"
+            code = v.split(":")[0].split("_")[0].split(".")[0]
+            return code if code in ("fr", "es", "de", "pt", "it") else "en"
     return "en"
 
 

@@ -29,19 +29,23 @@ MODES = {
 
 # what Windows calls the dialog when the program gives no title
 TITLES = {
-    "open": ("Open", "Ouvrir"),
-    "open-multiple": ("Open", "Ouvrir"),
-    "save": ("Save As", "Enregistrer sous"),
-    "folder": ("Select Folder", "Sélectionner un dossier"),
+    "open": {"en": "Open", "fr": "Ouvrir", "es": "Abrir", "de": "Öffnen", "pt": "Abrir", "it": "Apri"},
+    "open-multiple": {"en": "Open", "fr": "Ouvrir", "es": "Abrir", "de": "Öffnen", "pt": "Abrir", "it": "Apri"},
+    "save": {"en": "Save As", "fr": "Enregistrer sous", "es": "Guardar como", "de": "Speichern unter",
+             "pt": "Salvar como", "it": "Salva con nome"},
+    "folder": {"en": "Select Folder", "fr": "Sélectionner un dossier", "es": "Seleccionar carpeta",
+               "de": "Ordner auswählen", "pt": "Selecionar pasta", "it": "Seleziona cartella"},
 }
 
 
-def french():
+def language():
+    """"fr", "es", "de", "pt" or "it" as the session says, else "en"."""
     for key in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
         value = os.environ.get(key)
         if value:
-            return value.startswith("fr")
-    return False
+            code = value.split(":")[0].split("_")[0].split(".")[0]
+            return code if code in ("fr", "es", "de", "pt", "it") else "en"
+    return "en"
 
 
 def qt_filter(filters, index):
@@ -119,7 +123,7 @@ def main(argv):
         name = opts["name"].replace("\\", "/").rsplit("/", 1)[-1]
         if name not in ("", ".", ".."):
             start = os.path.join(start, name)
-    title = opts["title"] or TITLES[opts["mode"]][1 if french() else 0]
+    title = opts["title"] or TITLES[opts["mode"]][language()]
     cmd = ["kdialog", "--title", title]
     env = dict(os.environ)
     if opts["parent"].isdigit() and os.environ.get("DISPLAY"):

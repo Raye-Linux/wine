@@ -165,6 +165,12 @@ class Run(unittest.TestCase):
         self.run_tool("--mode", "folder", out="/x/a", env={"LANG": "fr_CA.UTF-8"})
         self.assertEqual(self.called()[:2], ["--title", "Sélectionner un dossier"])
 
+    def test_the_windows_title_in_the_other_languages_of_raye(self):
+        for lang, title in (("es_ES.UTF-8", "Guardar como"), ("de_DE.UTF-8", "Speichern unter"),
+                            ("pt_BR.UTF-8", "Salvar como"), ("it_IT.UTF-8", "Salva con nome")):
+            self.run_tool("--mode", "save", out="/x/a", env={"LANG": lang})
+            self.assertEqual(self.called()[:2], ["--title", title], lang)
+
     def test_folder(self):
         self.run_tool("--mode", "folder", out="/x/dir")
         self.assertIn("--getexistingdirectory", self.called())
