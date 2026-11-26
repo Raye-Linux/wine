@@ -9,6 +9,9 @@ raye-wine (11.22-1~raye2) resolute; urgency=medium
   * New raye-windows-inspect command: says whether a .exe or .msi is a
     32-bit, 64-bit or ARM program, or which installer it is and how it
     installs without questions, without running it.
+  * The crash dialog, setup prompts, package messages and file dialog titles
+    of Windows programs are available in Spanish, German, Brazilian
+    Portuguese and Italian.
 
  -- techoraye <190692880+techoraye@users.noreply.github.com>  Thu, 26 Nov 2026 02:00:00 +0000
 
