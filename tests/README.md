@@ -19,6 +19,7 @@ Run by `build.sh` before it builds anything, and by
 | `test_package.py` | 25 | Store packages (.msix, .appx, bundles): what runs, what is refused, safe unpacking |
 | `test_proton_parity.py` | 4 | WINE_LARGE_ADDRESS_AWARE gives 32-bit programs 4 GB |
 | `test_file_dialog.py` | 30 | Open, Save and folder dialogs go to the desktop's own dialog; when the old one stays |
+| `test_gpu_probe.py` | 5 | raye-wine-gpu: Direct3D on Vulkan only on a GPU with every feature DXVK requires (a made-up Vulkan loader) |
 | `test_camera.py` | 15 | cameras in Media Foundation (from GStreamer, the formats they give, 32-bit entries), the qcap fixes, the probe |
 
 ## The gaps, named

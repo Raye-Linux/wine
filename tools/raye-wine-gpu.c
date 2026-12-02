@@ -5,9 +5,13 @@
  *   raye-wine-gpu          one line per Vulkan device, then a verdict
  *   raye-wine-gpu --env    shell assignments for the launcher
  *
- * DXVK and VKD3D-Proton need a Vulkan 1.3 GPU. When there is none (no
- * driver, an old card, only the software renderer), Direct3D goes back
- * to the builtin DLLs, which draw with OpenGL. On NVIDIA's own driver,
+ * DXVK and VKD3D-Proton need a Vulkan 1.3 GPU with the features DXVK
+ * refuses to start without (descriptor indexing, buffer device address,
+ * dynamic rendering...). When there is none (no driver, an old card, only
+ * the software renderer), Direct3D goes back to the builtin DLLs, which
+ * draw with OpenGL. A Broadwell Intel GPU (HD 5500) reports Vulkan 1.3
+ * but has no descriptor indexing: DXVK found no adapter and every Direct3D
+ * game crashed at start (2026-12-01). On NVIDIA's own driver,
  * NVAPI is turned on so DLSS and Reflex work.
  *
  * The answer is kept in $XDG_RUNTIME_DIR/raye-wine-gpu for the current
@@ -56,6 +60,70 @@ static int nvidia_driver(void)
     return access("/proc/driver/nvidia/version", R_OK) == 0;
 }
 
+/* The first feature DXVK requires that the device lacks, "" when it has
+ * them all. The list is DXVK 3.1's mandatory core, 1.1, 1.2 and 1.3
+ * features (src/dxvk/dxvk_device_info.cpp, ENABLE_FEATURE(..., true)). */
+static const char *missing_feature(PFN_vkGetPhysicalDeviceFeatures2 get_features, VkPhysicalDevice device)
+{
+    VkPhysicalDeviceVulkan13Features f13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
+    VkPhysicalDeviceVulkan12Features f12 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES, &f13};
+    VkPhysicalDeviceVulkan11Features f11 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES, &f12};
+    VkPhysicalDeviceFeatures2 f = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2, &f11};
+    const VkPhysicalDeviceFeatures *c = &f.features;
+
+    if (!get_features) return "vkGetPhysicalDeviceFeatures2";
+    get_features(device, &f);
+#define NEED(cond, name) if (!(cond)) return name
+    NEED(c->depthBiasClamp, "depthBiasClamp");
+    NEED(c->depthClamp, "depthClamp");
+    NEED(c->dualSrcBlend, "dualSrcBlend");
+    NEED(c->fillModeNonSolid, "fillModeNonSolid");
+    NEED(c->fragmentStoresAndAtomics, "fragmentStoresAndAtomics");
+    NEED(c->fullDrawIndexUint32, "fullDrawIndexUint32");
+    NEED(c->geometryShader, "geometryShader");
+    NEED(c->imageCubeArray, "imageCubeArray");
+    NEED(c->independentBlend, "independentBlend");
+    NEED(c->multiDrawIndirect, "multiDrawIndirect");
+    NEED(c->multiViewport, "multiViewport");
+    NEED(c->occlusionQueryPrecise, "occlusionQueryPrecise");
+    NEED(c->robustBufferAccess, "robustBufferAccess");
+    NEED(c->sampleRateShading, "sampleRateShading");
+    NEED(c->samplerAnisotropy, "samplerAnisotropy");
+    NEED(c->shaderClipDistance, "shaderClipDistance");
+    NEED(c->shaderCullDistance, "shaderCullDistance");
+    NEED(c->shaderImageGatherExtended, "shaderImageGatherExtended");
+    NEED(c->shaderInt16, "shaderInt16");
+    NEED(c->shaderInt64, "shaderInt64");
+    NEED(c->shaderSampledImageArrayDynamicIndexing, "shaderSampledImageArrayDynamicIndexing");
+    NEED(c->textureCompressionBC, "textureCompressionBC");
+    NEED(f11.shaderDrawParameters, "shaderDrawParameters");
+    NEED(f11.storageBuffer16BitAccess, "storageBuffer16BitAccess");
+    NEED(f12.bufferDeviceAddress, "bufferDeviceAddress");
+    NEED(f12.descriptorIndexing, "descriptorIndexing");
+    NEED(f12.storageBuffer8BitAccess, "storageBuffer8BitAccess");
+    NEED(f12.descriptorBindingSampledImageUpdateAfterBind, "descriptorBindingSampledImageUpdateAfterBind");
+    NEED(f12.descriptorBindingUpdateUnusedWhilePending, "descriptorBindingUpdateUnusedWhilePending");
+    NEED(f12.descriptorBindingPartiallyBound, "descriptorBindingPartiallyBound");
+    NEED(f12.hostQueryReset, "hostQueryReset");
+    NEED(f12.runtimeDescriptorArray, "runtimeDescriptorArray");
+    NEED(f12.samplerMirrorClampToEdge, "samplerMirrorClampToEdge");
+    NEED(f12.scalarBlockLayout, "scalarBlockLayout");
+    NEED(f12.shaderInt8, "shaderInt8");
+    NEED(f12.timelineSemaphore, "timelineSemaphore");
+    NEED(f12.uniformBufferStandardLayout, "uniformBufferStandardLayout");
+    NEED(f12.vulkanMemoryModel, "vulkanMemoryModel");
+    NEED(f13.inlineUniformBlock, "inlineUniformBlock");
+    NEED(f13.computeFullSubgroups, "computeFullSubgroups");
+    NEED(f13.dynamicRendering, "dynamicRendering");
+    NEED(f13.maintenance4, "maintenance4");
+    NEED(f13.shaderDemoteToHelperInvocation, "shaderDemoteToHelperInvocation");
+    NEED(f13.shaderZeroInitializeWorkgroupMemory, "shaderZeroInitializeWorkgroupMemory");
+    NEED(f13.subgroupSizeControl, "subgroupSizeControl");
+    NEED(f13.synchronization2, "synchronization2");
+#undef NEED
+    return "";
+}
+
 static struct verdict probe(FILE *report)
 {
     struct verdict v = {0, 0};
@@ -63,6 +131,7 @@ static struct verdict probe(FILE *report)
     PFN_vkCreateInstance create_instance;
     PFN_vkEnumeratePhysicalDevices enum_devices;
     PFN_vkGetPhysicalDeviceProperties get_props;
+    PFN_vkGetPhysicalDeviceFeatures2 get_features;
     PFN_vkDestroyInstance destroy_instance;
     VkApplicationInfo app = {VK_STRUCTURE_TYPE_APPLICATION_INFO};
     VkInstanceCreateInfo info = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
@@ -89,21 +158,27 @@ static struct verdict probe(FILE *report)
     }
     enum_devices = (PFN_vkEnumeratePhysicalDevices)get_proc(instance, "vkEnumeratePhysicalDevices");
     get_props = (PFN_vkGetPhysicalDeviceProperties)get_proc(instance, "vkGetPhysicalDeviceProperties");
+    get_features = (PFN_vkGetPhysicalDeviceFeatures2)get_proc(instance, "vkGetPhysicalDeviceFeatures2");
     destroy_instance = (PFN_vkDestroyInstance)get_proc(instance, "vkDestroyInstance");
 
     if (enum_devices(instance, &count, devices) < 0) count = 0;
     for (i = 0; i < count; i++)
     {
         VkPhysicalDeviceProperties props;
+        const char *missing;
         int usable;
 
         get_props(devices[i], &props);
+        missing = "";
         usable = props.deviceType != VK_PHYSICAL_DEVICE_TYPE_CPU &&
                  props.apiVersion >= VK_API_VERSION_1_3;
+        if (usable && (missing = missing_feature(get_features, devices[i]))[0]) usable = 0;
         if (report)
-            fprintf(report, "%s: %s, Vulkan %u.%u%s\n", props.deviceName,
+            fprintf(report, "%s: %s, Vulkan %u.%u%s%s%s\n", props.deviceName,
                     type_name(props.deviceType), VK_API_VERSION_MAJOR(props.apiVersion),
-                    VK_API_VERSION_MINOR(props.apiVersion), usable ? "" : " (not used)");
+                    VK_API_VERSION_MINOR(props.apiVersion),
+                    usable ? "" : missing[0] ? " (not used: no " : " (not used",
+                    missing, usable ? "" : ")");
         if (!usable) continue;
         v.vulkan = 1;
         if (props.vendorID == VENDOR_NVIDIA && nvidia_driver()) v.nvidia = 1;
@@ -130,7 +205,9 @@ static int cache_path(char *buf, size_t size)
     const char *dir = getenv("XDG_RUNTIME_DIR");
 
     if (!dir || dir[0] != '/') return 0;
-    return snprintf(buf, size, "%s/raye-wine-gpu", dir) < (int)size;
+    /* .2: verdicts of the version that only looked at the Vulkan version
+     * are not read back */
+    return snprintf(buf, size, "%s/raye-wine-gpu.2", dir) < (int)size;
 }
 
 static int cached(struct verdict *v)
