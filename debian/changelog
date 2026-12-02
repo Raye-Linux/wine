@@ -1,3 +1,11 @@
+raye-wine (11.22-1~raye3) resolute; urgency=medium
+
+  * Direct3D games start on GPUs that DXVK cannot use (older Intel HD):
+    the features DXVK 3.1 needs are checked, and the builtin path is used
+    otherwise.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 02 Dec 2026 10:12:37 +0000
+
 raye-wine (11.22-1~raye2) resolute; urgency=medium
 
   * Windows programs run on Wine 11.22: newer locale data, address space
