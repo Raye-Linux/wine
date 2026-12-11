@@ -1,0 +1,2 @@
+# DXVK can run, VKD3D-Proton cannot (no transform feedback queries).
+name=Made-up_GPU_without_XFB_queries type=integrated vendor=0x8086 api=1.3 no=transformFeedbackQueries

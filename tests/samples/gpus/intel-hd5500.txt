@@ -1,0 +1,5 @@
+# Dell Latitude E5450, Mesa 26.0.8 (Discord, 2026-12-10): DXVK 3.1.1 said
+# "Device does not support required feature 'descriptorIndexing'", then
+# skipped llvmpipe and found no adapter.
+name=Intel(R)_HD_Graphics_5500_(BDW_GT2) type=integrated vendor=0x8086 api=1.3 no=descriptorIndexing,descriptorBindingSampledImageUpdateAfterBind,runtimeDescriptorArray
+name=llvmpipe_(LLVM_21.1.0,_256_bits) type=cpu vendor=0x10005 api=1.4

@@ -1,0 +1,2 @@
+# NVIDIA's own driver (the test root has /proc/driver/nvidia/version).
+name=NVIDIA_GeForce_RTX_3060 type=discrete vendor=0x10de api=1.4

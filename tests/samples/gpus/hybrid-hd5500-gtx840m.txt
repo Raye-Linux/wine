@@ -1,0 +1,4 @@
+# The E5450 with its optional GeForce 840M on NVIDIA's driver: DXVK skips
+# the Intel GPU and uses the GeForce.
+name=Intel(R)_HD_Graphics_5500_(BDW_GT2) type=integrated vendor=0x8086 api=1.3 no=descriptorIndexing
+name=NVIDIA_GeForce_840M type=discrete vendor=0x10de api=1.4

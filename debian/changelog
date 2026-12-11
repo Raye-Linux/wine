@@ -1,3 +1,18 @@
+raye-wine (11.22-1~raye4) resolute; urgency=medium
+
+  * Windows games start on graphics cards that cannot run DXVK (Intel HD
+    Graphics 5500 and other older GPUs): every feature and extension DXVK
+    3.1 needs is checked, on the GPU it would really use, and Direct3D
+    draws with OpenGL otherwise. Direct3D 12 is checked on its own.
+  * The answer is kept until the GPU, its driver or the kernel changes,
+    and the choice is written once to the journal in plain words
+    (journalctl -t raye-winlayer).
+  * direct3d=vulkan, opengl or auto in windows.conf, in a program's
+    .raye-windows.conf or in RAYE_WINDOWS_DIRECT3D forces the choice.
+  * raye-wine-gpu --proton tells Raye Proton when to use OpenGL.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 11 Dec 2026 01:00:00 +0000
+
 raye-wine (11.22-1~raye3) resolute; urgency=medium
 
   * Direct3D games start on GPUs that DXVK cannot use (older Intel HD):

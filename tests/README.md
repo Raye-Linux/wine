@@ -19,7 +19,7 @@ Run by `build.sh` before it builds anything, and by
 | `test_package.py` | 25 | Store packages (.msix, .appx, bundles): what runs, what is refused, safe unpacking |
 | `test_proton_parity.py` | 4 | WINE_LARGE_ADDRESS_AWARE gives 32-bit programs 4 GB |
 | `test_file_dialog.py` | 30 | Open, Save and folder dialogs go to the desktop's own dialog; when the old one stays |
-| `test_gpu_probe.py` | 5 | raye-wine-gpu: Direct3D on Vulkan only on a GPU with every feature DXVK requires (a made-up Vulkan loader) |
+| `test_gpu_probe.py` | 13 | raye-wine-gpu: Direct3D on Vulkan only where DXVK 3.1 can start (every feature and extension it requires), Direct3D 12 only where VKD3D-Proton 3.1 can; the HD 5500, AMD, NVIDIA, hybrid laptops and no Vulkan as made-up GPUs (samples/gpus); the person's choice, Proton, the kept answer and the one log line |
 | `test_camera.py` | 15 | cameras in Media Foundation (from GStreamer, the formats they give, 32-bit entries), the qcap fixes, the probe |
 
 ## The gaps, named
@@ -30,10 +30,11 @@ a failure would look like if it happened.
 
 **Not covered at all**
 
-- **`tools/raye-wine-gpu.c`.** It decides whether Direct3D goes to Vulkan
-  or to the software renderer, and it is the one piece whose wrong answer
-  is invisible: games run, slowly, and nobody knows a GPU was skipped.
-  It is C and needs compiling; nothing tests it.
+- **`tools/raye-wine-gpu.c` on real GPUs.** `test_gpu_probe.py` plays the
+  GPUs through a made-up Vulkan loader; what a real driver answers is
+  only checked in the test VM. A wrong answer either way shows: DXVK
+  finds no adapter and the game does not start, or a GPU that could run
+  Vulkan draws with OpenGL (`journalctl -t raye-winlayer` says which).
 - **`capture/`.** `capture/tests/test-logic.c` exists and runs, but only
   inside the package build (`override_dh_auto_test`). A broken share
   picker means programs that read the screen get a black rectangle.

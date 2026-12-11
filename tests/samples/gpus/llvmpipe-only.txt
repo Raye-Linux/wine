@@ -1,0 +1,2 @@
+# No GPU driver: only the software renderer.
+name=llvmpipe_(LLVM_21.1.0,_256_bits) type=cpu vendor=0x10005 api=1.4
