@@ -1,8 +1,8 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The file dialog a Windows program gets when it asks for a file or a
-folder: Raye's own (kdialog, the dialog of the desktop), in place of the
-one the layer draws. comdlg32 calls this and waits.
+folder: Raye's File Explorer chooser through the desktop portal, in place
+of the one the layer draws. comdlg32 calls this and waits.
 
     raye-file-dialog --mode open|open-multiple|save|folder --out FILE
                      [--title T] [--dir D] [--name N] [--parent XID]
@@ -126,6 +126,7 @@ def main(argv):
     title = opts["title"] or TITLES[opts["mode"]][language()]
     cmd = ["kdialog", "--title", title]
     env = dict(os.environ)
+    env["PLASMA_INTEGRATION_USE_PORTAL"] = "1"
     if opts["parent"].isdigit() and os.environ.get("DISPLAY"):
         cmd += ["--attach", opts["parent"]]
         # the program's window is an X11 one; the dialog stays on top of it

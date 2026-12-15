@@ -15,6 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 CONF = ROOT / "release" / "pipewire" / "50-raye-rates.conf"
 PATCH = ROOT / "patches" / "audio" / "0009-asio-sample-rate.patch"
+LIFECYCLE_PATCH = ROOT / "patches" / "audio" / "0011-asio-lifecycle.patch"
 
 
 def conf_rates():
@@ -43,6 +44,11 @@ class AsioRates(unittest.TestCase):
     def test_patch_is_in_the_series(self):
         series = (ROOT / "patches" / "audio" / "series").read_text().split()
         self.assertIn(PATCH.name, series)
+
+    def test_lifecycle_patch_follows_the_asio_implementation(self):
+        series = (ROOT / "patches" / "audio" / "series").read_text().split()
+        self.assertGreater(series.index(LIFECYCLE_PATCH.name), series.index(PATCH.name))
+        self.assertGreater(series.index(LIFECYCLE_PATCH.name), series.index("0010-built-in-synth.patch"))
 
     def test_setting_is_installed(self):
         rules = (ROOT / "debian" / "rules").read_text()

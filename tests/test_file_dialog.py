@@ -36,6 +36,7 @@ fd = load()
 FAKE = """#!/bin/sh
 printf '%s\\n' "$@" > "$FAKE_ARGS"
 printf '%s\\n' "${QT_QPA_PLATFORM:-}" > "$FAKE_ARGS.platform"
+printf '%s\\n' "${PLASMA_INTEGRATION_USE_PORTAL:-}" > "$FAKE_ARGS.portal"
 [ -n "${FAKE_OUT:-}" ] && printf '%s\\n' "$FAKE_OUT"
 exit ${FAKE_RC:-0}
 """
@@ -142,6 +143,7 @@ class Run(unittest.TestCase):
                                          str(self.home / "Documents"), "Text (*.txt)"])
         # the program's window is an X11 one: the dialog has to be too to sit on it
         self.assertEqual((self.args.parent / "args.platform").read_text().strip(), "xcb")
+        self.assertEqual((self.args.parent / "args.portal").read_text().strip(), "1")
 
     def test_several_files(self):
         r = self.run_tool("--mode", "open-multiple", out="/x/a.txt\n/x/b c.txt")
@@ -182,7 +184,7 @@ class Run(unittest.TestCase):
 
     def test_no_kdialog_lets_the_old_dialog_show(self):
         (self.bin / "kdialog").unlink()
-        r = self.run_tool("--mode", "open")
+        r = self.run_tool("--mode", "open", env={"PATH": str(self.bin)})
         self.assertEqual(r.returncode, 3)
 
     def test_kdialog_crashing_lets_the_old_dialog_show(self):

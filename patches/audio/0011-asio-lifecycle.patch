@@ -1,0 +1,138 @@
+Subject: rayeasio: keep the callback thread alive through driver shutdown
+
+The host can stop or release an ASIO driver from its buffer callback. Do not
+join that thread from itself or free the driver while the callback is still
+unwinding. Hold a driver reference for the callback thread, reap completed
+threads before restarting, and make final release stop and wait for a running
+callback.
+---
+diff --git a/dlls/rayeasio/asio.c b/dlls/rayeasio/asio.c
+--- a/dlls/rayeasio/asio.c
++++ b/dlls/rayeasio/asio.c
+@@ -197,6 +197,7 @@
+ 
+     HANDLE thread, thread_ready, thread_go;
+     DWORD thread_id;
++    BOOL thread_exiting;
+ };
+ 
+ static HINSTANCE instance;
+@@ -253,12 +254,22 @@
+ }
+ 
+ static LONG __thiscall asio_dispose_buffers(struct asio_driver *driver);
++static LONG __thiscall asio_stop(struct asio_driver *driver);
+ 
+ static ULONG WINAPI driver_Release(struct asio_driver *driver)
+ {
+     ULONG ref = InterlockedDecrement(&driver->ref);
+     struct asio_handle_params params;
+-
++    BOOL stopping;
++
++    if (ref == 1 && driver->thread && driver->state == STATE_RUNNING)
++    {
++        stopping = GetCurrentThreadId() == driver->thread_id;
++        InterlockedIncrement(&driver->ref);
++        asio_stop(driver);
++        ref = InterlockedDecrement(&driver->ref);
++        if (stopping) return 0;
++    }
+     if (ref) return ref;
+ 
+     asio_dispose_buffers(driver);
+@@ -390,7 +401,30 @@
+             driver->callbacks->buffer_switch(params.index, TRUE);
+         params.done = 1;
+     }
++    driver->thread_exiting = TRUE;
++    driver_Release(driver);
+     return 0;
++}
++
++static BOOL reap_callback_thread(struct asio_driver *driver)
++{
++    if (!driver->thread) return TRUE;
++    if (GetCurrentThreadId() == driver->thread_id)
++    {
++        if (!driver->thread_exiting) return FALSE;
++    }
++    else if (WaitForSingleObject(driver->thread, INFINITE) != WAIT_OBJECT_0)
++    {
++        WARN("could not wait for ASIO callback thread to finish\n");
++        return FALSE;
++    }
++
++    CloseHandle(driver->thread);
++    driver->thread = NULL;
++    driver->thread_id = 0;
++    if (driver->thread_go) CloseHandle(driver->thread_go);
++    driver->thread_go = NULL;
++    return TRUE;
+ }
+ 
+ DEFINE_THISCALL_WRAPPER(asio_start, 4)
+@@ -401,22 +432,35 @@
+     TRACE("%p\n", driver);
+ 
+     if (driver->state != STATE_PREPARED) return ASE_NotPresent;
++    if (!reap_callback_thread(driver)) return ASE_InvalidMode;
+ 
+     memset(driver->buffers, 0, (driver->inputs + driver->outputs) * 2 * driver->frames * sizeof(float));
+     driver->position.hi = driver->position.lo = 0;
+     /* The thread gets its priority before the first cycle waits for it. */
+     driver->thread_ready = CreateEventW(NULL, FALSE, FALSE, NULL);
+     driver->thread_go = CreateEventW(NULL, FALSE, FALSE, NULL);
++    if (!driver->thread_ready || !driver->thread_go)
++    {
++        if (driver->thread_ready) CloseHandle(driver->thread_ready);
++        if (driver->thread_go) CloseHandle(driver->thread_go);
++        driver->thread_ready = driver->thread_go = NULL;
++        return ASE_HWMalfunction;
++    }
++    driver->thread_exiting = FALSE;
++    InterlockedIncrement(&driver->ref);
+     if (!(driver->thread = CreateThread(NULL, 0, callback_thread, driver, 0, &driver->thread_id)))
+     {
++        InterlockedDecrement(&driver->ref);
+         CloseHandle(driver->thread_ready);
+         CloseHandle(driver->thread_go);
++        driver->thread_ready = driver->thread_go = NULL;
+         return ASE_HWMalfunction;
+     }
+     WaitForSingleObject(driver->thread_ready, INFINITE);
+     UNIX_CALL(asio_run, &params);
+     SetEvent(driver->thread_go);
+     CloseHandle(driver->thread_ready);
++    driver->thread_ready = NULL;
+     driver->state = STATE_RUNNING;
+     return ASE_OK;
+ }
+@@ -431,14 +475,10 @@
+     if (driver->state != STATE_RUNNING) return ASE_NotPresent;
+ 
+     UNIX_CALL(asio_run, &params);
+-    /* A host may stop from inside its buffer switch. */
+-    if (GetCurrentThreadId() != driver->thread_id)
+-        WaitForSingleObject(driver->thread, INFINITE);
+-    CloseHandle(driver->thread);
+-    CloseHandle(driver->thread_go);
+-    driver->thread = NULL;
+-    driver->thread_id = 0;
+     driver->state = STATE_PREPARED;
++    /* The callback cannot join itself; its reference keeps the driver alive. */
++    if (GetCurrentThreadId() == driver->thread_id) return ASE_OK;
++    if (!reap_callback_thread(driver)) return ASE_HWMalfunction;
+     return ASE_OK;
+ }
+ 
+@@ -696,7 +736,8 @@
+ 
+     TRACE("%p\n", driver);
+ 
+-    if (driver->state == STATE_RUNNING) asio_stop(driver);
++    if (driver->state == STATE_RUNNING && asio_stop(driver) != ASE_OK) return ASE_HWMalfunction;
++    if (!reap_callback_thread(driver)) return ASE_InvalidMode;
+     if (driver->state != STATE_PREPARED) return ASE_InvalidMode;
+ 
+     UNIX_CALL(asio_release, &params);
