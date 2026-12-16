@@ -981,10 +981,10 @@ index 0000000..17b9d58
 +}
 diff --git a/dlls/rayeasio/jack.c b/dlls/rayeasio/jack.c
 new file mode 100644
-index 0000000..b82e206
+index 0000000..c89b5b0
 --- /dev/null
 +++ b/dlls/rayeasio/jack.c
-@@ -0,0 +1,759 @@
+@@ -0,0 +1,765 @@
 +/*
 + * Raye ASIO driver, sound server side
 + *
@@ -1699,7 +1699,13 @@ index 0000000..b82e206
 +        }
 +        ready = __atomic_load_n(&client->ready_seq, __ATOMIC_ACQUIRE);
 +        if (ready != client->served_seq) break;
-+        if (params->flags) return STATUS_SUCCESS;
++        if (params->flags)
++        {
++            /* Rate notifications can arrive between audio buffers. */
++            if (params->flags & ASIO_CYCLE_RATE)
++                params->sample_rate = pjack_get_sample_rate(client->jack);
++            return STATUS_SUCCESS;
++        }
 +        futex_wait(&client->ready_seq, ready, &timeout);
 +    }
 +

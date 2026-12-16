@@ -1,3 +1,10 @@
+raye-wine (11.22-1~raye5) resolute; urgency=medium
+
+  * Raye ASIO reports the current sample rate when the rate changes
+    between audio buffers, even before the first buffer arrives.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Sun, 13 Dec 2026 17:56:21 +0000
+
 raye-wine (11.22-1~raye4) resolute; urgency=medium
 
   * Windows games start on graphics cards that cannot run DXVK (Intel HD
