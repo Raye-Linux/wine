@@ -1,9 +1,15 @@
 raye-wine (11.22-1~raye5) resolute; urgency=medium
 
-  * Raye ASIO reports the current sample rate when the rate changes
-    between audio buffers, even before the first buffer arrives.
+  * Raye 2.1: FL Studio runs at 44.1 kHz with Raye ASIO. The driver
+    reports the current sample rate when it changes between audio
+    buffers, even before the first buffer arrives, so FL no longer says
+    the driver cannot use 44,100 Hz.
+  * Switching FL Studio from Raye ASIO to another audio driver, or closing
+    it while sound plays, no longer frees the driver under its own sound
+    thread.
+  * Windows programs' file dialogs open Raye's own file chooser.
 
- -- techoraye <techoraye@users.noreply.github.com>  Sun, 13 Dec 2026 17:56:21 +0000
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 16 Dec 2026 13:00:00 +0000
 
 raye-wine (11.22-1~raye4) resolute; urgency=medium
 
