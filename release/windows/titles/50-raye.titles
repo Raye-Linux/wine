@@ -187,9 +187,9 @@ upstream  = none
 anticheat = none
 size_mb   = 900
 profile   = tiktok-live-studio
-why_en    = TikTok gives its installer only to signed-in accounts, so it has not been tried here yet.
-why_fr    = TikTok ne donne son installateur qu'aux comptes connectés : il n'a donc pas encore été essayé ici.
-source    = tiktok.com/studio/download (read 2026-11-19) serves the setup only after sign-in; discuss.cachyos.org/t/tiktok-studio-using-umu/30647 (read 2026-11-19): tiktok_live_studio_downloader-v0.0.1-wid-*.exe installs and opens on Proton, its sound devices list stays empty; codeweavers.com lists it as limited functionality
+why_en    = Installs from the Store without an account; signing in, the camera and going live have not been checked yet.
+why_fr    = S'installe depuis le Store sans compte ; la connexion, la caméra et le direct n'ont pas encore été vérifiés.
+source    = tiktok.com/studio/download (read 2026-12-16) hands out tiktok_live_studio_downloader-v0.0.1.exe without sign-in (sha256 f993ac10...); measured 2026-12-11 in a VM without a GPU: installs in under 90 s, stays on "Preparing your studio"; discuss.cachyos.org/t/tiktok-studio-using-umu/30647 (read 2026-11-19): tiktok_live_studio_downloader-v0.0.1-wid-*.exe installs and opens on Proton, its sound devices list stays empty; codeweavers.com lists it as limited functionality
 
 [rekordbox]
 name      = rekordbox
