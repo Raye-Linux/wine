@@ -1,0 +1,26 @@
+Subject: winex11: let the window manager place a window it maximized
+
+A caption-less program (FL Studio) that maximizes asks for the work area
+as its client rect; when the window manager decorates it anyway (Raye's
+window rule gives FL Studio a title bar), KWin honoured that request on a
+screen without a top panel and put the frame's title bar above the
+screen, with its buttons out of reach. While the window manager has the
+window maximized, its geometry is the window manager's: send no position
+or size request, and take the size it gives from ConfigureNotify.
+---
+diff --git a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
+index 138a5f1..2a9535c 100644
+--- a/dlls/winex11.drv/window.c
++++ b/dlls/winex11.drv/window.c
+@@ -1420,6 +1420,11 @@ static void window_set_config( struct x11drv_win_data *data, RECT rect, BOOL abo
+     data->desired_state.above = above;
+     if (data->state_locks) return; /* win32 state is being updated, delay the change */
+     if (!data->whole_window) return; /* no window, nothing to update */
++    /* the window manager places a window it maximized: asking it for the
++     * work area as the client rect puts a decorated window's frame above it */
++    if (data->managed && !data->embedded &&
++        (data->pending_state.net_wm_state & data->current_state.net_wm_state & (1 << NET_WM_STATE_MAXIMIZED)))
++        return;
+     if (EqualRect( old_rect, new_rect ) && (old_above || !above || data->managed)) return; /* rects are the same, no need to be raised, nothing to update */
+     if (window_needs_config_change_delay( data ))
+     {

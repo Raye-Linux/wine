@@ -1,3 +1,15 @@
+raye-wine (11.22-1~raye6) resolute; urgency=medium
+
+  * Raye 2.5: Raye ASIO really reports 44,100 Hz to FL Studio once the
+    graph runs at it. It read the rate after letting go of the graph and
+    got PipeWire's default 48,000, so FL showed "Open at 48000Hz" in red
+    while its project ran at 44.1 kHz.
+  * A maximized FL Studio keeps its title bar on screen on a second
+    monitor with no top panel: Wine no longer asks the window manager to
+    place a window it has maximized.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 06:17:15 +0000
+
 raye-wine (11.22-1~raye5) resolute; urgency=medium
 
   * Raye 2.5: FL Studio runs at 44.1 kHz with Raye ASIO. The driver

@@ -298,7 +298,7 @@ index b82e206..deb0521 100644
 +            reconnect(client, old);
 +        }
 +    }
-+    params->sample_rate = pjack_get_sample_rate(client->jack);
++    params->sample_rate = ok ? params->rate : pjack_get_sample_rate(client->jack);
 +    return STATUS_SUCCESS;
 +}
 +
