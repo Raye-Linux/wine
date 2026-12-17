@@ -161,11 +161,11 @@ upstream  = none
 anticheat = none
 size_mb   = 3100
 profile   =
-tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard space, on a virtual screen with no graphics card, PipeWire with a null output
-tested_at = 2026-11-19
-why_en    = Installs quietly and opens with its sound output ready; one plugin of its 2026 demo won't open, and Raye ASIO is not confirmed yet.
-why_fr    = S'installe sans fenêtre et s'ouvre avec sa sortie son prête ; une extension de sa démo 2026 ne s'ouvre pas, et Raye ASIO n'est pas encore confirmé.
-source    = measured 2026-11-19 in the agents' chroot: flstudio_win64_26.1.7.5654.exe (sha256 as pinned) /S in 242 s (exit 199, 3 GB in place), FL64 opens; with PipeWire + WirePlumber running, Options > Audio shows "FL Studio ASIO: Open at 44100Hz", no error box (the "GetDefaultAudioEndpoint failed" box only comes with no sound server at all); the "What's new" demo says "1 plugin(s) could not be opened" and its list draws no name; Raye ASIO on a graph allowing only 48 kHz refused 44.1 kHz, with Raye's 50-raye-rates.conf the choice could not be repeated (no window manager to reach the settings again); earlier: Sytrus plays, Surge XT loads (2026-11-12)
+tested_on = a Raye 2.5 Dev virtual machine (raye-base 1.0.35, raye-theme 1.0.22, raye-wine 11.22-1~raye6), two screens, no graphics card, PipeWire on an emulated sound card
+tested_at = 2026-12-17
+why_en    = Installs from the Store; its windows, VST2/VST3/CLAP plugins, FL Studio ASIO and Raye ASIO work. Not yet confirmed on a real PC with a graphics card.
+why_fr    = S'installe depuis le Store ; fenêtres, extensions VST2/VST3/CLAP, FL Studio ASIO et Raye ASIO marchent. Pas encore confirmé sur un vrai PC avec carte graphique.
+source    = measured 2026-12-17 on VM 173 (report flstudio-tiktok-25): FL Studio 26.2.2 from the Store; maximize/restore/drag/snap/minimize/two screens pass; plugins installed into its space by the profile (OB-Xd, Dexed, Odin2, Surge XT installers, TAL MSI, bare .dll/.vst3/.clap, a .reg) all verified by its plugin scan; TAL-NoiseMaker (VST2) and Dexed (VST3) draw and play; the OB-Xd editor froze FL on this GPU-less VM; Raye ASIO at 44.1 and 48 kHz with raye6; earlier: measured 2026-11-19 in the agents' chroot: flstudio_win64_26.1.7.5654.exe (sha256 as pinned) /S in 242 s (exit 199, 3 GB in place), FL64 opens; with PipeWire + WirePlumber running, Options > Audio shows "FL Studio ASIO: Open at 44100Hz", no error box (the "GetDefaultAudioEndpoint failed" box only comes with no sound server at all); the "What's new" demo says "1 plugin(s) could not be opened" and its list draws no name; Raye ASIO on a graph allowing only 48 kHz refused 44.1 kHz, with Raye's 50-raye-rates.conf the choice could not be repeated (no window manager to reach the settings again); earlier: Sytrus plays, Surge XT loads (2026-11-12)
 
 [affinity]
 name      = Affinity

@@ -7,6 +7,9 @@ raye-wine (11.22-1~raye6) resolute; urgency=medium
   * A maximized FL Studio keeps its title bar on screen on a second
     monitor with no top panel: Wine no longer asks the window manager to
     place a window it has maximized.
+  * FL Studio's entry in the titles list says what was checked on
+    2026-12-17; it stays "partial" until a real PC with a graphics card
+    confirms it.
 
  -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 06:17:15 +0000
 
