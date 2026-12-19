@@ -189,8 +189,8 @@ size_mb   = 900
 profile   = tiktok-live-studio
 tested_on = a real PC, Raye 3.0, Intel Iris Xe graphics, KDE Plasma 6.6.7 on Wayland, two screens
 tested_at = 2026-12-19
-why_en    = Installs without an account; mic, speakers, webcam, screen and your windows work up to the TEST preview, but going live crashes it. Portrait mode can freeze it (restart it); the MJPEG camera setting crashes it.
-why_fr    = S'installe sans compte ; micro, haut-parleurs, webcam, écran et vos fenêtres marchent jusqu'à l'aperçu TEST, mais lancer le direct le fait planter. Le mode portrait peut le figer (relancez-le) ; la caméra en MJPEG le fait planter.
+why_en    = Installs without an account; mic, webcam, screen and windows work in the TEST preview, but going live crashes it. Portrait mode can freeze it; MJPEG crashes it.
+why_fr    = S'installe sans compte ; micro, webcam, écran et fenêtres marchent en aperçu TEST, mais le direct le fait planter. Le portrait peut le figer ; le MJPEG le plante.
 source    = measured 2026-12-19 by the user on a real PC (raye-wine 11.22-1~raye7, raye-base 1.0.47): mic and speakers listed (raye-base windows/0031), webcam seen as a USB camera with its native modes (0032, 0033), DXVK shared textures no longer crash (dxvk/0001), no desktop tunnel after a screen share (capture/0004), the desktop's windows and games listed in its capture lists on KWin (capture/0005); limits: portrait mode froze TikTok twice in ReleaseSync ("Failed to open shared NT handle" on a 720x1280 camera texture), MJPEG camera setting crashes it, webcam 15 fps in MJPG, camera names cut at 32 characters, its game hook does not work with DXVK so Game capture falls back to window capture; tiktok.com/studio/download (read 2026-12-16)
 
 [rekordbox]
