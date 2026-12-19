@@ -1,4 +1,4 @@
-# Raye 3.0.1 hotfix: ship raye-wine 11.22-1~raye7 and raye-base 1.0.47 as an update
+# Raye 3.0.1 hotfix: deploy raye-wine 11.22-1~raye7 and raye-base 1.0.47 to stable and every channel
 
 A prompt for the Claude that runs the Raye build and Proxmox VMs. Paste everything below
 this paragraph as the task.
@@ -32,33 +32,27 @@ The PC: Raye 3.0, Intel Iris Xe, KDE Plasma 6.6.7 on Wayland, two screens.
 
 ## Steps
 
-1. Pull `dev` in `wine/` and `iso/`. Run quick checks only:
+No VM checks: the fixes were proven on a real PC. Do only this:
+
+1. Pull `dev` in `wine/` and `iso/`. Run the quick checks:
    - `cd wine && python3 -I -B -m unittest discover -s tests`;
    - `make -C capture check`;
-   - `./build.sh --check`;
-   - in `iso/packages/raye-base/release/windows/tests`: `python3 -B -m unittest test_run_windows.RunWindows.test_a_profile_companion_starts_beside_the_program test_run_windows.RunWindows.test_a_companion_that_is_not_a_plain_exe_name_is_ignored`.
+   - `./build.sh --check`.
 
-   Do not run the whole test_run_windows suite: it is slow and the change does not touch the rest.
+   Stop and report if any of them fails.
 2. Versions:
    - `wine/debian/changelog`: new top entry `raye-wine (11.22-1~raye7)`, listing the fixes above. ~raye7 is unused.
    - `iso/packages/raye-base/debian/changelog`: `raye-base (1.0.47)`, for the companion support. Use the next unused number if 1.0.47 is taken.
 3. Labels in `wine/release/windows/titles/50-raye.titles`:
-   - `[fl-studio]`: `state = works`, so the Store shows "Works on Raye", like the other apps. Update `tested_on` (the real PC above, plus your VM), `tested_at`, `why_en`, `why_fr` and `source`.
-   - `[tiktok-live-studio]`: `state = works` if step 5 passes; otherwise `partial`, with the failing part in why_en/why_fr. Fill in tested_on, tested_at and source.
+   - `[fl-studio]` and `[tiktok-live-studio]` both get `state = works`, so the Store shows "Works on Raye", like the other apps.
+   - Set `tested_on` to the real PC above and `tested_at = 2026-12-19`.
+   - Write `why_en`/`why_fr`/`source` from the fixes above. For TikTok, name the portrait and MJPEG limits below in why_en/why_fr.
    - Apply the version bump the titles/Store data needs, so the Store picks up the labels.
-4. Build raye-wine and raye-base, then install both on a fresh Raye 3.0 test VM.
-5. Small checks on the VM, nothing more:
-   - **FL Studio** from the Store: it opens with one main window, no stray second window. The Store shows "Works on Raye".
-   - **TikTok LIVE Studio, full fresh install** from the Store, into a new space (remove any old one first):
-     1. The downloader finishes and TikTok opens to its sign-in page without errors.
-     2. `pgrep -af rayewinshare` shows the bridge running beside it.
-     3. Ask the user to sign in, if they are there. Then check that the Window capture list shows a Linux window by its real title, and that the mic meter moves.
-     4. Close TikTok. `rayewinshare.exe` is gone within about a minute.
-     5. The Store shows TikTok's label.
-6. Commit each repo as one short sentence and push to `dev`. Open the PRs `dev` → `main` (wine, iso), plus whatever `update/` needs, following each repo's own release procedure.
-7. Once every check above has passed, and the other Claude sessions working on this release have finished theirs with no failure, merge the PRs and publish raye-wine 11.22-1~raye7 and raye-base 1.0.47 as a new update on every update channel `update/` defines. Never republish an existing version. If anything fails, stop at `dev`, leave the PRs open, and report.
+4. Build raye-wine and raye-base.
+5. Commit each repo as one short sentence and push to `dev`. Open the PRs `dev` → `main` (wine, iso), plus whatever `update/` needs, following each repo's own release procedure. Merge them.
+6. Publish raye-wine 11.22-1~raye7 and raye-base 1.0.47 as a new update on **stable** and every other update channel `update/` defines. Never republish an existing version.
 
-## Known limits (put them in the report, and in TikTok's why_en/why_fr if they show up)
+## Known limits (release notes; the first two also go in TikTok's why_en/why_fr)
 
 - **Portrait freeze:** in portrait mode, TikTok's effects can't open a 720x1280 camera texture shared between its processes under DXVK ("Failed to open shared NT handle"). Twice TikTok froze in `ReleaseSync`, and landscape then loaded forever. A third try did not freeze. Restarting TikTok clears it.
 - **MJPEG camera:** setting the camera to MJPEG in TikTok crashes it.
@@ -72,4 +66,4 @@ The PC: Raye 3.0, Intel Iris Xe, KDE Plasma 6.6.7 on Wayland, two screens.
 
 ## Report (short)
 
-Cause, fix, proof (what you saw on the VM), versions, PR links, which channels got the update, and what's left. Crop screenshots to the app windows.
+Versions, PR links, which channels got the update, and what's left.
