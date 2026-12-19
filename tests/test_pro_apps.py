@@ -74,14 +74,18 @@ class Titles(unittest.TestCase):
                 self.assertIn(tid, t)
                 self.assertTrue(t[tid]["why_en"].strip() and t[tid]["why_fr"].strip())
                 self.assertNotRegex(t[tid]["why_en"] + t[tid]["why_fr"], r"(?i)\bwine\b")
-        # nobody got TikTok's installer; FL Studio and Affinity open and do
-        # their job here, but not all of it
-        self.assertEqual(t["tiktok-live-studio"]["state"], "untested")
-        for tid in ("fl-studio", "affinity"):
+        # FL Studio and TikTok LIVE Studio were proven on a real PC on
+        # 2026-12-19; Affinity opens and does its job here, but not all of it
+        for tid in ("fl-studio", "tiktok-live-studio"):
             with self.subTest(tid):
-                self.assertEqual(t[tid]["state"], "partial")
-                self.assertRegex(t[tid].get("tested_at", ""), r"^\d{4}-\d\d-\d\d$")
-
+                self.assertEqual(t[tid]["state"], "works")
+                self.assertEqual(t[tid]["tested_at"], "2026-12-19")
+                self.assertIn("Intel Iris Xe", t[tid]["tested_on"])
+        self.assertEqual(t["affinity"]["state"], "partial")
+        self.assertRegex(t["affinity"].get("tested_at", ""), r"^\d{4}-\d\d-\d\d$")
+        for lang in ("why_en", "why_fr"):
+            for limit in ("portrait", "mjpeg"):
+                self.assertIn(limit, t["tiktok-live-studio"][lang].lower())
 
 if __name__ == "__main__":
     unittest.main()

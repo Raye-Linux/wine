@@ -156,16 +156,16 @@ source    = measured 2026-11-11 in the test VM (raye-wine 11.21, no graphics car
 
 [fl-studio]
 name      = FL Studio
-state     = partial
+state     = works
 upstream  = none
 anticheat = none
 size_mb   = 3100
 profile   =
-tested_on = a Raye 2.5 Dev virtual machine (raye-base 1.0.35, raye-theme 1.0.22, raye-wine 11.22-1~raye6), two screens, no graphics card, PipeWire on an emulated sound card
-tested_at = 2026-12-17
-why_en    = Installs from the Store; its windows, VST2/VST3/CLAP plugins, FL Studio ASIO and Raye ASIO work. Not yet confirmed on a real PC with a graphics card.
-why_fr    = S'installe depuis le Store ; fenêtres, extensions VST2/VST3/CLAP, FL Studio ASIO et Raye ASIO marchent. Pas encore confirmé sur un vrai PC avec carte graphique.
-source    = measured 2026-12-17 on VM 173 (report flstudio-tiktok-25): FL Studio 26.2.2 from the Store; maximize/restore/drag/snap/minimize/two screens pass; plugins installed into its space by the profile (OB-Xd, Dexed, Odin2, Surge XT installers, TAL MSI, bare .dll/.vst3/.clap, a .reg) all verified by its plugin scan; TAL-NoiseMaker (VST2) and Dexed (VST3) draw and play; the OB-Xd editor froze FL on this GPU-less VM; Raye ASIO at 44.1 and 48 kHz with raye6; earlier: measured 2026-11-19 in the agents' chroot: flstudio_win64_26.1.7.5654.exe (sha256 as pinned) /S in 242 s (exit 199, 3 GB in place), FL64 opens; with PipeWire + WirePlumber running, Options > Audio shows "FL Studio ASIO: Open at 44100Hz", no error box (the "GetDefaultAudioEndpoint failed" box only comes with no sound server at all); the "What's new" demo says "1 plugin(s) could not be opened" and its list draws no name; Raye ASIO on a graph allowing only 48 kHz refused 44.1 kHz, with Raye's 50-raye-rates.conf the choice could not be repeated (no window manager to reach the settings again); earlier: Sytrus plays, Surge XT loads (2026-11-12)
+tested_on = a real PC, Raye 3.0, Intel Iris Xe graphics, KDE Plasma 6.6.7 on Wayland, two screens
+tested_at = 2026-12-19
+why_en    = Installs from the Store; windows, VST plugins and Raye ASIO (44.1 kHz) work, with no stray second window. A restored window can land partly off-screen.
+why_fr    = S'installe depuis le Store ; fenêtres, extensions VST et Raye ASIO (44,1 kHz) marchent, sans seconde fenêtre. Une fenêtre restaurée peut finir en partie hors de l'écran.
+source    = measured 2026-12-19 by the user on a real PC (raye-wine 11.22-1~raye7, raye-base 1.0.47): no second window (raye-base windows/0030), Raye ASIO opens at 44.1 kHz; earlier: measured 2026-12-17 on VM 173 (report flstudio-tiktok-25): FL Studio 26.2.2 from the Store; maximize/restore/drag/snap/minimize/two screens pass; plugins installed into its space by the profile all verified by its plugin scan; Raye ASIO at 44.1 and 48 kHz; measured 2026-11-19 in the agents' chroot: FL64 opens, Options > Audio shows "FL Studio ASIO: Open at 44100Hz"
 
 [affinity]
 name      = Affinity
@@ -182,14 +182,16 @@ source    = measured 2026-11-19 (twice, same build): downloads.affinity.studio "
 
 [tiktok-live-studio]
 name      = TikTok LIVE Studio
-state     = untested
+state     = works
 upstream  = none
 anticheat = none
 size_mb   = 900
 profile   = tiktok-live-studio
-why_en    = Installs from the Store without an account; signing in, the camera and going live have not been checked yet.
-why_fr    = S'installe depuis le Store sans compte ; la connexion, la caméra et le direct n'ont pas encore été vérifiés.
-source    = tiktok.com/studio/download (read 2026-12-16) hands out tiktok_live_studio_downloader-v0.0.1.exe without sign-in (sha256 f993ac10...); measured 2026-12-11 in a VM without a GPU: installs in under 90 s, stays on "Preparing your studio"; discuss.cachyos.org/t/tiktok-studio-using-umu/30647 (read 2026-11-19): tiktok_live_studio_downloader-v0.0.1-wid-*.exe installs and opens on Proton, its sound devices list stays empty; codeweavers.com lists it as limited functionality
+tested_on = a real PC, Raye 3.0, Intel Iris Xe graphics, KDE Plasma 6.6.7 on Wayland, two screens
+tested_at = 2026-12-19
+why_en    = Installs without an account; mic, speakers, webcam, screen and your windows work. Portrait mode can freeze it (restart it); the MJPEG camera setting crashes it.
+why_fr    = S'installe sans compte ; micro, haut-parleurs, webcam, écran et vos fenêtres marchent. Le mode portrait peut le figer (relancez-le) ; la caméra en MJPEG le fait planter.
+source    = measured 2026-12-19 by the user on a real PC (raye-wine 11.22-1~raye7, raye-base 1.0.47): mic and speakers listed (raye-base windows/0031), webcam seen as a USB camera with its native modes (0032, 0033), DXVK shared textures no longer crash (dxvk/0001), no desktop tunnel after a screen share (capture/0004), the desktop's windows and games listed in its capture lists on KWin (capture/0005); limits: portrait mode froze TikTok twice in ReleaseSync ("Failed to open shared NT handle" on a 720x1280 camera texture), MJPEG camera setting crashes it, webcam 15 fps in MJPG, camera names cut at 32 characters, its game hook does not work with DXVK so Game capture falls back to window capture; tiktok.com/studio/download (read 2026-12-16)
 
 [rekordbox]
 name      = rekordbox
