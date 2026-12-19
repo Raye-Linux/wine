@@ -1,0 +1,220 @@
+Subject: devenum: cameras get the device path Windows gives them
+
+Programs tell a real camera from a virtual one by its DirectShow
+DevicePath: TikTok LIVE Studio takes anything without "\usb#" or "\pci#"
+for a virtual camera and, on accounts that may not use one, blocks it.
+Wine called every camera "dummy_video<n>". avicap32 now builds the path
+from the V4L2 bus and the USB or PCI ids in sysfs
+("\\?\usb#vid_0bda&pid_5549&mi_00#wine&0#{65e8773d-...}\global") and
+gives it to devenum through a private export; a camera on any other bus,
+such as v4l2loopback, keeps the old name.
+---
+diff --git a/dlls/avicap32/unixlib.h b/dlls/avicap32/unixlib.h
+--- a/dlls/avicap32/unixlib.h
++++ b/dlls/avicap32/unixlib.h
+@@ -16,18 +16,20 @@
+  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+  */
+ 
+ #include "wine/unixlib.h"
+ 
+ #define CAP_DESC_MAX 32
++#define CAP_PATH_MAX 160
+ 
+ struct get_device_desc_params
+ {
+     WORD index;
+     WCHAR name[CAP_DESC_MAX];
+     WCHAR version[CAP_DESC_MAX];
++    WCHAR path[CAP_PATH_MAX];   /* the Windows device path, empty if unknown */
+ };
+ 
+ enum unix_funcs
+ {
+     unix_get_device_desc,
+ };
+diff --git a/dlls/avicap32/v4l.c b/dlls/avicap32/v4l.c
+--- a/dlls/avicap32/v4l.c
++++ b/dlls/avicap32/v4l.c
+@@ -24,12 +24,13 @@
+ #include "config.h"
+ 
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <stdarg.h>
+ #include <stdio.h>
++#include <string.h>
+ #include <unistd.h>
+ #include <sys/stat.h>
+ #include <sys/ioctl.h>
+ #ifdef HAVE_LINUX_VIDEODEV2_H
+ # include <linux/videodev2.h>
+ #endif
+@@ -60,12 +61,63 @@
+ {
+     DWORD ret = ntdll_umbstowcs(src, srclen, dst, dstlen - 1);
+ 
+     dst[ret] = 0;
+ }
+ 
++static unsigned int read_sysfs_hex(const char *dir, const char *name)
++{
++    char path[128];
++    unsigned int value = ~0u;
++    FILE *file;
++
++    snprintf(path, sizeof(path), "%s/%s", dir, name);
++    if ((file = fopen(path, "r")))
++    {
++        if (fscanf(file, "%x", &value) != 1) value = ~0u;
++        fclose(file);
++    }
++    return value;
++}
++
++/* A camera on USB or PCI gets the path Windows gives it, which programs use
++ * to tell a real camera from a virtual one; any other keeps none. */
++static void get_device_path(unsigned int index, const struct v4l2_capability *caps,
++                            WCHAR *dst, unsigned int dst_len)
++{
++    static const char category[] = "{65e8773d-8f56-11d0-a3b9-00a0c9223196}";
++    const char *bus = (const char *)caps->bus_info;
++    char dir[64], parent[72], path[CAP_PATH_MAX];
++    unsigned int vendor, product, iface;
++    int ret = 0;
++
++    snprintf(dir, sizeof(dir), "/sys/class/video4linux/video%u/device", index);
++    snprintf(parent, sizeof(parent), "%s/..", dir);
++
++    if (!strncmp(bus, "usb-", 4)
++            && (vendor = read_sysfs_hex(parent, "idVendor")) <= 0xffff
++            && (product = read_sysfs_hex(parent, "idProduct")) <= 0xffff)
++    {
++        if ((iface = read_sysfs_hex(dir, "bInterfaceNumber")) > 0xff) iface = 0;
++        ret = snprintf(path, sizeof(path), "\\\\?\\usb#vid_%04x&pid_%04x&mi_%02x#wine&%u#%s\\global",
++                       vendor, product, iface, index, category);
++    }
++    else if ((!strncmp(bus, "PCI:", 4) || !strncmp(bus, "pci-", 4))
++            && (vendor = read_sysfs_hex(dir, "vendor")) <= 0xffff
++            && (product = read_sysfs_hex(dir, "device")) <= 0xffff)
++    {
++        ret = snprintf(path, sizeof(path), "\\\\?\\pci#ven_%04x&dev_%04x#wine&%u#%s\\global",
++                       vendor, product, index, category);
++    }
++
++    if (ret > 0 && ret < sizeof(path))
++        v4l_umbstowcs(path, ret, dst, dst_len);
++    else
++        dst[0] = 0;
++}
++
+ static NTSTATUS get_device_desc(void *args)
+ {
+     struct get_device_desc_params *params = args;
+     struct v4l2_capability caps = {{0}};
+     char device[16];
+     struct stat st;
+@@ -109,12 +161,13 @@
+             v4l_umbstowcs((char *)caps.card, strlen((char *)caps.card),
+                     params->name, ARRAY_SIZE(params->name));
+ 
+             ret = snprintf(version, ARRAY_SIZE(version), "%s v%u.%u.%u", (char *)caps.driver,
+                     (caps.version >> 16) & 0xff, (caps.version >> 8) & 0xff, caps.version & 0xff);
+             v4l_umbstowcs(version, ret, params->version, ARRAY_SIZE(params->version));
++            get_device_path(params->index, &caps, params->path, ARRAY_SIZE(params->path));
+         }
+         close(fd);
+         return is_capture_device ? STATUS_SUCCESS : STATUS_UNSUCCESSFUL;
+     }
+ 
+     /* errno 515 is used by some webcam drivers for unknown IOCTL commands. */
+diff --git a/dlls/avicap32/avicap32_main.c b/dlls/avicap32/avicap32_main.c
+--- a/dlls/avicap32/avicap32_main.c
++++ b/dlls/avicap32/avicap32_main.c
+@@ -129,12 +129,30 @@
+     TRACE("Found device name %s, version %s.\n", debugstr_w(params.name), debugstr_w(params.version));
+     lstrcpynW(name, params.name, name_len);
+     lstrcpynW(version, params.version, version_len);
+     return TRUE;
+ }
+ 
++/***********************************************************************
++ *             __wine_capGetDevicePathW   (AVICAP32.@)
++ *
++ * Wine's own: the Windows device path of a capture driver, for devenum.
++ */
++BOOL VFWAPI __wine_capGetDevicePathW(WORD index, WCHAR *path, int path_len);
++BOOL VFWAPI __wine_capGetDevicePathW(WORD index, WCHAR *path, int path_len)
++{
++    struct get_device_desc_params params;
++
++    params.index = index;
++    if (WINE_UNIX_CALL(unix_get_device_desc, &params) || !params.path[0]) return FALSE;
++
++    TRACE("Device %u has path %s.\n", index, debugstr_w(params.path));
++    lstrcpynW(path, params.path, path_len);
++    return TRUE;
++}
++
+ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, void *reserved)
+ {
+     switch (reason)
+     {
+         case DLL_PROCESS_ATTACH:
+             DisableThreadLibraryCalls(instance);
+diff --git a/dlls/avicap32/avicap32.spec b/dlls/avicap32/avicap32.spec
+--- a/dlls/avicap32/avicap32.spec
++++ b/dlls/avicap32/avicap32.spec
+@@ -1,4 +1,5 @@
+ @ stdcall capCreateCaptureWindowA(str  long long long long long long long)
+ @ stdcall capCreateCaptureWindowW(wstr long long long long long long long)
+ @ stdcall capGetDriverDescriptionA(long ptr long ptr long)
+ @ stdcall capGetDriverDescriptionW(long ptr long ptr long)
++@ stdcall -private __wine_capGetDevicePathW(long ptr long)
+diff --git a/dlls/devenum/createdevenum.c b/dlls/devenum/createdevenum.c
+--- a/dlls/devenum/createdevenum.c
++++ b/dlls/devenum/createdevenum.c
+@@ -710,22 +710,25 @@
+         IPropertyBag_Release(prop_bag);
+     }
+ }
+ 
+ static void register_avicap_devices(void)
+ {
+-    WCHAR friendlyname[32], version[32], device_path[32];
++    BOOL (WINAPI *get_device_path)(WORD, WCHAR *, int);
++    WCHAR friendlyname[32], version[32], device_path[160];
+     IPropertyBag *prop_bag = NULL;
+     REGFILTERPINS2 rgpins = {0};
+     REGPINTYPES rgtypes;
+     REGFILTER2 rgf;
+     WCHAR name[7];
+     VARIANT var;
+     HRESULT hr;
+     int i = 0;
+ 
++    get_device_path = (void *)GetProcAddress(GetModuleHandleW(L"avicap32.dll"), "__wine_capGetDevicePathW");
++
+     for (i = 0; i < 10; ++i)
+     {
+         if (!capGetDriverDescriptionW(i, friendlyname, ARRAY_SIZE(friendlyname),
+                 version, ARRAY_SIZE(version)))
+             continue;
+ 
+@@ -750,13 +753,15 @@
+ 
+         /* write VFWIndex */
+         V_VT(&var) = VT_I4;
+         V_I4(&var) = i;
+         IPropertyBag_Write(prop_bag, L"VFWIndex", &var);
+ 
+-        swprintf(device_path, ARRAY_SIZE(device_path), L"dummy_video%d", i);
++        /* programs tell real cameras ("\\?\usb#...") from virtual ones by this path */
++        if (!get_device_path || !get_device_path(i, device_path, ARRAY_SIZE(device_path)))
++            swprintf(device_path, ARRAY_SIZE(device_path), L"dummy_video%d", i);
+         V_VT(&var) = VT_BSTR;
+         V_BSTR(&var) = SysAllocString(device_path);
+         IPropertyBag_Write(prop_bag, L"DevicePath", &var);
+ 
+         VariantClear(&var);
+         IPropertyBag_Release(prop_bag);

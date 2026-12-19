@@ -1,0 +1,57 @@
+Subject: win32u: a copy from the screen to the screen stays on the screen
+
+TikTok LIVE Studio copies the screen onto the screen, at the same place,
+over and over: a no-op on Windows. Once the user had shared the screens,
+the source came from the share instead, so the real desktop was painted
+onto Xwayland's root window, showed through the program's windows and,
+holding the program itself, nested into a tunnel of desktops that hid
+its sign-in and set-up pages. Only a read into a bitmap or a window
+takes the share now.
+---
+diff --git a/dlls/win32u/ntgdi_private.h b/dlls/win32u/ntgdi_private.h
+--- a/dlls/win32u/ntgdi_private.h
++++ b/dlls/win32u/ntgdi_private.h
+@@ -394,7 +394,7 @@
+ extern void lp_to_dp( DC *dc, POINT *points, INT count );
+ 
+ /* screencap.c */
+-extern HDC screencap_source( HDC hdc_src, INT *x_src, INT *y_src, INT width, INT height );
++extern HDC screencap_source( HDC hdc_dst, HDC hdc_src, INT *x_src, INT *y_src, INT width, INT height );
+ extern void screencap_release( HDC memdc );
+ extern BOOL set_map_mode( DC *dc, int mode );
+ extern void combine_transform( XFORM *result, const XFORM *xform1,
+diff --git a/dlls/win32u/bitblt.c b/dlls/win32u/bitblt.c
+--- a/dlls/win32u/bitblt.c
++++ b/dlls/win32u/bitblt.c
+@@ -594,7 +594,7 @@
+ 
+     if (!rop_uses_src( rop )) return NtGdiPatBlt( hdcDst, xDst, yDst, widthDst, heightDst, rop );
+ 
+-    if ((screen = screencap_source( hdcSrc, &xSrc, &ySrc, widthSrc, heightSrc )))
++    if ((screen = screencap_source( hdcDst, hdcSrc, &xSrc, &ySrc, widthSrc, heightSrc )))
+     {
+         ret = NtGdiStretchBlt( hdcDst, xDst, yDst, widthDst, heightDst,
+                                screen, xSrc, ySrc, widthSrc, heightSrc, rop, bk_color );
+diff --git a/dlls/win32u/screencap.c b/dlls/win32u/screencap.c
+--- a/dlls/win32u/screencap.c
++++ b/dlls/win32u/screencap.c
+@@ -234,7 +234,7 @@
+  * the screen under the source rectangle, with the source origin moved to
+  * match, or 0 to let the driver read the screen as before.
+  */
+-HDC screencap_source( HDC hdc_src, INT *x_src, INT *y_src, INT width, INT height )
++HDC screencap_source( HDC hdc_dst, HDC hdc_src, INT *x_src, INT *y_src, INT width, INT height )
+ {
+     RECT monitors[MAX_MONITORS], area, req;
+     struct rcap_rect rects[MAX_MONITORS];
+@@ -248,6 +248,10 @@
+     int state, pitch, ask = RCAP_ASK_NOT;
+ 
+     if (!width || !height || !is_screen_dc( hdc_src )) return 0;
++    /* a copy from the screen to the screen moves what is already there, as on
++     * Windows; painting the share onto the screen would show the desktop over
++     * the program's own windows */
++    if (is_screen_dc( hdc_dst )) return 0;
+     pthread_once( &init_once, load_library );
+     if (!library) return 0;
+ 

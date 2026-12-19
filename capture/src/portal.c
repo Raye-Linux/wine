@@ -203,6 +203,13 @@ int rcap_portal_start( struct rcap_session *s, int *pw_fd )
                                                         G_DBUS_SIGNAL_FLAGS_NONE, on_closed, s, NULL );
 
     rcap_tokens_key( s->kind, s->app_key, key, sizeof(key) );
+    /* a pick is a choice made each time: the window shared last time is
+       often gone, and the user must be able to choose another one */
+    if (s->kind == RCAP_KIND_PICK)
+    {
+        free( tokens );
+        tokens = NULL;
+    }
     have_token = tokens && !rcap_tokens_get( tokens, key, restore, sizeof(restore) );
     modes = cursor_modes( s );
 
@@ -219,7 +226,7 @@ int rcap_portal_start( struct rcap_session *s, int *pw_fd )
         g_variant_builder_add( &opts, "{sv}", "cursor_mode", g_variant_new_uint32( CURSOR_METADATA ) );
     else if (modes & CURSOR_EMBEDDED)
         g_variant_builder_add( &opts, "{sv}", "cursor_mode", g_variant_new_uint32( CURSOR_EMBEDDED ) );
-    g_variant_builder_add( &opts, "{sv}", "persist_mode", g_variant_new_uint32( PERSIST_FOREVER ) );
+    if (tokens) g_variant_builder_add( &opts, "{sv}", "persist_mode", g_variant_new_uint32( PERSIST_FOREVER ) );
     if (have_token) g_variant_builder_add( &opts, "{sv}", "restore_token", g_variant_new_string( restore ) );
     if ((ret = call_request( s, "SelectSources", g_variant_new( "(oa{sv})", s->session_handle, &opts ),
                              token, &results ))) goto done;

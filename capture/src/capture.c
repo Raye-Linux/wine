@@ -20,6 +20,24 @@
 static pthread_mutex_t sessions_lock = PTHREAD_MUTEX_INITIALIZER;
 static struct rcap_session *sessions;
 
+static void session_free( struct rcap_session *s )
+{
+    int i;
+
+    for (i = 0; i < s->stream_count; i++)
+    {
+        free( s->streams[i].pixels );
+        free( s->streams[i].cursor );
+    }
+    free( s->streams );
+    g_main_context_unref( s->context );
+    pthread_cond_destroy( &s->cond );
+    pthread_mutex_destroy( &s->lock );
+    free( s->app_key );
+    free( s->app_name );
+    free( s );
+}
+
 void rcap_session_set_state( struct rcap_session *s, enum rcap_state state )
 {
     pthread_mutex_lock( &s->lock );
@@ -35,7 +53,7 @@ static void *session_thread( void *arg )
     int fd = -1, ret;
 
     g_main_context_push_thread_default( s->context );
-    ret = rcap_portal_start( s, &fd );
+    ret = s->kind == RCAP_KIND_WINDOW ? rcap_window_start( s, &fd ) : rcap_portal_start( s, &fd );
     if (!ret) ret = rcap_pipewire_start( s, fd );
 
     if (ret == -EACCES) rcap_session_set_state( s, RCAP_STATE_DENIED );
@@ -52,10 +70,13 @@ static void *session_thread( void *arg )
         rcap_session_set_state( s, RCAP_STATE_RUNNING );
     }
 
-    rcap_portal_run( s );
+    if (s->kind == RCAP_KIND_WINDOW) rcap_window_run( s );
+    else rcap_portal_run( s );
     rcap_pipewire_stop( s );
-    rcap_portal_close( s );
+    if (s->kind == RCAP_KIND_WINDOW) rcap_window_close( s );
+    else rcap_portal_close( s );
     g_main_context_pop_thread_default( s->context );
+    if (s->detached) session_free( s );
     return NULL;
 }
 
@@ -82,6 +103,7 @@ static struct rcap_session *session_new( enum rcap_kind kind, const char *app_ke
 
     if (!s) return NULL;
     s->kind = kind;
+    s->window_fd = -1;
     s->app_key = strdup( app_key ? app_key : "" );
     s->app_name = strdup( app_name ? app_name : "" );
     pthread_mutex_init( &s->lock, NULL );
@@ -124,6 +146,26 @@ static gboolean pause_if_idle( gpointer data )
         pthread_mutex_unlock( &s->lock );
         return G_SOURCE_REMOVE;
     }
+    if (s->kind == RCAP_KIND_WINDOW && !s->users)
+    {
+        /* a window nobody reads is let go, stream and all: a program that
+           lists many windows must not keep them all streaming */
+        pthread_mutex_unlock( &s->lock );
+        pthread_mutex_lock( &sessions_lock );
+        pthread_mutex_lock( &s->lock );
+        if (!s->users)
+        {
+            struct rcap_session **pp;
+            for (pp = &sessions; *pp; pp = &(*pp)->next) if (*pp == s) { *pp = s->next; break; }
+            s->detached = 1;
+            s->quit = 1;
+            pthread_detach( s->thread );
+        }
+        s->pause_pending = 0;
+        pthread_mutex_unlock( &s->lock );
+        pthread_mutex_unlock( &sessions_lock );
+        return G_SOURCE_REMOVE;
+    }
     pause = !s->users && !s->paused && s->state == RCAP_STATE_RUNNING;
     if (pause) s->paused = 1;
     s->pause_pending = 0;
@@ -138,8 +180,10 @@ int rcap_session_open( enum rcap_kind kind, const char *app_key, const char *app
     struct rcap_session *s;
     int resume;
 
+    if (kind == RCAP_KIND_WINDOW && (!app_key || !app_key[0])) return -EINVAL;
     pthread_mutex_lock( &sessions_lock );
-    for (s = sessions; s; s = s->next) if (s->kind == kind) break;
+    for (s = sessions; s; s = s->next)
+        if (s->kind == kind && (kind != RCAP_KIND_WINDOW || !strcmp( s->app_key, app_key ))) break;
     if (!s)
     {
         if (!(s = session_new( kind, app_key, app_name )))
@@ -150,9 +194,8 @@ int rcap_session_open( enum rcap_kind kind, const char *app_key, const char *app
         s->next = sessions;
         sessions = s;
     }
-    pthread_mutex_unlock( &sessions_lock );
-
     pthread_mutex_lock( &s->lock );
+    pthread_mutex_unlock( &sessions_lock );
     s->users++;
     if ((resume = s->paused && s->state == RCAP_STATE_RUNNING))
     {

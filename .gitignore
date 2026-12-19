@@ -3,3 +3,8 @@ out/
 third-party/cache/
 __pycache__/
 build/
+capture/gen/
+capture/libraye-capture.so.1
+capture/raye-capture-probe
+capture/raye-window-share
+capture/test-logic

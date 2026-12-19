@@ -28,3 +28,7 @@
 0027-powershell-else-branch.patch
 0028-names-in-more-languages.patch
 0029-wm-places-maximized-windows.patch
+0030-empty-tool-windows-stay-unmapped.patch
+0031-audio-endpoints-name-their-adapter.patch
+0032-cameras-get-a-windows-device-path.patch
+0033-camera-native-modes-and-frame-rate.patch

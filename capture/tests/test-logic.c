@@ -175,6 +175,28 @@ static void test_tokens(void)
     check( system( key ) == 0 );
 }
 
+static void test_window_lines(void)
+{
+    struct rcap_window w;
+    char line[1024];
+
+    check( rcap_window_parse( "W\t{a1b2}\t3444\t1920\t1032\tdev.vencord.Vesktop\t(2) Discord | x", &w ) == 0 );
+    check( !strcmp( w.uuid, "{a1b2}" ) && w.pid == 3444 && w.width == 1920 && w.height == 1032 );
+    check( !strcmp( w.app_id, "dev.vencord.Vesktop" ) && !strcmp( w.title, "(2) Discord | x" ) );
+
+    /* the end of the answer, and anything else, is no window */
+    check( rcap_window_parse( "END", &w ) < 0 );
+    check( rcap_window_parse( "W\t\t1\t10\t10\ta\tb", &w ) < 0 );     /* no uuid */
+    check( rcap_window_parse( "W\tu\t1\t0\t10\ta\tb", &w ) < 0 );     /* no size */
+    check( rcap_window_parse( "W\tu\t1\t10", &w ) < 0 );                /* cut short */
+
+    /* a title longer than the field is cut, never overflows */
+    memset( line, 'x', sizeof(line) );
+    memcpy( line, "W\tu\t1\t10\t10\ta\t", strlen( "W\tu\t1\t10\t10\ta\t" ) );
+    line[sizeof(line) - 1] = 0;
+    check( rcap_window_parse( line, &w ) == 0 && strlen( w.title ) == sizeof(w.title) - 1 );
+}
+
 static void test_convert(void)
 {
     const uint8_t rgbx[] = { 10, 20, 30, 0, 40, 50, 60, 0 };
@@ -268,6 +290,7 @@ int main(void)
     test_match_ten_screens();
     test_workspace();
     test_tokens();
+    test_window_lines();
     test_convert();
     test_cursor();
     test_startup_reads_do_not_ask();

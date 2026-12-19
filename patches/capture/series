@@ -2,3 +2,5 @@
 0001-rayecap-screen-capture-for-windows-programs.patch
 0002-dxgi-duplicate-outputs-through-rayecap.patch
 0003-win32u-read-the-screen-from-the-desktop-share.patch
+0004-win32u-a-screen-to-screen-copy-stays-on-the-screen.patch
+0005-the-desktop-s-own-windows-for-a-capture-list.patch

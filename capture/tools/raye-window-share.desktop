@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Raye window share
+Comment=Lists the desktop's windows for TikTok LIVE Studio's capture sources
+Exec=/usr/lib/raye/raye-window-share
+NoDisplay=true
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,zkde_screencast_unstable_v1

@@ -33,6 +33,8 @@ enum rcap_kind
 {
     RCAP_KIND_SCREENS = 1,  /* every screen the program may read (DXGI, GDI) */
     RCAP_KIND_PICK    = 2,  /* one screen or one window, chosen in the picker */
+    RCAP_KIND_WINDOW  = 3,  /* one desktop window, named by app_key: its uuid from
+                               rcap_window_list(); no picker, see raye-window-share */
 };
 
 enum rcap_state
@@ -74,6 +76,23 @@ struct rcap_frame_info
     uint64_t cursor_seq;    /* bumps when the cursor image changes */
     int64_t cursor_ns;      /* last cursor move */
 };
+
+/* a desktop window raye-window-share lists */
+struct rcap_window
+{
+    char uuid[64];
+    unsigned int pid;
+    int width, height;      /* logical size */
+    char app_id[128];
+    char title[256];
+};
+
+/*
+ * The desktop's windows, from the raye-window-share helper (started when
+ * needed). Answers only a process started with RAYE_WINDOW_SHARE=1. The
+ * count, at most max, or a negative errno.
+ */
+int rcap_window_list( struct rcap_window *windows, int max );
 
 /* rcap_copy_frame() flags */
 #define RCAP_COPY_CURSOR 0x1    /* draw the pointer into the copy */

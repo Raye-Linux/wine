@@ -6,3 +6,8 @@ RAYE_CAPTURE_1 {
         rcap_gdi_read_asks;
     local: *;
 };
+
+RAYE_CAPTURE_1.1 {
+    global:
+        rcap_window_list;
+} RAYE_CAPTURE_1;

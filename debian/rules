@@ -74,6 +74,11 @@ override_dh_auto_install:
 	sh tools/fetch-third-party.sh --unpack $(STAGE)$(PREFIX)
 	install -D -m 644 capture/libraye-capture.so.1 $(STAGE)/usr/lib/$(DEB_HOST_MULTIARCH)/libraye-capture.so.1
 	install -D -m 755 capture/raye-capture-probe $(STAGE)$(PREFIX)/bin/raye-capture-probe
+	# the desktop's windows for TikTok LIVE Studio's capture lists; the
+	# desktop file is what lets KWin give this binary the window list
+	install -D -m 755 capture/raye-window-share $(STAGE)/usr/lib/raye/raye-window-share
+	install -D -m 644 capture/tools/raye-window-share.desktop \
+		$(STAGE)/usr/share/applications/raye-window-share.desktop
 	install -m 755 build/raye-wine-gpu $(STAGE)$(PREFIX)/bin/
 	# the file dialog comdlg32 hands Open and Save to
 	install -m 755 release/windows/raye-file-dialog $(STAGE)$(PREFIX)/bin/

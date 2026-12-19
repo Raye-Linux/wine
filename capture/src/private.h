@@ -22,6 +22,9 @@ int rcap_tokens_get( const char *path, const char *key, char *token, size_t size
 int rcap_tokens_set( const char *path, const char *key, const char *token );
 void rcap_tokens_key( enum rcap_kind kind, const char *app_key, char *key, size_t size );
 
+/* winlist.c: one line of raye-window-share's LIST answer */
+int rcap_window_parse( const char *line, struct rcap_window *w );
+
 /* pixels.c */
 enum rcap_pixel_order
 {

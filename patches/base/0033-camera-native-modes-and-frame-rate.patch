@@ -1,0 +1,450 @@
+Subject: qcap: offer the camera's own MJPG and YUY2 modes, ask for the frame rate
+
+The capture filter offered only RGB24, converted by libv4l2, which builds
+720p from the camera's YUYV mode: 10 fps on most webcams, which reach 30
+fps at 720p only in MJPG. The camera's native MJPG and YUY2 modes are now
+offered after the RGB24 ones (so a program taking the default gets what it
+got before) and passed through as the camera sends them, with each frame's
+real length. The filter also asks the camera for the frame interval of the
+chosen format with VIDIOC_S_PARM; before, the camera kept the interval of
+whatever mode it had last.
+---
+diff --git a/dlls/qcap/qcap_private.h b/dlls/qcap/qcap_private.h
+--- a/dlls/qcap/qcap_private.h
++++ b/dlls/qcap/qcap_private.h
+@@ -135,12 +135,13 @@
+ };
+ 
+ struct read_frame_params
+ {
+     video_capture_device_t       device;
+     void                        *data;
++    unsigned int                *size;     /* the frame's length, which a compressed one picks */
+ };
+ 
+ enum unix_funcs
+ {
+     unix_create,
+     unix_start,
+diff --git a/dlls/qcap/v4l.c b/dlls/qcap/v4l.c
+--- a/dlls/qcap/v4l.c
++++ b/dlls/qcap/v4l.c
+@@ -92,20 +92,23 @@
+ struct video_capture_device
+ {
+     const struct caps *current_caps;
+     struct caps *caps;
+     LONG caps_count;
+     struct v4l2_format device_format;
++    LONGLONG frame_interval;
+     BOOL started;
+ 
+     int image_size, image_pitch;
+     BYTE *image_data;
+ 
+     int fd, mmap;
+ };
+ 
++#define TICKSPERSEC ((LONGLONG)10000000)
++
+ static int xioctl(int fd, int request, void * arg)
+ {
+     int r;
+ 
+     do {
+         r = video_ioctl (fd, request, arg);
+@@ -163,12 +166,38 @@
+     if (find_caps(device, params->mt))
+         return S_OK;
+ 
+     return E_FAIL;
+ }
+ 
++/* Asks the camera for the frame interval; without it the camera keeps the
++ * one its last mode had (720p YUYV leaves 10 fps behind). */
++static void set_frame_interval(struct video_capture_device *device)
++{
++    struct v4l2_streamparm parm = {0};
++
++    if (!device->frame_interval)
++        return;
++    parm.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
++    parm.parm.capture.timeperframe.numerator = device->frame_interval;
++    parm.parm.capture.timeperframe.denominator = TICKSPERSEC;
++    if (xioctl(device->fd, VIDIOC_S_PARM, &parm) == -1)
++        WARN("Failed to set frame interval: %s.\n", strerror(errno));
++}
++
++static LONGLONG pick_frame_interval(const struct caps *caps, const AM_MEDIA_TYPE *mt)
++{
++    LONGLONG interval = 0;
++
++    if (mt && mt->cbFormat >= sizeof(VIDEOINFOHEADER) && mt->pbFormat)
++        interval = ((const VIDEOINFOHEADER *)mt->pbFormat)->AvgTimePerFrame;
++    if (interval < caps->config.MinFrameInterval || interval > caps->config.MaxFrameInterval)
++        interval = caps->config.MinFrameInterval;
++    return interval;
++}
++
+ static HRESULT set_caps(struct video_capture_device *device, const struct caps *caps, BOOL try)
+ {
+     struct v4l2_format format = {0};
+     LONG width, height, image_size;
+     BYTE *image_data;
+ 
+@@ -195,12 +224,13 @@
+         free(image_data);
+         return VFW_E_TYPE_NOT_ACCEPTED;
+     }
+ 
+     device->started = !try;
+     device->device_format = format;
++    if (!try) set_frame_interval(device);
+     device->current_caps = caps;
+     device->image_size = image_size;
+     device->image_pitch = width * caps->video_info.bmiHeader.biBitCount / 8;
+     free(device->image_data);
+     device->image_data = image_data;
+     return S_OK;
+@@ -213,14 +243,18 @@
+     const struct caps *caps;
+ 
+     caps = find_caps(device, params->mt);
+     if (!caps)
+         return E_FAIL;
+ 
++    device->frame_interval = pick_frame_interval(caps, params->mt);
+     if (device->current_caps == caps)
++    {
++        if (device->started) set_frame_interval(device);
+         return S_OK;
++    }
+ 
+     return set_caps(device, caps, FALSE);
+ }
+ 
+ static NTSTATUS v4l_device_get_format( void *args )
+ {
+@@ -353,31 +387,41 @@
+ 
+ static NTSTATUS v4l_device_read_frame( void *args )
+ {
+     const struct read_frame_params *params = args;
+     struct video_capture_device *device = get_device(params->device);
+ 
+-    while (video_read(device->fd, device->image_data, device->image_size) < 0)
++    ssize_t size;
++
++    while ((size = video_read(device->fd, device->image_data, device->image_size)) < 0)
+     {
+         if (errno != EAGAIN)
+         {
+             ERR("Failed to read frame: %s\n", strerror(errno));
+             return FALSE;
+         }
+     }
+ 
+-    reverse_image(device, params->data, device->image_data);
++    /* RGB DIBs are bottom-up; YUY2 and MJPG frames go as the camera sends them */
++    if (device->current_caps->pixelformat == V4L2_PIX_FMT_BGR24)
++    {
++        reverse_image(device, params->data, device->image_data);
++        size = device->image_size;
++    }
++    else
++        memcpy(params->data, device->image_data, size);
++    *params->size = size;
+     return TRUE;
+ }
+ 
+-#define TICKSPERSEC ((LONGLONG)10000000)
+ 
+ static void fill_caps(__u32 pixelformat, __u32 width, __u32 height,
+         LONGLONG max_frame_interval, LONGLONG min_frame_interval, struct caps *caps)
+ {
+-    LONG depth = 24;
++    /* an MJPG frame is at most the size of its RGB24 picture */
++    LONG depth = pixelformat == V4L2_PIX_FMT_YUYV ? 16 : 24;
+ 
+     memset(caps, 0, sizeof(*caps));
+     caps->video_info.dwBitRate = width * height * depth * TICKSPERSEC / min_frame_interval;
+     caps->video_info.bmiHeader.biSize = sizeof(caps->video_info.bmiHeader);
+     caps->video_info.bmiHeader.biWidth = width;
+     caps->video_info.bmiHeader.biHeight = height;
+@@ -385,12 +429,23 @@
+     caps->video_info.bmiHeader.biBitCount = depth;
+     caps->video_info.bmiHeader.biCompression = BI_RGB;
+     caps->video_info.bmiHeader.biSizeImage = width * height * depth / 8;
+     caps->media_type.majortype = MEDIATYPE_Video;
+     caps->media_type.subtype = MEDIASUBTYPE_RGB24;
+     caps->media_type.bFixedSizeSamples = TRUE;
++    if (pixelformat == V4L2_PIX_FMT_YUYV)
++    {
++        caps->video_info.bmiHeader.biCompression = MAKEFOURCC('Y','U','Y','2');
++        caps->media_type.subtype = MEDIASUBTYPE_YUY2;
++    }
++    else if (pixelformat == V4L2_PIX_FMT_MJPEG)
++    {
++        caps->video_info.bmiHeader.biCompression = MAKEFOURCC('M','J','P','G');
++        caps->media_type.subtype = MEDIASUBTYPE_MJPG;
++        caps->media_type.bFixedSizeSamples = FALSE;
++    }
+     caps->media_type.bTemporalCompression = FALSE;
+     caps->media_type.lSampleSize = width * height * depth / 8;
+     caps->media_type.formattype = FORMAT_VideoInfo;
+     caps->media_type.pUnk = NULL;
+     caps->media_type.cbFormat = sizeof(VIDEOINFOHEADER);
+     /* We reallocate the caps array, so pbFormat has to be set after all caps
+@@ -456,16 +511,93 @@
+     }
+ 
+     *params->count = count;
+     return S_OK;
+ }
+ 
++/* Adds a caps entry for every frame size the device offers in pixelformat. */
++static BOOL add_caps(struct video_capture_device *device, int fd, __u32 pixelformat)
++{
++    struct v4l2_frmsizeenum frmsize = {0};
++
++    frmsize.pixel_format = pixelformat;
++    while (xioctl(fd, VIDIOC_ENUM_FRAMESIZES, &frmsize) != -1)
++    {
++        LONGLONG max_frame_interval = 0, min_frame_interval = LLONG_MAX;
++        struct v4l2_frmivalenum frmival = {0};
++        struct caps *new_caps;
++
++        frmival.pixel_format = pixelformat;
++        if (frmsize.type == V4L2_FRMSIZE_TYPE_DISCRETE)
++        {
++            frmival.width = frmsize.discrete.width;
++            frmival.height = frmsize.discrete.height;
++        }
++        else if (frmsize.type == V4L2_FRMSIZE_TYPE_STEPWISE)
++        {
++            frmival.width = frmsize.stepwise.max_width;
++            frmival.height = frmsize.stepwise.min_height;
++        }
++        else
++        {
++            FIXME("Unhandled frame size type: %d.\n", frmsize.type);
++            continue;
++        }
++
++        for (frmival.index = 0; xioctl(fd, VIDIOC_ENUM_FRAMEINTERVALS, &frmival) != -1; ++frmival.index)
++        {
++            if (frmival.type == V4L2_FRMIVAL_TYPE_DISCRETE)
++            {
++                LONGLONG interval = TICKSPERSEC * frmival.discrete.numerator / frmival.discrete.denominator;
++
++                max_frame_interval = max(max_frame_interval, interval);
++                min_frame_interval = min(min_frame_interval, interval);
++            }
++            else if (frmival.type == V4L2_FRMIVAL_TYPE_STEPWISE
++                    || frmival.type == V4L2_FRMIVAL_TYPE_CONTINUOUS)
++            {
++                LONGLONG max_interval = TICKSPERSEC * frmival.stepwise.max.numerator / frmival.stepwise.max.denominator;
++                LONGLONG min_interval = TICKSPERSEC * frmival.stepwise.min.numerator / frmival.stepwise.min.denominator;
++
++                max_frame_interval = max(max_frame_interval, max_interval);
++                min_frame_interval = min(min_frame_interval, min_interval);
++            }
++        }
++
++        if (max_frame_interval < min_frame_interval)
++            ERR("Failed to get fps: %s.\n", strerror(errno));
++
++        new_caps = realloc(device->caps, (device->caps_count + 1) * sizeof(*device->caps));
++        if (!new_caps)
++            return FALSE;
++        device->caps = new_caps;
++        fill_caps(pixelformat, frmsize.discrete.width, frmsize.discrete.height,
++                max_frame_interval, min_frame_interval, &device->caps[device->caps_count]);
++        device->caps_count++;
++
++        frmsize.index++;
++    }
++
++    return TRUE;
++}
++
++/* Whether the device itself sends pixelformat, as opposed to libv4l2 converting to it. */
++static BOOL is_native_format(int fd, __u32 pixelformat)
++{
++    struct v4l2_fmtdesc desc = {0};
++
++    desc.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
++    for (desc.index = 0; xioctl(fd, VIDIOC_ENUM_FMT, &desc) != -1; ++desc.index)
++        if (desc.pixelformat == pixelformat)
++            return !(desc.flags & V4L2_FMT_FLAG_EMULATED);
++    return FALSE;
++}
++
+ static NTSTATUS v4l_device_create( void *args )
+ {
+     const struct create_params *params = args;
+-    struct v4l2_frmsizeenum frmsize = {0};
+     struct video_capture_device *device;
+     struct v4l2_capability caps = {{0}};
+     struct v4l2_format format = {0};
+     BOOL have_libv4l2;
+     char path[20];
+     HRESULT hr;
+@@ -531,69 +663,21 @@
+             || format.fmt.pix.pixelformat != V4L2_PIX_FMT_BGR24)
+     {
+         ERR("This device doesn't support V4L2_PIX_FMT_BGR24 format.\n");
+         goto error;
+     }
+ 
+-    frmsize.pixel_format = V4L2_PIX_FMT_BGR24;
+-    while (xioctl(fd, VIDIOC_ENUM_FRAMESIZES, &frmsize) != -1)
+-    {
+-        LONGLONG max_frame_interval = 0, min_frame_interval = LLONG_MAX;
+-        struct v4l2_frmivalenum frmival = {0};
+-        struct caps *new_caps;
+-
+-        frmival.pixel_format = format.fmt.pix.pixelformat;
+-        if (frmsize.type == V4L2_FRMSIZE_TYPE_DISCRETE)
+-        {
+-            frmival.width = frmsize.discrete.width;
+-            frmival.height = frmsize.discrete.height;
+-        }
+-        else if (frmsize.type == V4L2_FRMSIZE_TYPE_STEPWISE)
+-        {
+-            frmival.width = frmsize.stepwise.max_width;
+-            frmival.height = frmsize.stepwise.min_height;
+-        }
+-        else
+-        {
+-            FIXME("Unhandled frame size type: %d.\n", frmsize.type);
+-            continue;
+-        }
+-
+-        for (frmival.index = 0; xioctl(fd, VIDIOC_ENUM_FRAMEINTERVALS, &frmival) != -1; ++frmival.index)
+-        {
+-            if (frmival.type == V4L2_FRMIVAL_TYPE_DISCRETE)
+-            {
+-                LONGLONG interval = TICKSPERSEC * frmival.discrete.numerator / frmival.discrete.denominator;
+-
+-                max_frame_interval = max(max_frame_interval, interval);
+-                min_frame_interval = min(min_frame_interval, interval);
+-            }
+-            else if (frmival.type == V4L2_FRMIVAL_TYPE_STEPWISE
+-                    || frmival.type == V4L2_FRMIVAL_TYPE_CONTINUOUS)
+-            {
+-                LONGLONG max_interval = TICKSPERSEC * frmival.stepwise.max.numerator / frmival.stepwise.max.denominator;
+-                LONGLONG min_interval = TICKSPERSEC * frmival.stepwise.min.numerator / frmival.stepwise.min.denominator;
+-
+-                max_frame_interval = max(max_frame_interval, max_interval);
+-                min_frame_interval = min(min_frame_interval, min_interval);
+-            }
+-        }
+-
+-        if (max_frame_interval < min_frame_interval)
+-            ERR("Failed to get fps: %s.\n", strerror(errno));
+-
+-        new_caps = realloc(device->caps, (device->caps_count + 1) * sizeof(*device->caps));
+-        if (!new_caps)
+-            goto error;
+-        device->caps = new_caps;
+-        fill_caps(format.fmt.pix.pixelformat, frmsize.discrete.width, frmsize.discrete.height,
+-                max_frame_interval, min_frame_interval, &device->caps[device->caps_count]);
+-        device->caps_count++;
++    if (!add_caps(device, fd, V4L2_PIX_FMT_BGR24))
++        goto error;
+ 
+-        frmsize.index++;
+-    }
++    /* Windows cameras offer their own MJPG and YUY2 modes too, which programs
++     * pick for frame rate: many reach 30 fps at 720p only in MJPG */
++    if (is_native_format(fd, V4L2_PIX_FMT_MJPEG) && !add_caps(device, fd, V4L2_PIX_FMT_MJPEG))
++        goto error;
++    if (is_native_format(fd, V4L2_PIX_FMT_YUYV) && !add_caps(device, fd, V4L2_PIX_FMT_YUYV))
++        goto error;
+ 
+     /* We reallocate the caps array, so we have to delay setting pbFormat. */
+     for (i = 0; i < device->caps_count; ++i)
+         device->caps[i].media_type.pbFormat = (BYTE *)&device->caps[i].video_info;
+ 
+     if (FAILED(hr = set_caps(device, &device->caps[0], TRUE)))
+@@ -624,12 +708,15 @@
+ 
+     if (xioctl(device->fd, VIDIOC_S_FMT, &device->device_format) == -1)
+     {
+         ERR("Failed to set pixel format: %s.\n", strerror(errno));
+         return errno == EBUSY ? HRESULT_FROM_WIN32(ERROR_NO_SYSTEM_RESOURCES) : VFW_E_TYPE_NOT_ACCEPTED;
+     }
++    if (!device->frame_interval)
++        device->frame_interval = pick_frame_interval(device->current_caps, NULL);
++    set_frame_interval(device);
+     device->started = TRUE;
+     return S_OK;
+ }
+ 
+ static NTSTATUS v4l_device_destroy( void *args )
+ {
+@@ -920,18 +1007,20 @@
+ static NTSTATUS wow64_v4l_device_read_frame( void *args )
+ {
+     struct
+     {
+         video_capture_device_t device;
+         PTR32                  data;
++        PTR32                  size;
+     } const *params32 = args;
+ 
+     struct read_frame_params params =
+     {
+         params32->device,
+-        ULongToPtr(params32->data)
++        ULongToPtr(params32->data),
++        ULongToPtr(params32->size)
+     };
+ 
+     return v4l_device_read_frame( &params );
+ }
+ 
+ const unixlib_entry_t __wine_unix_call_wow64_funcs[] =
+diff --git a/dlls/qcap/vfwcapture.c b/dlls/qcap/vfwcapture.c
+--- a/dlls/qcap/vfwcapture.c
++++ b/dlls/qcap/vfwcapture.c
+@@ -144,12 +144,13 @@
+     const unsigned int image_size = get_image_size(filter);
+     struct read_frame_params params;
+ 
+     for (;;)
+     {
+         IMediaSample *sample;
++        unsigned int size;
+         HRESULT hr;
+         BYTE *data;
+ 
+         EnterCriticalSection(&filter->state_cs);
+ 
+         while (filter->state == State_Paused)
+@@ -166,22 +167,23 @@
+         if (FAILED(hr = IMemAllocator_GetBuffer(filter->source.pAllocator, &sample, NULL, NULL, 0)))
+         {
+             ERR("Failed to get sample, hr %#lx.\n", hr);
+             break;
+         }
+ 
+-        IMediaSample_SetActualDataLength(sample, image_size);
+         IMediaSample_GetPointer(sample, &data);
+ 
+         params.device = filter->device;
+         params.data = data;
++        params.size = &size;
+         if (!V4L_CALL( read_frame, &params ))
+         {
+             IMediaSample_Release(sample);
+             break;
+         }
++        IMediaSample_SetActualDataLength(sample, min(size, image_size));
+ 
+         hr = IMemInputPin_Receive(filter->source.pMemInputPin, sample);
+         IMediaSample_Release(sample);
+         if (FAILED(hr))
+         {
+             ERR("IMemInputPin::Receive() returned %#lx.\n", hr);

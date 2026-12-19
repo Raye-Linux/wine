@@ -1,0 +1,52 @@
+Subject: winex11: keep an empty tool window unmapped
+
+Delphi programs (FL Studio) own a hidden TApplication window: a tool
+window of size 0x0 at the centre of the screen. On Windows it draws
+nothing and has no taskbar button. Wine maps it as a 1x1 window with an
+empty shape, which stays invisible only while the window manager leaves
+it undecorated; KWin, with a rule that frames FL Studio's normal
+windows, gave it a title bar, Wine took that frame as the window's new
+size, and an unpainted window full of white lines stayed on screen next
+to FL Studio. A tool window with an empty rect is not mapped any more.
+---
+diff --git a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
+--- a/dlls/winex11.drv/window.c
++++ b/dlls/winex11.drv/window.c
+@@ -3254,17 +3254,21 @@
+     }
+ 
+     return TRUE;
+ }
+ 
+ 
+-static BOOL get_desired_wm_state( DWORD style, const struct window_rects *rects )
++static BOOL get_desired_wm_state( DWORD style, DWORD ex_style, const struct window_rects *rects )
+ {
+     if (style & WS_VISIBLE)
+     {
+         if (style & WS_MINIMIZE) return IconicState;
++        /* an empty tool window (Delphi's TApplication) draws nothing and has no
++         * taskbar button on Windows; mapped, a window manager that frames it
++         * anyway turns it into a real window that is never painted */
++        if ((ex_style & WS_EX_TOOLWINDOW) && IsRectEmpty( &rects->window )) return WithdrawnState;
+         if (is_window_rect_mapped( &rects->window )) return NormalState;
+     }
+     return WithdrawnState;
+ }
+ 
+ 
+@@ -3334,13 +3338,13 @@
+                 XShapeOffsetShape( data->display, data->whole_window, ShapeBounding,
+                                    new_x_offset - old_x_offset, new_y_offset - old_y_offset );
+         }
+ #endif
+     }
+ 
+-    window_set_wm_state( data, get_desired_wm_state( new_style, new_rects ), activate );
++    window_set_wm_state( data, get_desired_wm_state( new_style, ex_style, new_rects ), activate );
+     if (!data->wm_state_serial && data->pending_state.wm_state != WithdrawnState)
+     {
+         if (swp_flags & (SWP_FRAMECHANGED | SWP_STATECHANGED)) set_wm_hints( data );
+         update_net_wm_states( data );
+     }
+ 

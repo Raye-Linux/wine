@@ -1,0 +1,924 @@
+Subject: rayecap, win32u: the desktop's own windows in a program's capture list
+
+TikTok LIVE Studio's window and game capture lists only see Windows
+programs. rayecap now lists the desktop's windows through libraye-capture
+(RayeCaptureListWindows) and opens one as a stream (RayeCaptureOpenWindow).
+rayewinshare.exe shows each listed window to the prefix as a window of its
+own, kept off the screens, with the window's title and size; a prop on it
+names the desktop window. When a program reads such a window with BitBlt
+or PrintWindow, win32u fills the read from that window's stream instead,
+keeping one bitmap and copying into it only when a new image came.
+libraye-capture lists nothing unless the process was started with
+RAYE_WINDOW_SHARE=1, which only TikTok LIVE Studio's profile sets.
+---
+diff --git a/include/rayecap.h b/include/rayecap.h
+--- a/include/rayecap.h
++++ b/include/rayecap.h
+@@ -24,6 +24,7 @@
+ 
+ #define RAYECAP_KIND_SCREENS 1
+ #define RAYECAP_KIND_PICK    2
++#define RAYECAP_KIND_WINDOW  3   /* one desktop window, from RayeCaptureListWindows */
+ 
+ #define RAYECAP_STATE_PENDING 0
+ #define RAYECAP_STATE_RUNNING 1
+@@ -47,11 +48,24 @@
+     INT64 cursor_ns;
+ };
+ 
++/* same layout as struct rcap_window; strings are UTF-8 */
++struct rayecap_window
++{
++    char uuid[64];
++    UINT pid;
++    int width, height;
++    char app_id[128];
++    char title[256];
++};
++
+ #ifndef WINE_UNIX_LIB
+ 
+ typedef struct rayecap_session *HRAYECAP;
+ 
+ HRESULT WINAPI RayeCaptureOpen( UINT kind, HRAYECAP *session );
++/* the desktop's windows, for a program Raye lets list them; *count of them in windows */
++HRESULT WINAPI RayeCaptureListWindows( struct rayecap_window *windows, UINT max, UINT *count );
++HRESULT WINAPI RayeCaptureOpenWindow( const char *uuid, HRAYECAP *session );
+ void    WINAPI RayeCaptureClose( HRAYECAP session );
+ UINT    WINAPI RayeCaptureState( HRAYECAP session );
+ int     WINAPI RayeCaptureFindStream( HRAYECAP session, const RECT *monitors, UINT count, UINT monitor );
+diff --git a/dlls/rayecap/main.c b/dlls/rayecap/main.c
+--- a/dlls/rayecap/main.c
++++ b/dlls/rayecap/main.c
+@@ -91,6 +91,38 @@
+     return S_OK;
+ }
+ 
++HRESULT WINAPI RayeCaptureListWindows( struct rayecap_window *windows, UINT max, UINT *count )
++{
++    struct list_params params = { .windows = windows, .max = max };
++    NTSTATUS status;
++
++    *count = 0;
++    if ((status = WINE_UNIX_CALL( unix_list_windows, &params )))
++        return status == STATUS_NOT_SUPPORTED ? HRESULT_FROM_WIN32( ERROR_NOT_SUPPORTED ) : E_FAIL;
++    if (params.result < 0) return hresult( params.result );
++    *count = params.result;
++    return S_OK;
++}
++
++HRESULT WINAPI RayeCaptureOpenWindow( const char *uuid, HRAYECAP *session )
++{
++    struct open_params params = { .kind = RAYECAP_KIND_WINDOW, .app_key = uuid };
++    WCHAR path[MAX_PATH], *name;
++    NTSTATUS status;
++
++    if (!uuid || !uuid[0]) return E_INVALIDARG;
++    if (!GetModuleFileNameW( NULL, path, ARRAY_SIZE(path) )) path[0] = 0;
++    name = wcsrchr( path, '\\' );
++    params.app_name = utf8( name ? name + 1 : path );
++
++    TRACE( "window %s\n", debugstr_a( uuid ) );
++    status = WINE_UNIX_CALL( unix_open, &params );
++    free( (char *)params.app_name );
++    if (status) return status == STATUS_NOT_SUPPORTED ? HRESULT_FROM_WIN32( ERROR_NOT_SUPPORTED ) : E_FAIL;
++    *session = (HRAYECAP)(ULONG_PTR)params.handle;
++    return S_OK;
++}
++
+ void WINAPI RayeCaptureClose( HRAYECAP session )
+ {
+     struct handle_params params = { .handle = handle( session ) };
+diff --git a/dlls/rayecap/rayecap.spec b/dlls/rayecap/rayecap.spec
+--- a/dlls/rayecap/rayecap.spec
++++ b/dlls/rayecap/rayecap.spec
+@@ -1,4 +1,6 @@
+ @ stdcall RayeCaptureOpen(long ptr)
++@ stdcall RayeCaptureListWindows(ptr long ptr)
++@ stdcall RayeCaptureOpenWindow(str ptr)
+ @ stdcall RayeCaptureClose(ptr)
+ @ stdcall RayeCaptureState(ptr)
+ @ stdcall RayeCaptureFindStream(ptr ptr long long)
+diff --git a/dlls/rayecap/unixlib.c b/dlls/rayecap/unixlib.c
+--- a/dlls/rayecap/unixlib.c
++++ b/dlls/rayecap/unixlib.c
+@@ -54,6 +54,9 @@
+ static int (*p_copy_cursor)( void *session, int index, void *dst, int stride, int max_width, int max_height,
+                              struct rayecap_frame *info );
+ 
++/* newer than the rest: a library without it still captures screens */
++static int (*p_window_list)( struct rayecap_window *windows, int max );
++
+ static pthread_once_t load_once = PTHREAD_ONCE_INIT;
+ static void *library;
+ 
+@@ -74,6 +77,7 @@
+     LOAD( p_copy, "rcap_copy_frame" )
+     LOAD( p_copy_cursor, "rcap_copy_cursor" )
+ #undef LOAD
++    p_window_list = dlsym( library, "rcap_window_list" );
+ }
+ 
+ static void *session( UINT64 handle )
+@@ -169,6 +173,16 @@
+     return STATUS_SUCCESS;
+ }
+ 
++static NTSTATUS rayecap_list_windows( void *args )
++{
++    struct list_params *params = args;
++
++    pthread_once( &load_once, load_library );
++    if (!library || !p_window_list) return STATUS_NOT_SUPPORTED;
++    params->result = p_window_list( params->windows, params->max );
++    return STATUS_SUCCESS;
++}
++
+ const unixlib_entry_t __wine_unix_call_funcs[] =
+ {
+     rayecap_open,
+@@ -179,6 +193,7 @@
+     rayecap_wait,
+     rayecap_copy,
+     rayecap_copy_cursor,
++    rayecap_list_windows,
+ };
+ 
+ C_ASSERT( ARRAYSIZE(__wine_unix_call_funcs) == unix_funcs_count );
+diff --git a/dlls/rayecap/unixlib.h b/dlls/rayecap/unixlib.h
+--- a/dlls/rayecap/unixlib.h
++++ b/dlls/rayecap/unixlib.h
+@@ -30,6 +30,13 @@
+     UINT64 handle;
+ };
+ 
++struct list_params
++{
++    struct rayecap_window *windows;
++    UINT max;
++    int result;
++};
++
+ struct handle_params
+ {
+     UINT64 handle;
+@@ -99,6 +106,7 @@
+     unix_wait,
+     unix_copy,
+     unix_copy_cursor,
++    unix_list_windows,
+     unix_funcs_count,
+ };
+ 
+diff --git a/dlls/win32u/screencap.c b/dlls/win32u/screencap.c
+--- a/dlls/win32u/screencap.c
++++ b/dlls/win32u/screencap.c
+@@ -50,7 +50,8 @@
+     UINT64 cursor_seq;
+     INT64 cursor_ns;
+ };
+-enum { RCAP_KIND_SCREENS = 1 };
++enum { RCAP_KIND_SCREENS = 1, RCAP_KIND_WINDOW = 3 };
++#define RCAP_COPY_CURSOR 0x1
+ enum { RCAP_STATE_PENDING, RCAP_STATE_RUNNING, RCAP_STATE_DENIED, RCAP_STATE_CLOSED };
+ struct rcap_gdi_reads { INT64 first_ms, last_ms; int count; };
+ enum { RCAP_ASK_NOT, RCAP_ASK_AND_WAIT, RCAP_ASK_IN_BACKGROUND };
+@@ -163,6 +164,204 @@
+ }
+ 
+ /*
++ * A window marked RayeShareSource stands in for a desktop window (see
++ * programs/rayewinshare): the property holds a global atom naming the
++ * window, and a read of the stand-in is answered with that window, from a
++ * stream this process holds while it keeps reading.
++ */
++#define FIRST_FRAME_WAIT_MS 1500
++
++/*
++ * A capture loop reads the same window at the same size thirty times a
++ * second, and most of those times it has not changed: one bitmap is kept
++ * for it, and copied into again only when the window sent a new image.
++ */
++static pthread_mutex_t window_cache_lock = PTHREAD_MUTEX_INITIALIZER;
++static struct
++{
++    HDC memdc;
++    void *bits;
++    int width, height;
++    BOOL in_use;
++    char uuid[128];
++    struct rcap_rect src;
++    UINT64 seq;
++} window_cache;
++
++/* a bitmap for this read: the kept one when it is free, otherwise a new one */
++static HDC window_bitmap( int width, int height, void **bits, BOOL *cached )
++{
++    BITMAPINFO info = {{ sizeof(BITMAPINFOHEADER) }};
++    HBITMAP bitmap;
++    HDC memdc;
++
++    pthread_mutex_lock( &window_cache_lock );
++    if (!window_cache.in_use && window_cache.memdc &&
++        window_cache.width == width && window_cache.height == height)
++    {
++        window_cache.in_use = TRUE;
++        *bits = window_cache.bits;
++        *cached = TRUE;
++        pthread_mutex_unlock( &window_cache_lock );
++        return window_cache.memdc;
++    }
++    pthread_mutex_unlock( &window_cache_lock );
++
++    *cached = FALSE;
++    info.bmiHeader.biWidth = width;
++    info.bmiHeader.biHeight = -height;
++    info.bmiHeader.biPlanes = 1;
++    info.bmiHeader.biBitCount = 32;
++    info.bmiHeader.biCompression = BI_RGB;
++    if (!(memdc = NtGdiCreateCompatibleDC( 0 ))) return 0;
++    if (!(bitmap = NtGdiCreateDIBSection( memdc, 0, 0, &info, DIB_RGB_COLORS, 0, 0, 0, bits )))
++    {
++        NtGdiDeleteObjectApp( memdc );
++        return 0;
++    }
++    NtGdiSelectBitmap( memdc, bitmap );
++    return memdc;
++}
++
++static void free_bitmap_dc( HDC memdc )
++{
++    HBITMAP bitmap = NtGdiGetDCObject( memdc, NTGDI_OBJ_SURF );
++    NtGdiDeleteObjectApp( memdc );
++    NtGdiDeleteObjectApp( bitmap );
++}
++
++/* TRUE when memdc is the kept bitmap, now free again */
++static BOOL window_cache_release( HDC memdc )
++{
++    BOOL ret = FALSE;
++
++    pthread_mutex_lock( &window_cache_lock );
++    if (window_cache.memdc && memdc == window_cache.memdc)
++    {
++        window_cache.in_use = FALSE;
++        ret = TRUE;
++    }
++    pthread_mutex_unlock( &window_cache_lock );
++    return ret;
++}
++
++/* a new bitmap becomes the kept one, the old one goes */
++static void window_cache_keep( HDC memdc, void *bits, int width, int height, const char *uuid,
++                               const struct rcap_rect *src, UINT64 seq )
++{
++    HDC old = 0;
++
++    pthread_mutex_lock( &window_cache_lock );
++    if (!window_cache.in_use)
++    {
++        old = window_cache.memdc;
++        window_cache.memdc = memdc;
++        window_cache.bits = bits;
++        window_cache.width = width;
++        window_cache.height = height;
++        window_cache.in_use = TRUE;
++    }
++    if (window_cache.memdc == memdc)
++    {
++        lstrcpynA( window_cache.uuid, uuid, sizeof(window_cache.uuid) );
++        window_cache.src = *src;
++        window_cache.seq = seq;
++    }
++    pthread_mutex_unlock( &window_cache_lock );
++    if (old) free_bitmap_dc( old );
++}
++
++/* whether the kept bitmap already holds this image of this part of this window */
++static BOOL window_cache_fresh( const char *uuid, const struct rcap_rect *src, UINT64 seq )
++{
++    BOOL ret;
++
++    pthread_mutex_lock( &window_cache_lock );
++    ret = seq && window_cache.seq == seq && !strcmp( window_cache.uuid, uuid ) &&
++          !memcmp( &window_cache.src, src, sizeof(*src) );
++    pthread_mutex_unlock( &window_cache_lock );
++    return ret;
++}
++
++static HDC window_source( HDC hdc_src, INT *x_src, INT *y_src, INT width, INT height )
++{
++    static const WCHAR source[] = {'R','a','y','e','S','h','a','r','e','S','o','u','r','c','e',0};
++    char buf[sizeof(ATOM_BASIC_INFORMATION) + 256 * sizeof(WCHAR)];
++    ATOM_BASIC_INFORMATION *abi = (ATOM_BASIC_INFORMATION *)buf;
++    struct rcap_frame_info frame;
++    struct rcap_rect src;
++    char uuid[128];
++    HWND hwnd;
++    ATOM atom;
++    HDC memdc;
++    POINT pt;
++    DC *dc;
++    void *s, *bits;
++    BOOL cached;
++    int len;
++
++    if (width <= 0 || height <= 0 || get_gdi_object_type( hdc_src ) != NTGDI_OBJ_DC) return 0;
++    if (!(hwnd = NtUserWindowFromDC( hdc_src )) || hwnd == get_desktop_window()) return 0;
++    if (!(hwnd = NtUserGetAncestor( hwnd, GA_ROOT ))) return 0;
++    if (!(atom = HandleToULong( NtUserGetProp( hwnd, source ) ))) return 0;
++    if (NtQueryInformationAtom( atom, AtomBasicInformation, buf, sizeof(buf), NULL )) return 0;
++    len = ntdll_wcstoumbs( abi->Name, abi->NameLength / sizeof(WCHAR), uuid, sizeof(uuid) - 1, FALSE );
++    if (len <= 0) return 0;
++    uuid[len] = 0;
++
++    pthread_once( &init_once, load_library );
++    if (!library) return 0;
++
++    /* where in the window: the stand-in has no frame, so window and client agree */
++    if (!(dc = get_dc_ptr( hdc_src ))) return 0;
++    pt.x = *x_src;
++    pt.y = *y_src;
++    lp_to_dp( dc, &pt, 1 );
++    release_dc_ptr( dc );
++
++    if (p_open( RCAP_KIND_WINDOW, uuid, "window capture", &s )) return 0;
++    if (p_state( s ) == RCAP_STATE_PENDING) p_wait( s, 0, 0, -1, FIRST_FRAME_WAIT_MS, NULL );
++    if (p_state( s ) != RCAP_STATE_RUNNING)
++    {
++        p_unref( s );
++        return 0;
++    }
++
++    src.x = pt.x;
++    src.y = pt.y;
++    src.width = width;
++    src.height = height;
++    if (!(memdc = window_bitmap( width, height, &bits, &cached )))
++    {
++        p_unref( s );
++        return 0;
++    }
++    /* the newest image's number, without waiting */
++    memset( &frame, 0, sizeof(frame) );
++    p_wait( s, 0, 0, -1, 0, &frame );
++    /* the stream is in pixels, the window list in the desktop's scaled units:
++       the stand-in learns the real size, so the next reads are pixel for pixel */
++    if (frame.width > 0 && frame.height > 0 && frame.width < 0x10000 && frame.height < 0x10000)
++    {
++        static const WCHAR size_prop[] = {'R','a','y','e','S','h','a','r','e','S','i','z','e',0};
++        HANDLE size = ULongToHandle( (frame.width << 16) | frame.height );
++        if (NtUserGetProp( hwnd, size_prop ) != size) NtUserSetProp( hwnd, size_prop, size );
++    }
++    if (!cached || !window_cache_fresh( uuid, &src, frame.seq ))
++    {
++        /* what the stream does not cover stays black */
++        p_copy( s, 0, &src, bits, width * 4, RCAP_COPY_CURSOR, &frame );
++        window_cache_keep( memdc, bits, width, height, uuid, &src, frame.seq );
++    }
++    p_unref( s );
++
++    *x_src = 0;
++    *y_src = 0;
++    TRACE( "window %s: %dx%d at %d,%d\n", debugstr_a( uuid ), width, height, src.x, src.y );
++    return memdc;
++}
++
++/*
+  * Reading the screen is how Windows programs take screenshots, but small
+  * reads are also used for menu shadows and the like: those must not bring
+  * up a share picker. Asking starts at a quarter of a screen.
+@@ -247,7 +446,9 @@
+     void *s, *bits;
+     int state, pitch, ask = RCAP_ASK_NOT;
+ 
+-    if (!width || !height || !is_screen_dc( hdc_src )) return 0;
++    if (!width || !height) return 0;
++    if ((memdc = window_source( hdc_src, x_src, y_src, width, height ))) return memdc;
++    if (!is_screen_dc( hdc_src )) return 0;
+     /* a copy from the screen to the screen moves what is already there, as on
+      * Windows; painting the share onto the screen would show the desktop over
+      * the program's own windows */
+@@ -330,7 +531,6 @@
+ 
+ void screencap_release( HDC memdc )
+ {
+-    HBITMAP bitmap = NtGdiGetDCObject( memdc, NTGDI_OBJ_SURF );
+-    NtGdiDeleteObjectApp( memdc );
+-    NtGdiDeleteObjectApp( bitmap );
++    if (window_cache_release( memdc )) return;
++    free_bitmap_dc( memdc );
+ }
+diff --git a/configure.ac b/configure.ac
+--- a/configure.ac
++++ b/configure.ac
+@@ -3576,6 +3576,7 @@
+ WINE_CONFIG_MAKEFILE(programs/powershell)
+ WINE_CONFIG_MAKEFILE(programs/presentationfontcache)
+ WINE_CONFIG_MAKEFILE(programs/progman)
++WINE_CONFIG_MAKEFILE(programs/rayewinshare)
+ WINE_CONFIG_MAKEFILE(programs/reg)
+ WINE_CONFIG_MAKEFILE(programs/reg/tests)
+ WINE_CONFIG_MAKEFILE(programs/regasm)
+diff --git a/configure b/configure
+--- a/configure
++++ b/configure
+@@ -1829,6 +1829,7 @@
+ enable_powershell
+ enable_presentationfontcache
+ enable_progman
++enable_rayewinshare
+ enable_reg
+ enable_regasm
+ enable_regedit
+@@ -23139,6 +23140,7 @@
+ wine_fn_config_makefile programs/powershell enable_powershell
+ wine_fn_config_makefile programs/presentationfontcache enable_presentationfontcache
+ wine_fn_config_makefile programs/progman enable_progman
++wine_fn_config_makefile programs/rayewinshare enable_rayewinshare
+ wine_fn_config_makefile programs/reg enable_reg
+ wine_fn_config_makefile programs/reg/tests enable_tests
+ wine_fn_config_makefile programs/regasm enable_regasm
+diff --git a/programs/rayewinshare/Makefile.in b/programs/rayewinshare/Makefile.in
+new file mode 100644
+--- /dev/null
++++ b/programs/rayewinshare/Makefile.in
+@@ -0,0 +1,7 @@
++MODULE    = rayewinshare.exe
++IMPORTS   = rayecap user32 gdi32
++
++EXTRADLLFLAGS = -mwindows -municode
++
++SOURCES = \
++	main.c
+diff --git a/programs/rayewinshare/main.c b/programs/rayewinshare/main.c
+new file mode 100644
+--- /dev/null
++++ b/programs/rayewinshare/main.c
+@@ -0,0 +1,466 @@
++/*
++ * A Linux window or game, for Windows programs that capture windows
++ *
++ * Streaming and recording programs list the desktop's windows with
++ * EnumWindows, which under Wine only knows the windows of Windows programs.
++ * This program is one more of them: click it, pick any window of the
++ * desktop in the system's share picker, and its window shows that window,
++ * live, where window capture and game capture can find it.
++ *
++ * Copyright 2026 Raye Linux
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public
++ * License along with this library; if not, write to the Free Software
++ * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
++ */
++
++#include <stdarg.h>
++#include <windef.h>
++#include <winbase.h>
++#include <wingdi.h>
++#include <winuser.h>
++#include <tlhelp32.h>
++#include <objbase.h>
++#include <rayecap.h>
++
++#define WM_SHARE_FRAME  (WM_APP + 1)
++#define WM_SHARE_ENDED  (WM_APP + 2)
++
++static const WCHAR class_name[] = L"RayeWindowShare";
++static const WCHAR title[] = L"Linux window or game";
++
++static HWND window;
++static CRITICAL_SECTION lock;
++static HRAYECAP session;          /* under lock */
++static HANDLE thread;
++static volatile LONG stop;
++static HBITMAP frame_bitmap;      /* under lock */
++static void *frame_bits;
++static int frame_width, frame_height;
++
++/* The window is the picture's size, pixel for pixel: capture reads the
++ * window, so a smaller window would be a blurred copy. Wine keeps every
++ * pixel of a window up to the size of the whole desktop, also where it
++ * hangs off a screen, so it can be pushed aside or behind other windows. */
++static void fit_window( int width, int height )
++{
++    RECT rect = { 0, 0, width, height }, client;
++
++    if (IsIconic( window )) return;
++    GetClientRect( window, &client );
++    if (client.right == width && client.bottom == height) return;
++    if (IsZoomed( window )) ShowWindow( window, SW_RESTORE );
++    AdjustWindowRectEx( &rect, GetWindowLongW( window, GWL_STYLE ), FALSE, GetWindowLongW( window, GWL_EXSTYLE ) );
++    SetWindowPos( window, 0, 0, 0, rect.right - rect.left, rect.bottom - rect.top,
++                  SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE );
++}
++
++/* a DIB the frame is copied into, replaced when the picture changes size */
++static BOOL frame_buffer( int width, int height )
++{
++    BITMAPINFO info = {{ sizeof(info.bmiHeader) }};
++    HBITMAP bitmap;
++    void *bits;
++
++    if (frame_bitmap && width == frame_width && height == frame_height) return TRUE;
++    info.bmiHeader.biWidth = width;
++    info.bmiHeader.biHeight = -height;
++    info.bmiHeader.biPlanes = 1;
++    info.bmiHeader.biBitCount = 32;
++    info.bmiHeader.biCompression = BI_RGB;
++    if (!(bitmap = CreateDIBSection( 0, &info, DIB_RGB_COLORS, &bits, NULL, 0 ))) return FALSE;
++    if (frame_bitmap) DeleteObject( frame_bitmap );
++    frame_bitmap = bitmap;
++    frame_bits = bits;
++    frame_width = width;
++    frame_height = height;
++    return TRUE;
++}
++
++static DWORD WINAPI share_thread( void *arg )
++{
++    HRAYECAP s = arg;
++    struct rayecap_frame frame;
++    UINT64 seq = 0;
++    HRESULT hr;
++
++    while (!stop)
++    {
++        UINT state = RayeCaptureState( s );
++
++        if (state == RAYECAP_STATE_DENIED || state == RAYECAP_STATE_CLOSED) break;
++        hr = RayeCaptureWait( s, 0, seq, -1, 200, &frame );
++        if (hr == HRESULT_FROM_WIN32( WAIT_TIMEOUT ) || (hr == S_OK && (frame.width <= 0 || frame.height <= 0)))
++            continue;
++        if (FAILED(hr))
++        {
++            if (RayeCaptureState( s ) == RAYECAP_STATE_PENDING) { Sleep( 100 ); continue; }
++            break;
++        }
++        seq = frame.seq;
++
++        EnterCriticalSection( &lock );
++        if (frame_buffer( frame.width, frame.height ))
++        {
++            RECT src = { 0, 0, frame.width, frame.height };
++            RayeCaptureCopy( s, 0, &src, frame_bits, frame.width * 4, RAYECAP_COPY_CURSOR, &frame );
++        }
++        LeaveCriticalSection( &lock );
++        PostMessageW( window, WM_SHARE_FRAME, frame.width, frame.height );
++    }
++    PostMessageW( window, WM_SHARE_ENDED, 0, 0 );
++    return 0;
++}
++
++static void end_share(void)
++{
++    HRAYECAP s;
++
++    if (thread)
++    {
++        InterlockedExchange( &stop, 1 );
++        WaitForSingleObject( thread, INFINITE );
++        CloseHandle( thread );
++        thread = NULL;
++    }
++    EnterCriticalSection( &lock );
++    s = session;
++    session = NULL;
++    if (frame_bitmap) DeleteObject( frame_bitmap );
++    frame_bitmap = NULL;
++    LeaveCriticalSection( &lock );
++    if (s) RayeCaptureClose( s );
++}
++
++/* a click asks the system picker for a window; the last choice is let go */
++static void start_share(void)
++{
++    HRAYECAP s;
++
++    end_share();
++    if (FAILED(RayeCaptureOpen( RAYECAP_KIND_PICK, &s ))) return;
++    session = s;
++    stop = 0;
++    if (!(thread = CreateThread( NULL, 0, share_thread, s, 0, NULL ))) end_share();
++}
++
++static void paint( HDC hdc )
++{
++    RECT rect;
++
++    GetClientRect( window, &rect );
++    EnterCriticalSection( &lock );
++    if (frame_bitmap)
++    {
++        HDC mem = CreateCompatibleDC( hdc );
++        HGDIOBJ old = SelectObject( mem, frame_bitmap );
++
++        if (rect.right == frame_width && rect.bottom == frame_height)
++            BitBlt( hdc, 0, 0, frame_width, frame_height, mem, 0, 0, SRCCOPY );
++        else
++        {
++            SetStretchBltMode( hdc, HALFTONE );
++            StretchBlt( hdc, 0, 0, rect.right, rect.bottom, mem, 0, 0, frame_width, frame_height, SRCCOPY );
++        }
++        SelectObject( mem, old );
++        DeleteDC( mem );
++        LeaveCriticalSection( &lock );
++        return;
++    }
++    LeaveCriticalSection( &lock );
++
++    FillRect( hdc, &rect, GetStockObject( BLACK_BRUSH ) );
++    SetBkMode( hdc, TRANSPARENT );
++    SetTextColor( hdc, RGB( 0xe0, 0xe0, 0xe0 ) );
++    SelectObject( hdc, GetStockObject( DEFAULT_GUI_FONT ) );
++    DrawTextW( hdc, session ? L"Pick the window or game in the share window that opened."
++                            : L"Click here, then pick a Linux window or game to share.",
++               -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE );
++}
++
++static LRESULT CALLBACK window_proc( HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam )
++{
++    switch (msg)
++    {
++    case WM_LBUTTONUP:
++        start_share();
++        InvalidateRect( hwnd, NULL, FALSE );
++        return 0;
++    case WM_SHARE_FRAME:
++        fit_window( wparam, lparam );
++        InvalidateRect( hwnd, NULL, FALSE );
++        return 0;
++    case WM_SHARE_ENDED:
++        end_share();
++        InvalidateRect( hwnd, NULL, FALSE );
++        return 0;
++    case WM_ERASEBKGND:
++        return 1;
++    case WM_PAINT:
++    {
++        PAINTSTRUCT ps;
++        HDC hdc = BeginPaint( hwnd, &ps );
++        paint( hdc );
++        EndPaint( hwnd, &ps );
++        return 0;
++    }
++    case WM_PRINTCLIENT:
++        paint( (HDC)wparam );
++        return 0;
++    case WM_DESTROY:
++        end_share();
++        PostQuitMessage( 0 );
++        return 0;
++    }
++    return DefWindowProcW( hwnd, msg, wparam, lparam );
++}
++
++/*
++ * Stand-ins: one window for each desktop window Raye lists, with its title
++ * and size, kept off the screens. Wine maps no window that is off every
++ * screen, so the desktop never shows them, while Windows programs list
++ * them like any other. A read of one (window capture, game capture's
++ * window fallback, PrintWindow) is answered by win32u, in the reading
++ * process, with the desktop window itself (see dlls/win32u/screencap.c).
++ */
++#define MAX_STANDINS 64
++#define REFRESH_MS   2000
++
++static const WCHAR standin_class[] = L"RayeWindowShareStandIn";
++
++struct standin
++{
++    char uuid[64];
++    HWND hwnd;
++    ATOM atom;
++    WCHAR title[256];
++    int width, height;            /* the stand-in's */
++    int list_width, list_height;  /* the desktop window's, in the desktop's units */
++    BOOL seen;
++};
++
++static struct standin standins[MAX_STANDINS];
++static UINT standin_count;
++
++static LRESULT CALLBACK standin_proc( HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam )
++{
++    switch (msg)
++    {
++    case WM_ERASEBKGND:
++        return 1;
++    case WM_PAINT:
++        ValidateRect( hwnd, NULL );
++        return 0;
++    case WM_MOUSEACTIVATE:
++        return MA_NOACTIVATE;
++    }
++    return DefWindowProcW( hwnd, msg, wparam, lparam );
++}
++
++/* right of every screen: nothing a stand-in covers is ever on the desktop */
++static int offscreen_x(void)
++{
++    return GetSystemMetrics( SM_XVIRTUALSCREEN ) + GetSystemMetrics( SM_CXVIRTUALSCREEN ) + 4096;
++}
++
++static void remove_standin( UINT i )
++{
++    DestroyWindow( standins[i].hwnd );
++    GlobalDeleteAtom( standins[i].atom );
++    standins[i] = standins[--standin_count];
++}
++
++static void update_standin( struct standin *st, const struct rayecap_window *w, HINSTANCE instance )
++{
++    WCHAR title[256];
++    struct rayecap_window sized = *w;
++    ULONG size;
++
++    /* a reader saw the stream's real size in pixels (see dlls/win32u/screencap.c);
++       until the window itself is resized, that is the size to be */
++    if (st->hwnd && (size = HandleToULong( GetPropW( st->hwnd, L"RayeShareSize" ) )))
++    {
++        if (st->list_width == w->width && st->list_height == w->height)
++        {
++            sized.width = size >> 16;
++            sized.height = size & 0xffff;
++        }
++        else RemovePropW( st->hwnd, L"RayeShareSize" );
++    }
++    st->list_width = w->width;
++    st->list_height = w->height;
++    w = &sized;
++
++    if (!MultiByteToWideChar( CP_UTF8, 0, w->title, -1, title, ARRAY_SIZE(title) )) title[0] = 0;
++    if (!st->hwnd)
++    {
++        WCHAR uuid[64];
++
++        MultiByteToWideChar( CP_UTF8, 0, w->uuid, -1, uuid, ARRAY_SIZE(uuid) );
++        strcpy( st->uuid, w->uuid );
++        st->atom = GlobalAddAtomW( uuid );
++        /* the frameless window is the desktop window's picture, pixel for pixel */
++        st->hwnd = CreateWindowExW( WS_EX_APPWINDOW | WS_EX_NOACTIVATE, standin_class, title, WS_POPUP,
++                                    offscreen_x(), 0, w->width, w->height, NULL, NULL, instance, NULL );
++        if (!st->hwnd || !st->atom) return;
++        SetPropW( st->hwnd, L"RayeShareSource", ULongToHandle( st->atom ) );
++        ShowWindow( st->hwnd, SW_SHOWNOACTIVATE );
++        lstrcpynW( st->title, title, ARRAY_SIZE(st->title) );
++        st->width = w->width;
++        st->height = w->height;
++        return;
++    }
++    if (wcscmp( st->title, title ))
++    {
++        SetWindowTextW( st->hwnd, title );
++        lstrcpynW( st->title, title, ARRAY_SIZE(st->title) );
++    }
++    if (st->width != w->width || st->height != w->height)
++    {
++        SetWindowPos( st->hwnd, 0, offscreen_x(), 0, w->width, w->height, SWP_NOZORDER | SWP_NOACTIVATE );
++        st->width = w->width;
++        st->height = w->height;
++    }
++}
++
++/* FALSE when the desktop cannot list its windows to this process */
++static BOOL refresh_standins( HINSTANCE instance )
++{
++    static struct rayecap_window windows[MAX_STANDINS];
++    UINT count, i, j;
++
++    if (FAILED(RayeCaptureListWindows( windows, ARRAY_SIZE(windows), &count ))) return FALSE;
++    for (i = 0; i < standin_count; i++) standins[i].seen = FALSE;
++    for (j = 0; j < count; j++)
++    {
++        for (i = 0; i < standin_count; i++) if (!strcmp( standins[i].uuid, windows[j].uuid )) break;
++        if (i == standin_count)
++        {
++            if (standin_count == MAX_STANDINS) continue;
++            memset( &standins[standin_count++], 0, sizeof(standins[0]) );
++        }
++        update_standin( &standins[i], &windows[j], instance );
++        standins[i].seen = TRUE;
++    }
++    for (i = standin_count; i-- > 0;) if (!standins[i].seen || !standins[i].hwnd) remove_standin( i );
++    return TRUE;
++}
++
++/* Wine's own processes, which run in every prefix and are no reason to stay */
++static BOOL is_wine_service( const WCHAR *exe )
++{
++    static const WCHAR *const names[] =
++    {
++        L"explorer.exe", L"services.exe", L"winedevice.exe", L"plugplay.exe", L"svchost.exe",
++        L"rpcss.exe", L"conhost.exe", L"start.exe", L"wineboot.exe", L"tabtip.exe", L"rayewinshare.exe",
++    };
++    unsigned int i;
++
++    for (i = 0; i < ARRAY_SIZE(names); i++) if (!wcsicmp( exe, names[i] )) return TRUE;
++    return FALSE;
++}
++
++static BOOL programs_running(void)
++{
++    PROCESSENTRY32W entry = { sizeof(entry) };
++    BOOL found = FALSE;
++    HANDLE snap;
++
++    if ((snap = CreateToolhelp32Snapshot( TH32CS_SNAPPROCESS, 0 )) == INVALID_HANDLE_VALUE) return TRUE;
++    if (Process32FirstW( snap, &entry ))
++        do found = entry.th32ProcessID != GetCurrentProcessId() && !is_wine_service( entry.szExeFile );
++        while (!found && Process32NextW( snap, &entry ));
++    CloseHandle( snap );
++    return found;
++}
++
++/*
++ * Runs beside the program its profile starts it with (see raye-run-windows'
++ * companion=), and ends half a minute after the prefix's last program, so
++ * it never keeps the prefix running on its own.
++ */
++#define START_GRACE_MS 60000
++#define LINGER_MS      30000
++
++static BOOL run_standins( HINSTANCE instance )
++{
++    WNDCLASSEXW wc = { sizeof(wc) };
++    DWORD start = GetTickCount(), alone_since = 0;
++    MSG msg;
++
++    if (FindWindowW( standin_class, NULL )) return TRUE;  /* already running in this prefix */
++
++    wc.lpfnWndProc = standin_proc;
++    wc.hInstance = instance;
++    wc.lpszClassName = standin_class;
++    RegisterClassExW( &wc );
++    if (!refresh_standins( instance )) return FALSE;
++
++    SetTimer( NULL, 0, REFRESH_MS, NULL );
++    while (GetMessageW( &msg, NULL, 0, 0 ))
++    {
++        if (msg.message == WM_TIMER && !msg.hwnd)
++        {
++            DWORD now = GetTickCount();
++
++            if (programs_running()) alone_since = 0;
++            else if (!alone_since) alone_since = now;
++            if (alone_since && now - alone_since > LINGER_MS && now - start > START_GRACE_MS) break;
++            refresh_standins( instance );
++            continue;
++        }
++        TranslateMessage( &msg );
++        DispatchMessageW( &msg );
++    }
++    while (standin_count) remove_standin( standin_count - 1 );
++    return TRUE;
++}
++
++int WINAPI wWinMain( HINSTANCE instance, HINSTANCE prev, WCHAR *cmdline, int show )
++{
++    WNDCLASSEXW wc = { sizeof(wc) };
++    MSG msg;
++    HWND other;
++
++    /* with Raye's window list, every desktop window has its stand-in; without
++       it (another desktop, a program not allowed), one window shows a pick */
++    if (run_standins( instance )) return 0;
++
++    /* one is enough: a second start brings the first one forward */
++    if ((other = FindWindowW( class_name, NULL )))
++    {
++        ShowWindow( other, SW_RESTORE );
++        SetForegroundWindow( other );
++        return 0;
++    }
++
++    InitializeCriticalSection( &lock );
++    wc.lpfnWndProc = window_proc;
++    wc.hInstance = instance;
++    wc.hIcon = LoadIconW( 0, (const WCHAR *)IDI_APPLICATION );
++    wc.hCursor = LoadCursorW( 0, (const WCHAR *)IDC_HAND );
++    wc.lpszClassName = class_name;
++    RegisterClassExW( &wc );
++
++    window = CreateWindowExW( WS_EX_APPWINDOW, class_name, title, WS_OVERLAPPEDWINDOW,
++                              CW_USEDEFAULT, CW_USEDEFAULT, 640, 400, NULL, NULL, instance, NULL );
++    ShowWindow( window, show );
++    UpdateWindow( window );
++
++    while (GetMessageW( &msg, NULL, 0, 0 ))
++    {
++        TranslateMessage( &msg );
++        DispatchMessageW( &msg );
++    }
++    return msg.wParam;
++}

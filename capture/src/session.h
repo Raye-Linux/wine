@@ -70,6 +70,9 @@ struct rcap_session
     char *session_handle;
     unsigned int closed_sub;
 
+    int window_fd;          /* RCAP_KIND_WINDOW: the helper connection holding the stream */
+    int detached;           /* left the session list: the thread frees it */
+
     struct pw_thread_loop *loop;
     struct pw_context *pw_context;
     struct pw_core *core;
@@ -81,6 +84,11 @@ int rcap_portal_start( struct rcap_session *s, int *pw_fd );
 void rcap_portal_run( struct rcap_session *s );
 void rcap_portal_close( struct rcap_session *s );
 
+int rcap_window_start( struct rcap_session *s, int *pw_fd );
+void rcap_window_run( struct rcap_session *s );
+void rcap_window_close( struct rcap_session *s );
+
+/* fd -1 connects to the desktop's own PipeWire */
 int rcap_pipewire_start( struct rcap_session *s, int fd );
 void rcap_pipewire_apply_pause( struct rcap_session *s );
 void rcap_pipewire_stop( struct rcap_session *s );

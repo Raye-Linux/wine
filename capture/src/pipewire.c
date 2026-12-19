@@ -254,17 +254,18 @@ int rcap_pipewire_start( struct rcap_session *s, int fd )
     int i, ret = 0;
 
     pw_init( NULL, NULL );
-    if (!(s->loop = pw_thread_loop_new( "raye-capture", NULL ))) { close( fd ); return -ENOMEM; }
+    if (!(s->loop = pw_thread_loop_new( "raye-capture", NULL ))) { if (fd >= 0) close( fd ); return -ENOMEM; }
     pw_thread_loop_lock( s->loop );
     s->pw_context = pw_context_new( pw_thread_loop_get_loop( s->loop ), NULL, 0 );
     if (!s->pw_context)
     {
         pw_thread_loop_unlock( s->loop );
-        close( fd );
+        if (fd >= 0) close( fd );
         return -EPIPE;
     }
     /* the core owns fd from here, even when it fails */
-    if (!(s->core = pw_context_connect_fd( s->pw_context, fd, NULL, 0 )))
+    if (!(s->core = fd >= 0 ? pw_context_connect_fd( s->pw_context, fd, NULL, 0 )
+                            : pw_context_connect( s->pw_context, NULL, 0 )))
     {
         pw_thread_loop_unlock( s->loop );
         return -EPIPE;

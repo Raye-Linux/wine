@@ -1,0 +1,723 @@
+Subject: mmdevapi: audio endpoints name their bus and adapter
+
+TikTok LIVE Studio lists no microphone and no speaker ("No audio found")
+because, for each endpoint, it reads the bus the device is on, the
+adapter's name and the container id, then walks the endpoint's device
+topology to the adapter: IDeviceTopology -> IConnector::GetConnectedTo ->
+IPart -> GetTopologyObject -> GetDeviceId. Windows always answers all of
+these; Wine left the properties out and stubbed the walk, so every device
+was dropped. Endpoints now get DEVPKEY_Device_EnumeratorName (taken from
+the driver's device path), the adapter name next to that path, and a
+container id, and the topology has one connector joined to one connector
+on the adapter's side, whose device id is the device path.
+---
+diff --git a/dlls/mmdevapi/devenum.c b/dlls/mmdevapi/devenum.c
+--- a/dlls/mmdevapi/devenum.c
++++ b/dlls/mmdevapi/devenum.c
+@@ -83,22 +83,26 @@
+     IPropertyBag IPropertyBag_iface;
+     GUID devguid;
+ } IPropertyBagImpl;
+ 
+ static const IPropertyBagVtbl PB_Vtbl;
+ 
+-typedef struct IConnectorImpl {
+-    IConnector IConnector_iface;
+-    LONG ref;
+-} IConnectorImpl;
+-
+ typedef struct IDeviceTopologyImpl {
+     IDeviceTopology IDeviceTopology_iface;
+     LONG ref;
++    MMDevice *device;   /* holds a reference */
++    BOOL adapter;       /* the adapter's side of the endpoint's one connection */
+ } IDeviceTopologyImpl;
+ 
++typedef struct IConnectorImpl {
++    IConnector IConnector_iface;
++    IPart IPart_iface;
++    LONG ref;
++    IDeviceTopologyImpl *topology; /* holds a reference */
++} IConnectorImpl;
++
+ static HRESULT MMDevPropStore_Create(MMDevice *This, DWORD access, IPropertyStore **ppv);
+ 
+ static inline MMDevPropStore *impl_from_IPropertyStore(IPropertyStore *iface)
+ {
+     return CONTAINING_RECORD(iface, MMDevPropStore, IPropertyStore_iface);
+ }
+@@ -115,13 +119,13 @@
+ 
+ static inline IPropertyBagImpl *impl_from_IPropertyBag(IPropertyBag *iface)
+ {
+     return CONTAINING_RECORD(iface, IPropertyBagImpl, IPropertyBag_iface);
+ }
+ 
+-static HRESULT DeviceTopology_Create(IMMDevice *device, IDeviceTopology **ppv);
++static HRESULT DeviceTopology_Create(IMMDevice *device, BOOL adapter, IDeviceTopology **ppv);
+ 
+ static inline IConnectorImpl *impl_from_IConnector(IConnector *iface)
+ {
+     return CONTAINING_RECORD(iface, IConnectorImpl, IConnector_iface);
+ }
+ 
+@@ -452,12 +456,17 @@
+     };
+ 
+     static const PROPERTYKEY devicepath_key = {
+         {0xb3f8fa53, 0x0004, 0x438e, {0x90, 0x03, 0x51, 0xa4, 0x6e, 0x13, 0x9b, 0xfc}}, 2
+     };
+ 
++    /* the adapter's name, next to its path; Windows always sets both */
++    static const PROPERTYKEY adaptername_key = {
++        {0xb3f8fa53, 0x0004, 0x438e, {0x90, 0x03, 0x51, 0xa4, 0x6e, 0x13, 0x9b, 0xfc}}, 6
++    };
++
+     LIST_FOR_EACH_ENTRY(device, &device_list, MMDevice, entry)
+     {
+         if (device->flow == flow && IsEqualGUID(&device->devguid, id)){
+             cur = device;
+             break;
+         }
+@@ -508,21 +517,34 @@
+             if (SUCCEEDED(set_driver_prop_value(id, flow, &devicepath_key))) {
+                 PROPVARIANT pv2;
+ 
+                 PropVariantInit(&pv2);
+ 
+                 if (SUCCEEDED(MMDevice_GetPropValue(id, flow, &devicepath_key, &pv2)) && pv2.vt == VT_LPWSTR) {
+-                    const WCHAR *override;
++                    const WCHAR *override, *start, *end;
+                     if ((override = find_product_name_override(pv2.pwszVal)) != NULL)
+                         pv.pwszVal = (WCHAR*) override;
++
++                    /* the bus the endpoint hangs on: "{1}.USB\\VID_..." gives "USB" */
++                    if ((start = wcsstr(pv2.pwszVal, L"}.")) && (end = wcschr(start += 2, '\\')) && end > start)
++                    {
++                        PROPVARIANT pv3;
++                        WCHAR bus[32];
++
++                        lstrcpynW(bus, start, min(end - start + 1, ARRAY_SIZE(bus)));
++                        pv3.vt = VT_LPWSTR;
++                        pv3.pwszVal = bus;
++                        MMDevice_SetPropValue(id, flow, (const PROPERTYKEY*)&DEVPKEY_Device_EnumeratorName, &pv3);
++                    }
+                 }
+ 
+                 PropVariantClear(&pv2);
+             }
+ 
+             MMDevice_SetPropValue(id, flow, (const PROPERTYKEY*)&DEVPKEY_DeviceInterface_FriendlyName, &pv);
++            MMDevice_SetPropValue(id, flow, &adaptername_key, &pv);
+ 
+             pv.pwszVal = type = (WCHAR *)(flow == eCapture ? L"Microphone" : L"Speakers");
+             MMDevice_SetPropValue(id, flow, (const PROPERTYKEY*)&DEVPKEY_Device_DeviceDesc, &pv);
+ 
+             len = (wcslen(type) + wcslen(cur->drv_id) + wcslen(L" ()") + 1);
+             pv.vt = VT_LPWSTR;
+@@ -804,13 +826,13 @@
+                 hr = S_OK;
+             }
+         }
+     }
+     else if (IsEqualIID(riid, &IID_IDeviceTopology))
+     {
+-        hr = DeviceTopology_Create(iface, (IDeviceTopology**)ppv);
++        hr = DeviceTopology_Create(iface, FALSE, (IDeviceTopology**)ppv);
+     }
+     else if (IsEqualIID(riid, &IID_IDirectSound)
+              || IsEqualIID(riid, &IID_IDirectSound8))
+     {
+         if (This->flow == eRender)
+             hr = CoCreateInstance(&CLSID_DirectSound8, NULL, clsctx, riid, ppv);
+@@ -1614,12 +1636,22 @@
+     if (!key || !pv)
+         return E_POINTER;
+     if (This->access != STGM_READ
+         && This->access != STGM_READWRITE)
+         return STG_E_ACCESSDENIED;
+ 
++    /* Special case: one container per endpoint, the endpoint's own GUID */
++    if (IsEqualPropertyKey(*key, DEVPKEY_Device_ContainerId))
++    {
++        pv->vt = VT_CLSID;
++        if (!(pv->puuid = CoTaskMemAlloc(sizeof(GUID))))
++            return E_OUTOFMEMORY;
++        *pv->puuid = This->parent->devguid;
++        return S_OK;
++    }
++
+     /* Special case */
+     if (IsEqualPropertyKey(*key, PKEY_AudioEndpoint_GUID))
+     {
+         pv->vt = VT_LPWSTR;
+         pv->pwszVal = CoTaskMemAlloc(39 * sizeof(WCHAR));
+         if (!pv->pwszVal)
+@@ -1733,23 +1765,70 @@
+     PB_AddRef,
+     PB_Release,
+     PB_Read,
+     PB_Write
+ };
+ 
++/* An endpoint's topology has one connector, joined to one connector on its
++ * adapter's topology. Programs walk endpoint -> connector -> connected-to ->
++ * IPart -> topology -> device id to learn which adapter an endpoint is on. */
++
++#define TOPOLOGY_CONNECTOR_ID 0x00010000
++
++static const PROPERTYKEY topology_path_key = {
++    {0xb3f8fa53, 0x0004, 0x438e, {0x90, 0x03, 0x51, 0xa4, 0x6e, 0x13, 0x9b, 0xfc}}, 2
++};
++static const PROPERTYKEY topology_name_key = {
++    {0xb3f8fa53, 0x0004, 0x438e, {0x90, 0x03, 0x51, 0xa4, 0x6e, 0x13, 0x9b, 0xfc}}, 6
++};
++
++static HRESULT topology_string(MMDevice *device, const PROPERTYKEY *key, WCHAR **out)
++{
++    PROPVARIANT pv;
++    HRESULT hr;
++
++    PropVariantInit(&pv);
++    hr = MMDevice_GetPropValue(&device->devguid, device->flow, key, &pv);
++    if (FAILED(hr))
++        return hr;
++    if (pv.vt != VT_LPWSTR || !pv.pwszVal)
++    {
++        PropVariantClear(&pv);
++        return E_NOTFOUND;
++    }
++    *out = pv.pwszVal;
++    return S_OK;
++}
++
++static HRESULT topology_device_id(IDeviceTopologyImpl *topology, WCHAR **out)
++{
++    if (topology->adapter)
++        return topology_string(topology->device, &topology_path_key, out);
++    return IMMDevice_GetId(&topology->device->IMMDevice_iface, out);
++}
++
++static HRESULT Connector_Create(IDeviceTopologyImpl *topology, IConnector **ppv);
++
++static inline IConnectorImpl *impl_from_IPart(IPart *iface)
++{
++    return CONTAINING_RECORD(iface, IConnectorImpl, IPart_iface);
++}
++
+ static HRESULT WINAPI Connector_QueryInterface(IConnector *iface, REFIID riid, void **ppv)
+ {
+     IConnectorImpl *This = impl_from_IConnector(iface);
+     TRACE("(%p)->(%s, %p)\n", This, debugstr_guid(riid), ppv);
+ 
+     if (!ppv)
+         return E_POINTER;
+ 
+     if (IsEqualIID(riid, &IID_IUnknown) ||
+         IsEqualIID(riid, &IID_IConnector))
+         *ppv = &This->IConnector_iface;
++    else if (IsEqualIID(riid, &IID_IPart))
++        *ppv = &This->IPart_iface;
+     else {
+         *ppv = NULL;
+         return E_NOINTERFACE;
+     }
+ 
+     IUnknown_AddRef((IUnknown *)*ppv);
+@@ -1769,32 +1848,47 @@
+ {
+     IConnectorImpl *This = impl_from_IConnector(iface);
+     ULONG ref = InterlockedDecrement(&This->ref);
+     TRACE("(%p) new ref %lu\n", This, ref);
+ 
+     if (!ref)
++    {
++        IDeviceTopology_Release(&This->topology->IDeviceTopology_iface);
+         HeapFree(GetProcessHeap(), 0, This);
++    }
+ 
+     return ref;
+ }
+ 
+ static HRESULT WINAPI Connector_GetType(
+-    IConnector *This,
++    IConnector *iface,
+     ConnectorType *pType)
+ {
+-    FIXME("(%p) - partial stub\n", This);
++    IConnectorImpl *This = impl_from_IConnector(iface);
++    TRACE("(%p)->(%p)\n", This, pType);
++
++    if (!pType)
++        return E_POINTER;
+     *pType = Physical_Internal;
+     return S_OK;
+ }
+ 
+ static HRESULT WINAPI Connector_GetDataFlow(
+-    IConnector *This,
++    IConnector *iface,
+     DataFlow *pFlow)
+ {
+-    FIXME("(%p) - stub\n", This);
+-    return E_NOTIMPL;
++    IConnectorImpl *This = impl_from_IConnector(iface);
++    BOOL render = This->topology->device->flow == eRender;
++    TRACE("(%p)->(%p)\n", This, pFlow);
++
++    if (!pFlow)
++        return E_POINTER;
++    /* sound goes from the adapter into a speaker endpoint, and from a
++     * microphone endpoint into the adapter */
++    *pFlow = (render != This->topology->adapter) ? In : Out;
++    return S_OK;
+ }
+ 
+ static HRESULT WINAPI Connector_ConnectTo(
+     IConnector *This,
+     IConnector *pConnectTo)
+ {
+@@ -1807,41 +1901,90 @@
+ {
+     FIXME("(%p) - stub\n", This);
+     return E_NOTIMPL;
+ }
+ 
+ static HRESULT WINAPI Connector_IsConnected(
+-    IConnector *This,
++    IConnector *iface,
+     BOOL *pbConnected)
+ {
+-    FIXME("(%p) - stub\n", This);
+-    return E_NOTIMPL;
++    IConnectorImpl *This = impl_from_IConnector(iface);
++    TRACE("(%p)->(%p)\n", This, pbConnected);
++
++    if (!pbConnected)
++        return E_POINTER;
++    *pbConnected = TRUE;
++    return S_OK;
+ }
+ 
+ static HRESULT WINAPI Connector_GetConnectedTo(
+-    IConnector *This,
++    IConnector *iface,
+     IConnector **ppConTo)
+ {
+-    FIXME("(%p) - stub\n", This);
+-    return E_NOTIMPL;
++    IConnectorImpl *This = impl_from_IConnector(iface);
++    IDeviceTopology *other;
++    HRESULT hr;
++
++    TRACE("(%p)->(%p)\n", This, ppConTo);
++
++    if (!ppConTo)
++        return E_POINTER;
++    *ppConTo = NULL;
++
++    hr = DeviceTopology_Create(&This->topology->device->IMMDevice_iface,
++                               !This->topology->adapter, &other);
++    if (FAILED(hr))
++        return hr;
++    hr = IDeviceTopology_GetConnector(other, 0, ppConTo);
++    IDeviceTopology_Release(other);
++    return hr;
++}
++
++static HRESULT connector_global_id(IDeviceTopologyImpl *topology, WCHAR **out)
++{
++    WCHAR *device_id;
++    size_t len;
++    HRESULT hr;
++
++    if (FAILED(hr = topology_device_id(topology, &device_id)))
++        return hr;
++    len = wcslen(device_id) + 10;
++    if ((*out = CoTaskMemAlloc(len * sizeof(WCHAR))))
++        swprintf(*out, len, L"%ls/%08x", device_id, TOPOLOGY_CONNECTOR_ID);
++    else
++        hr = E_OUTOFMEMORY;
++    CoTaskMemFree(device_id);
++    return hr;
+ }
+ 
+ static HRESULT WINAPI Connector_GetConnectorIdConnectedTo(
+-    IConnector *This,
++    IConnector *iface,
+     LPWSTR *ppwstrConnectorId)
+ {
+-    FIXME("(%p) - stub\n", This);
+-    return E_NOTIMPL;
++    IConnectorImpl *This = impl_from_IConnector(iface);
++    IDeviceTopologyImpl other = *This->topology;
++    TRACE("(%p)->(%p)\n", This, ppwstrConnectorId);
++
++    if (!ppwstrConnectorId)
++        return E_POINTER;
++    other.adapter = !other.adapter;
++    return connector_global_id(&other, ppwstrConnectorId);
+ }
+ 
+ static HRESULT WINAPI Connector_GetDeviceIdConnectedTo(
+-    IConnector *This,
++    IConnector *iface,
+     LPWSTR *ppwstrDeviceId)
+ {
+-    FIXME("(%p) - stub\n", This);
+-    return E_NOTIMPL;
++    IConnectorImpl *This = impl_from_IConnector(iface);
++    IDeviceTopologyImpl other = *This->topology;
++    TRACE("(%p)->(%p)\n", This, ppwstrDeviceId);
++
++    if (!ppwstrDeviceId)
++        return E_POINTER;
++    other.adapter = !other.adapter;
++    return topology_device_id(&other, ppwstrDeviceId);
+ }
+ 
+ static const IConnectorVtbl Connector_Vtbl =
+ {
+     Connector_QueryInterface,
+     Connector_AddRef,
+@@ -1853,22 +1996,193 @@
+     Connector_IsConnected,
+     Connector_GetConnectedTo,
+     Connector_GetConnectorIdConnectedTo,
+     Connector_GetDeviceIdConnectedTo,
+ };
+ 
+-HRESULT Connector_Create(IConnector **ppv)
++static HRESULT WINAPI Part_QueryInterface(IPart *iface, REFIID riid, void **ppv)
++{
++    IConnectorImpl *This = impl_from_IPart(iface);
++    return IConnector_QueryInterface(&This->IConnector_iface, riid, ppv);
++}
++
++static ULONG WINAPI Part_AddRef(IPart *iface)
++{
++    IConnectorImpl *This = impl_from_IPart(iface);
++    return IConnector_AddRef(&This->IConnector_iface);
++}
++
++static ULONG WINAPI Part_Release(IPart *iface)
++{
++    IConnectorImpl *This = impl_from_IPart(iface);
++    return IConnector_Release(&This->IConnector_iface);
++}
++
++static HRESULT WINAPI Part_GetName(IPart *iface, LPWSTR *ppwstrName)
++{
++    IConnectorImpl *This = impl_from_IPart(iface);
++    TRACE("(%p)->(%p)\n", This, ppwstrName);
++
++    if (!ppwstrName)
++        return E_POINTER;
++    return topology_string(This->topology->device, This->topology->adapter ? &topology_name_key
++                           : (const PROPERTYKEY *)&DEVPKEY_Device_DeviceDesc, ppwstrName);
++}
++
++static HRESULT WINAPI Part_GetLocalId(IPart *iface, UINT *pnId)
++{
++    IConnectorImpl *This = impl_from_IPart(iface);
++    TRACE("(%p)->(%p)\n", This, pnId);
++
++    if (!pnId)
++        return E_POINTER;
++    *pnId = TOPOLOGY_CONNECTOR_ID;
++    return S_OK;
++}
++
++static HRESULT WINAPI Part_GetGlobalId(IPart *iface, LPWSTR *ppwstrGlobalId)
++{
++    IConnectorImpl *This = impl_from_IPart(iface);
++    TRACE("(%p)->(%p)\n", This, ppwstrGlobalId);
++
++    if (!ppwstrGlobalId)
++        return E_POINTER;
++    return connector_global_id(This->topology, ppwstrGlobalId);
++}
++
++static HRESULT WINAPI Part_GetPartType(IPart *iface, PartType *pPartType)
++{
++    IConnectorImpl *This = impl_from_IPart(iface);
++    TRACE("(%p)->(%p)\n", This, pPartType);
++
++    if (!pPartType)
++        return E_POINTER;
++    *pPartType = Connector;
++    return S_OK;
++}
++
++static HRESULT WINAPI Part_GetSubType(IPart *iface, GUID *pSubType)
++{
++    IConnectorImpl *This = impl_from_IPart(iface);
++    TRACE("(%p)->(%p)\n", This, pSubType);
++
++    if (!pSubType)
++        return E_POINTER;
++    *pSubType = GUID_NULL;
++    return S_OK;
++}
++
++static HRESULT WINAPI Part_GetControlInterfaceCount(IPart *iface, UINT *pCount)
++{
++    IConnectorImpl *This = impl_from_IPart(iface);
++    TRACE("(%p)->(%p)\n", This, pCount);
++
++    if (!pCount)
++        return E_POINTER;
++    *pCount = 0;
++    return S_OK;
++}
++
++static HRESULT WINAPI Part_GetControlInterface(IPart *iface, UINT nIndex, IControlInterface **ppInterfaceDesc)
++{
++    TRACE("(%p)->(%u, %p)\n", iface, nIndex, ppInterfaceDesc);
++
++    if (!ppInterfaceDesc)
++        return E_POINTER;
++    *ppInterfaceDesc = NULL;
++    return E_INVALIDARG;
++}
++
++static HRESULT WINAPI Part_EnumPartsIncoming(IPart *iface, IPartsList **ppParts)
++{
++    TRACE("(%p)->(%p)\n", iface, ppParts);
++
++    if (!ppParts)
++        return E_POINTER;
++    *ppParts = NULL;
++    return E_NOTFOUND;
++}
++
++static HRESULT WINAPI Part_EnumPartsOutgoing(IPart *iface, IPartsList **ppParts)
++{
++    TRACE("(%p)->(%p)\n", iface, ppParts);
++
++    if (!ppParts)
++        return E_POINTER;
++    *ppParts = NULL;
++    return E_NOTFOUND;
++}
++
++static HRESULT WINAPI Part_GetTopologyObject(IPart *iface, IDeviceTopology **ppTopology)
++{
++    IConnectorImpl *This = impl_from_IPart(iface);
++    TRACE("(%p)->(%p)\n", This, ppTopology);
++
++    if (!ppTopology)
++        return E_POINTER;
++    *ppTopology = &This->topology->IDeviceTopology_iface;
++    IDeviceTopology_AddRef(*ppTopology);
++    return S_OK;
++}
++
++static HRESULT WINAPI Part_Activate(IPart *iface, DWORD dwClsContext, REFIID refiid, void **ppvObject)
++{
++    TRACE("(%p)->(%lx, %s, %p)\n", iface, dwClsContext, debugstr_guid(refiid), ppvObject);
++
++    if (!ppvObject)
++        return E_POINTER;
++    *ppvObject = NULL;
++    return E_NOINTERFACE;
++}
++
++/* a connector has no controls, so nothing ever changes to report */
++static HRESULT WINAPI Part_RegisterControlChangeCallback(IPart *iface, REFGUID riid, IControlChangeNotify *pNotify)
++{
++    TRACE("(%p)->(%s, %p)\n", iface, debugstr_guid(riid), pNotify);
++    return pNotify ? S_OK : E_POINTER;
++}
++
++static HRESULT WINAPI Part_UnregisterControlChangeCallback(IPart *iface, IControlChangeNotify *pNotify)
++{
++    TRACE("(%p)->(%p)\n", iface, pNotify);
++    return pNotify ? S_OK : E_POINTER;
++}
++
++static const IPartVtbl Part_Vtbl =
++{
++    Part_QueryInterface,
++    Part_AddRef,
++    Part_Release,
++    Part_GetName,
++    Part_GetLocalId,
++    Part_GetGlobalId,
++    Part_GetPartType,
++    Part_GetSubType,
++    Part_GetControlInterfaceCount,
++    Part_GetControlInterface,
++    Part_EnumPartsIncoming,
++    Part_EnumPartsOutgoing,
++    Part_GetTopologyObject,
++    Part_Activate,
++    Part_RegisterControlChangeCallback,
++    Part_UnregisterControlChangeCallback,
++};
++
++static HRESULT Connector_Create(IDeviceTopologyImpl *topology, IConnector **ppv)
+ {
+     IConnectorImpl *This;
+ 
+     This = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*This));
+     if (!This)
+         return E_OUTOFMEMORY;
+ 
+     This->IConnector_iface.lpVtbl = &Connector_Vtbl;
++    This->IPart_iface.lpVtbl = &Part_Vtbl;
+     This->ref = 1;
++    This->topology = topology;
++    IDeviceTopology_AddRef(&topology->IDeviceTopology_iface);
+ 
+     *ppv = &This->IConnector_iface;
+ 
+     return S_OK;
+ }
+ 
+@@ -1905,71 +2219,102 @@
+ {
+     IDeviceTopologyImpl *This = impl_from_IDeviceTopology(iface);
+     ULONG ref = InterlockedDecrement(&This->ref);
+     TRACE("(%p) new ref %lu\n", This, ref);
+ 
+     if (!ref)
++    {
++        IMMDevice_Release(&This->device->IMMDevice_iface);
+         HeapFree(GetProcessHeap(), 0, This);
++    }
+ 
+     return ref;
+ }
+ 
+-static HRESULT WINAPI DT_GetConnectorCount(IDeviceTopology *This,
++static HRESULT WINAPI DT_GetConnectorCount(IDeviceTopology *iface,
+                                            UINT *pCount)
+ {
+-    FIXME("(%p)->(%p) - partial stub\n", This, pCount);
++    TRACE("(%p)->(%p)\n", iface, pCount);
+ 
+     if (!pCount)
+         return E_POINTER;
+ 
+     *pCount = 1;
+     return S_OK;
+ }
+ 
+-static HRESULT WINAPI DT_GetConnector(IDeviceTopology *This,
++static HRESULT WINAPI DT_GetConnector(IDeviceTopology *iface,
+                                       UINT nIndex,
+                                       IConnector **ppConnector)
+ {
+-    FIXME("(%p)->(%u, %p) - partial stub\n", This, nIndex, ppConnector);
++    IDeviceTopologyImpl *This = impl_from_IDeviceTopology(iface);
++    TRACE("(%p)->(%u, %p)\n", This, nIndex, ppConnector);
++
++    if (!ppConnector)
++        return E_POINTER;
++    *ppConnector = NULL;
+ 
+     if (nIndex == 0)
+-    {
+-        return Connector_Create(ppConnector);
+-    }
++        return Connector_Create(This, ppConnector);
+ 
+     return E_INVALIDARG;
+ }
+ 
+ static HRESULT WINAPI DT_GetSubunitCount(IDeviceTopology *This,
+                                          UINT *pCount)
+ {
+-    FIXME("(%p)->(%p) - stub\n", This, pCount);
+-    return E_NOTIMPL;
++    TRACE("(%p)->(%p)\n", This, pCount);
++
++    if (!pCount)
++        return E_POINTER;
++    *pCount = 0;
++    return S_OK;
+ }
+ 
+ static HRESULT WINAPI DT_GetSubunit(IDeviceTopology *This,
+                                     UINT nIndex,
+                                     ISubUnit **ppConnector)
+ {
+-    FIXME("(%p)->(%u, %p) - stub\n", This, nIndex, ppConnector);
+-    return E_NOTIMPL;
++    TRACE("(%p)->(%u, %p)\n", This, nIndex, ppConnector);
++
++    if (!ppConnector)
++        return E_POINTER;
++    *ppConnector = NULL;
++    return E_INVALIDARG;
+ }
+ 
+-static HRESULT WINAPI DT_GetPartById(IDeviceTopology *This,
++static HRESULT WINAPI DT_GetPartById(IDeviceTopology *iface,
+                                      UINT nId,
+                                      IPart **ppPart)
+ {
+-    FIXME("(%p)->(%u, %p) - stub\n", This, nId, ppPart);
+-    return E_NOTIMPL;
++    IDeviceTopologyImpl *This = impl_from_IDeviceTopology(iface);
++    IConnector *connector;
++    HRESULT hr;
++
++    TRACE("(%p)->(%u, %p)\n", This, nId, ppPart);
++
++    if (!ppPart)
++        return E_POINTER;
++    *ppPart = NULL;
++    if (nId != TOPOLOGY_CONNECTOR_ID)
++        return E_INVALIDARG;
++    if (FAILED(hr = Connector_Create(This, &connector)))
++        return hr;
++    *ppPart = &impl_from_IConnector(connector)->IPart_iface;
++    return S_OK;
+ }
+ 
+-static HRESULT WINAPI DT_GetDeviceId(IDeviceTopology *This,
++static HRESULT WINAPI DT_GetDeviceId(IDeviceTopology *iface,
+                                      LPWSTR *ppwstrDeviceId)
+ {
+-    FIXME("(%p)->(%p) - stub\n", This, ppwstrDeviceId);
+-    return E_NOTIMPL;
++    IDeviceTopologyImpl *This = impl_from_IDeviceTopology(iface);
++    TRACE("(%p)->(%p)\n", This, ppwstrDeviceId);
++
++    if (!ppwstrDeviceId)
++        return E_POINTER;
++    return topology_device_id(This, ppwstrDeviceId);
+ }
+ 
+ static HRESULT WINAPI DT_GetSignalPath(IDeviceTopology *This,
+                                        IPart *pIPartFrom,
+                                        IPart *pIPartTo,
+                                        BOOL bRejectMixedPaths,
+@@ -1991,21 +2336,24 @@
+     DT_GetSubunit,
+     DT_GetPartById,
+     DT_GetDeviceId,
+     DT_GetSignalPath,
+ };
+ 
+-static HRESULT DeviceTopology_Create(IMMDevice *device, IDeviceTopology **ppv)
++static HRESULT DeviceTopology_Create(IMMDevice *device, BOOL adapter, IDeviceTopology **ppv)
+ {
+     IDeviceTopologyImpl *This;
+ 
+     This = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*This));
+     if (!This)
+         return E_OUTOFMEMORY;
+ 
+     This->IDeviceTopology_iface.lpVtbl = &DeviceTopology_Vtbl;
+     This->ref = 1;
++    This->device = impl_from_IMMDevice(device);
++    This->adapter = adapter;
++    IMMDevice_AddRef(device);
+ 
+     *ppv = &This->IDeviceTopology_iface;
+ 
+     return S_OK;
+ }
