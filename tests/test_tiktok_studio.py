@@ -159,6 +159,15 @@ class DesktopWindows(Patch):
         self.assertIn("programs_running()", self.source)
         self.assertIn("LINGER_MS", self.source)
 
+    def test_wine_services_started_on_demand_are_no_reason_to_stay(self):
+        # services.exe starts lsass.exe, msiexec.exe /V, winmgmt.exe... when
+        # a program needs them, and they never end: TikTok's sign-in left
+        # lsass.exe running, so the manager waited forever and with it the
+        # Store's uninstall (wineserver -w), 2026-12-19
+        running = function(self.source, "static BOOL programs_running(void)")
+        self.assertIn('L"services.exe"', running)
+        self.assertIn("entry.th32ParentProcessID != services", running)
+
 
 class WindowHelper(unittest.TestCase):
     def setUp(self):

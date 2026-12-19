@@ -455,7 +455,7 @@ diff --git a/programs/rayewinshare/main.c b/programs/rayewinshare/main.c
 new file mode 100644
 --- /dev/null
 +++ b/programs/rayewinshare/main.c
-@@ -0,0 +1,466 @@
+@@ -0,0 +1,473 @@
 +/*
 + * A Linux window or game, for Windows programs that capture windows
 + *
@@ -831,12 +831,19 @@ new file mode 100644
 +static BOOL programs_running(void)
 +{
 +    PROCESSENTRY32W entry = { sizeof(entry) };
++    DWORD services = 0;
 +    BOOL found = FALSE;
 +    HANDLE snap;
 +
 +    if ((snap = CreateToolhelp32Snapshot( TH32CS_SNAPPROCESS, 0 )) == INVALID_HANDLE_VALUE) return TRUE;
++    /* services.exe starts Wine's services when a program needs one (lsass.exe,
++       msiexec.exe /V, winmgmt.exe...), and they stay: no reason to stay either */
 +    if (Process32FirstW( snap, &entry ))
-+        do found = entry.th32ProcessID != GetCurrentProcessId() && !is_wine_service( entry.szExeFile );
++        do if (!wcsicmp( entry.szExeFile, L"services.exe" )) services = entry.th32ProcessID;
++        while (!services && Process32NextW( snap, &entry ));
++    if (Process32FirstW( snap, &entry ))
++        do found = entry.th32ProcessID != GetCurrentProcessId() && !is_wine_service( entry.szExeFile )
++                   && (!services || entry.th32ParentProcessID != services);
 +        while (!found && Process32NextW( snap, &entry ));
 +    CloseHandle( snap );
 +    return found;
