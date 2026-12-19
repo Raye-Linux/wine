@@ -44,7 +44,8 @@ No VM checks: the fixes were proven on a real PC. Do only this:
    - `wine/debian/changelog`: new top entry `raye-wine (11.22-1~raye7)`, listing the fixes above. ~raye7 is unused.
    - `iso/packages/raye-base/debian/changelog`: `raye-base (1.0.47)`, for the companion support. Use the next unused number if 1.0.47 is taken.
 3. Labels in `wine/release/windows/titles/50-raye.titles`:
-   - `[fl-studio]` and `[tiktok-live-studio]` both get `state = works`, so the Store shows "Works on Raye", like the other apps.
+   - `[fl-studio]` gets `state = works`, so the Store shows "Works on Raye", like the other apps.
+   - `[tiktok-live-studio]` gets `state = partial` ("Partly works on Raye"). Going live crashes it: the main process dies in `metasecml.dll+4aecd9` (ByteDance's security SDK, access violation), right after StartPushStream. Everything up to TEST preview works. why_en/why_fr must say that going live does not work yet.
    - Set `tested_on` to the real PC above and `tested_at = 2026-12-19`.
    - Write `why_en`/`why_fr`/`source` from the fixes above. For TikTok, name the portrait and MJPEG limits below in why_en/why_fr.
    - Apply the version bump the titles/Store data needs, so the Store picks up the labels.
@@ -54,6 +55,7 @@ No VM checks: the fixes were proven on a real PC. Do only this:
 
 ## Known limits (release notes; the first two also go in TikTok's why_en/why_fr)
 
+- **Going live crashes:** TikTok's main process dies in its security module `metasecml.dll` (c0000005 at +4aecd9) about 3 s after StartPushStream. The same crash also happened once outside a live. It is not fixed, and Raye does not patch or work around that module.
 - **Portrait freeze:** in portrait mode, TikTok's effects can't open a 720x1280 camera texture shared between its processes under DXVK ("Failed to open shared NT handle"). Twice TikTok froze in `ReleaseSync`, and landscape then loaded forever. A third try did not freeze. Restarting TikTok clears it.
 - **MJPEG camera:** setting the camera to MJPEG in TikTok crashes it.
 - **15 fps webcam:** the webcam tops out at 15 fps in MJPG; ffmpeg shows the same.
