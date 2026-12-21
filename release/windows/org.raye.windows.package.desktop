@@ -2,8 +2,23 @@
 Type=Application
 Name=Microsoft Store app
 Name[fr]=Appli du Microsoft Store
+# Machine translation (2026-12), please review.
+Name[de]=Microsoft Store-App
+Name[es]=Aplicación de Microsoft Store
+Name[hu]=Microsoft Store-alkalmazás
+Name[it]=App di Microsoft Store
+Name[pt_BR]=Aplicativo da Microsoft Store
+Name[ru]=Приложение из Microsoft Store
+Name[uk]=Програма з Microsoft Store
 Comment=Open an app package from the Microsoft Store
 Comment[fr]=Ouvrir un paquet d'appli du Microsoft Store
+Comment[de]=Ein App-Paket aus dem Microsoft Store öffnen
+Comment[es]=Abrir un paquete de aplicación de Microsoft Store
+Comment[hu]=Microsoft Store-alkalmazáscsomag megnyitása
+Comment[it]=Apri un pacchetto di app del Microsoft Store
+Comment[pt_BR]=Abrir um pacote de aplicativo da Microsoft Store
+Comment[ru]=Открыть пакет приложения из Microsoft Store
+Comment[uk]=Відкрити пакунок програми з Microsoft Store
 Exec=/usr/bin/raye-windows-package %f
 Icon=raye-eye
 Terminal=false

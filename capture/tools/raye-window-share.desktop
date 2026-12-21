@@ -1,7 +1,24 @@
 [Desktop Entry]
 Type=Application
 Name=Raye window share
+# Machine translation (2026-12), please review.
+Name[de]=Raye-Fensterfreigabe
+Name[es]=Uso compartido de ventanas de Raye
+Name[fr]=Partage de fenêtres Raye
+Name[hu]=Raye ablakmegosztás
+Name[it]=Condivisione finestre di Raye
+Name[pt_BR]=Compartilhamento de janelas do Raye
+Name[ru]=Демонстрация окон Raye
+Name[uk]=Спільний доступ до вікон Raye
 Comment=Lists the desktop's windows for TikTok LIVE Studio's capture sources
+Comment[de]=Listet die Fenster des Desktops für die Aufnahmequellen von TikTok LIVE Studio auf
+Comment[es]=Lista las ventanas del escritorio para las fuentes de captura de TikTok LIVE Studio
+Comment[fr]=Liste les fenêtres du bureau pour les sources de capture de TikTok LIVE Studio
+Comment[hu]=Felsorolja az asztal ablakait a TikTok LIVE Studio rögzítési forrásaihoz
+Comment[it]=Elenca le finestre del desktop per le sorgenti di cattura di TikTok LIVE Studio
+Comment[pt_BR]=Lista as janelas da área de trabalho para as fontes de captura do TikTok LIVE Studio
+Comment[ru]=Составляет список окон для источников захвата TikTok LIVE Studio
+Comment[uk]=Складає список вікон для джерел захоплення TikTok LIVE Studio
 Exec=/usr/lib/raye/raye-window-share
 NoDisplay=true
 X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,zkde_screencast_unstable_v1

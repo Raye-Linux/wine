@@ -8,7 +8,7 @@ diff --git a/loader/wine.desktop b/loader/wine.desktop
 index f5a0f53..52e92fc 100644
 --- a/loader/wine.desktop
 +++ b/loader/wine.desktop
-@@ -1,33 +1,9 @@
+@@ -1,33 +1,17 @@
  [Desktop Entry]
  Type=Application
 -Name=Wine Windows Program Loader
@@ -39,6 +39,14 @@ index f5a0f53..52e92fc 100644
 -Name[pl]=Wine – uruchamianie programów Windows
 +Name=Windows program
 +Name[fr]=Programme Windows
++# Machine translation (2026-12), please review.
++Name[de]=Windows-Programm
++Name[es]=Programa de Windows
++Name[hu]=Windows-program
++Name[it]=Programma Windows
++Name[pt_BR]=Programa do Windows
++Name[ru]=Программа Windows
++Name[uk]=Програма Windows
  Exec=wine start /unix %f
  MimeType=application/x-ms-dos-executable;application/x-msi;application/x-ms-shortcut;application/x-bat;application/x-mswinurl
 -Icon=wine
