@@ -28,23 +28,24 @@ MODES = {
 
 
 # what Windows calls the dialog when the program gives no title
+# Machine translation (2026-12), please review (hu, ru, uk).
 TITLES = {
-    "open": {"en": "Open", "fr": "Ouvrir", "es": "Abrir", "de": "Öffnen", "pt": "Abrir", "it": "Apri"},
-    "open-multiple": {"en": "Open", "fr": "Ouvrir", "es": "Abrir", "de": "Öffnen", "pt": "Abrir", "it": "Apri"},
+    "open": {"en": "Open", "fr": "Ouvrir", "es": "Abrir", "de": "Öffnen", "pt": "Abrir", "it": "Apri", "hu": "Megnyitás", "ru": "Открыть", "uk": "Відкрити"},
+    "open-multiple": {"en": "Open", "fr": "Ouvrir", "es": "Abrir", "de": "Öffnen", "pt": "Abrir", "it": "Apri", "hu": "Megnyitás", "ru": "Открыть", "uk": "Відкрити"},
     "save": {"en": "Save As", "fr": "Enregistrer sous", "es": "Guardar como", "de": "Speichern unter",
-             "pt": "Salvar como", "it": "Salva con nome"},
+             "pt": "Salvar como", "it": "Salva con nome", "hu": "Mentés másként", "ru": "Сохранить как", "uk": "Зберегти як"},
     "folder": {"en": "Select Folder", "fr": "Sélectionner un dossier", "es": "Seleccionar carpeta",
-               "de": "Ordner auswählen", "pt": "Selecionar pasta", "it": "Seleziona cartella"},
+               "de": "Ordner auswählen", "pt": "Selecionar pasta", "it": "Seleziona cartella", "hu": "Mappa kijelölése", "ru": "Выбор папки", "uk": "Вибір папки"},
 }
 
 
 def language():
-    """"fr", "es", "de", "pt" or "it" as the session says, else "en"."""
+    """The language of the session when Raye has its words, else "en"."""
     for key in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
         value = os.environ.get(key)
         if value:
             code = value.split(":")[0].split("_")[0].split(".")[0]
-            return code if code in ("fr", "es", "de", "pt", "it") else "en"
+            return code if code in ("fr", "es", "de", "pt", "it", "hu", "ru", "uk") else "en"
     return "en"
 
 

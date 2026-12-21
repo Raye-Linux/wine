@@ -76,6 +76,7 @@ ALTERNATIVES = {
     "Microsoft.MinecraftUWP": {"store": "com.mojang.Minecraft"},
 }
 
+# Machine translation (2026-12), please review (hu, ru, uk).
 TEXT = {
     "store_app": {
         "en": "{name} is an app from the Microsoft Store. Apps of this kind need parts of "
@@ -86,6 +87,9 @@ TEXT = {
         "de": "{name} ist eine App aus dem Microsoft Store. Apps dieser Art benötigen Teile von Windows, die Raye nicht hat, daher kann sie hier nicht geöffnet werden.",
         "pt": "{name} é um aplicativo da Microsoft Store. Aplicativos desse tipo precisam de partes do Windows que o Raye não tem, então ele não pode abrir aqui.",
         "it": "{name} è un'app di Microsoft Store. Le app di questo tipo richiedono parti di Windows che Raye non ha, quindi non può aprirsi qui.",
+        "hu": "A(z) {name} a Microsoft Store alkalmazása. Az ilyen alkalmazásoknak a Windows olyan részeire van szükségük, amelyek a Raye-ben nincsenek meg, ezért itt nem nyitható meg.",
+        "ru": "{name} — приложение из Microsoft Store. Таким приложениям нужны части Windows, которых нет в Raye, поэтому здесь оно не откроется.",
+        "uk": "{name} — програма з Microsoft Store. Таким програмам потрібні частини Windows, яких немає в Raye, тому тут вона не відкриється.",
     },
     "arm": {
         "en": "{name} is made for ARM processors only, and this PC can't run it.",
@@ -94,6 +98,9 @@ TEXT = {
         "de": "{name} ist nur für ARM-Prozessoren gemacht und kann auf diesem PC nicht ausgeführt werden.",
         "pt": "{name} foi feito apenas para processadores ARM, e este PC não pode executá-lo.",
         "it": "{name} è fatta solo per processori ARM e questo PC non può eseguirla.",
+        "hu": "A(z) {name} csak ARM processzorokra készült, ezért ezen a PC-n nem futtatható.",
+        "ru": "{name} сделано только для процессоров ARM, и этот ПК не может его запустить.",
+        "uk": "{name} створено лише для процесорів ARM, і цей ПК не може її запустити.",
     },
     "bad": {
         "en": "This file isn't an app package that Raye can read.",
@@ -102,6 +109,9 @@ TEXT = {
         "de": "Diese Datei ist kein App-Paket, das Raye lesen kann.",
         "pt": "Este arquivo não é um pacote de aplicativo que o Raye consiga ler.",
         "it": "Questo file non è un pacchetto di app che Raye sa leggere.",
+        "hu": "Ez a fájl nem olyan alkalmazáscsomag, amelyet a Raye el tud olvasni.",
+        "ru": "Этот файл не является пакетом приложения, который Raye может прочитать.",
+        "uk": "Цей файл не є пакетом програми, який Raye може прочитати.",
     },
     "hint": {
         "en": "If the publisher offers a regular installer (.exe or .msi), that one can run.",
@@ -110,6 +120,9 @@ TEXT = {
         "de": "Wenn der Herausgeber ein normales Installationsprogramm (.exe oder .msi) anbietet, kann dieses funktionieren.",
         "pt": "Se o editor oferecer um instalador comum (.exe ou .msi), ele pode funcionar.",
         "it": "Se l'editore offre un normale programma di installazione (.exe o .msi), quello può funzionare.",
+        "hu": "Ha a kiadó hagyományos telepítőt (.exe vagy .msi) is kínál, az működhet.",
+        "ru": "Если издатель предлагает обычный установщик (.exe или .msi), он может заработать.",
+        "uk": "Якщо видавець пропонує звичайний інсталятор (.exe або .msi), він може запрацювати.",
     },
     "has_store": {
         "en": "An app for Raye does the same job. See it in the Store?",
@@ -118,6 +131,9 @@ TEXT = {
         "de": "Eine App für Raye erledigt dasselbe. Im Store ansehen?",
         "pt": "Um aplicativo para o Raye faz a mesma coisa. Ver na Store?",
         "it": "Un'app per Raye fa la stessa cosa. Vederla nello Store?",
+        "hu": "Egy Raye-alkalmazás ugyanerre való. Megnézi a Store-ban?",
+        "ru": "Приложение для Raye делает то же самое. Посмотреть его в Store?",
+        "uk": "Програма для Raye робить те саме. Переглянути її в Store?",
     },
     "has_web": {
         "en": "{name} also works in your web browser. Open it there?",
@@ -126,6 +142,9 @@ TEXT = {
         "de": "{name} funktioniert auch in Ihrem Webbrowser. Dort öffnen?",
         "pt": "{name} também funciona no seu navegador da web. Abrir lá?",
         "it": "{name} funziona anche nel browser web. Aprirla lì?",
+        "hu": "A(z) {name} a webböngészőben is működik. Megnyitja ott?",
+        "ru": "{name} работает и в веб-браузере. Открыть там?",
+        "uk": "{name} працює й у веббраузері. Відкрити там?",
     },
     "failed": {
         "en": "{name} couldn't be unpacked. Check that there's enough free space and try again.",
@@ -134,10 +153,13 @@ TEXT = {
         "de": "{name} konnte nicht entpackt werden. Prüfen Sie, ob genügend Speicherplatz frei ist, und versuchen Sie es erneut.",
         "pt": "Não foi possível descompactar {name}. Verifique se há espaço livre suficiente e tente novamente.",
         "it": "Impossibile decomprimere {name}. Verifica che ci sia abbastanza spazio libero e riprova.",
+        "hu": "A(z) {name} kicsomagolása nem sikerült. Ellenőrizze, hogy van-e elég szabad hely, és próbálja újra.",
+        "ru": "Не удалось распаковать {name}. Проверьте, достаточно ли свободного места, и повторите попытку.",
+        "uk": "Не вдалося розпакувати {name}. Перевірте, чи достатньо вільного місця, і спробуйте ще раз.",
     },
-    "store": {"en": "Open the Store", "fr": "Ouvrir le Store", "es": "Abrir la Store", "de": "Store öffnen", "pt": "Abrir a Store", "it": "Apri lo Store"},
-    "browser": {"en": "Open in browser", "fr": "Ouvrir dans le navigateur", "es": "Abrir en el explorador", "de": "Im Browser öffnen", "pt": "Abrir no navegador", "it": "Apri nel browser"},
-    "close": {"en": "Close", "fr": "Fermer", "es": "Cerrar", "de": "Schließen", "pt": "Fechar", "it": "Chiudi"},
+    "store": {"en": "Open the Store", "fr": "Ouvrir le Store", "es": "Abrir la Store", "de": "Store öffnen", "pt": "Abrir a Store", "it": "Apri lo Store", "hu": "Store megnyitása", "ru": "Открыть Store", "uk": "Відкрити Store"},
+    "browser": {"en": "Open in browser", "fr": "Ouvrir dans le navigateur", "es": "Abrir en el explorador", "de": "Im Browser öffnen", "pt": "Abrir no navegador", "it": "Apri nel browser", "hu": "Megnyitás böngészőben", "ru": "Открыть в браузере", "uk": "Відкрити в браузері"},
+    "close": {"en": "Close", "fr": "Fermer", "es": "Cerrar", "de": "Schließen", "pt": "Fechar", "it": "Chiudi", "hu": "Bezárás", "ru": "Закрыть", "uk": "Закрити"},
 }
 
 
@@ -146,7 +168,7 @@ def lang():
         v = os.environ.get(var, "")
         if v:
             code = v.split(":")[0].split("_")[0].split(".")[0]
-            return code if code in ("fr", "es", "de", "pt", "it") else "en"
+            return code if code in ("fr", "es", "de", "pt", "it", "hu", "ru", "uk") else "en"
     return "en"
 
 

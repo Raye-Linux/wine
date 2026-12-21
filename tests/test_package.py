@@ -239,7 +239,7 @@ class Launch(unittest.TestCase):
 class Words(unittest.TestCase):
     def test_every_message_in_every_language(self):
         import string
-        langs = {"en", "fr", "es", "de", "pt", "it"}
+        langs = {"en", "fr", "es", "de", "pt", "it", "hu", "ru", "uk"}
         for key, texts in pkg.TEXT.items():
             self.assertEqual(set(texts), langs, key)
             fields = sorted(f for _, f, _, _ in string.Formatter().parse(texts["en"]) if f)

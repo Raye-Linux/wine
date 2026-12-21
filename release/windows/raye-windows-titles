@@ -88,6 +88,19 @@ def load(paths=None):
     return titles
 
 
+# why_en and why_fr say it too; the catalogue of titles has those two only
+# Machine translation (2026-12), please review.
+UNKNOWN_WHY = {
+    "es": "Raye aún no conoce este.",
+    "de": "Raye kennt diesen Titel noch nicht.",
+    "pt": "O Raye ainda não conhece este.",
+    "it": "Raye non conosce ancora questo titolo.",
+    "hu": "Ezt a Raye még nem ismeri.",
+    "ru": "Raye пока не знает эту программу.",
+    "uk": "Raye поки не знає цю програму.",
+}
+
+
 def unknown(tid):
     """A title nobody has written down. Said out loud, not guessed at."""
     return {"id": tid, "from": "", "name": tid, "state": "untested",
@@ -143,6 +156,8 @@ def by_file(filename, profiles_dir=None):
 
 def line(record, lang):
     why = record["why_fr"] if lang.startswith("fr") and record["why_fr"] else record["why_en"]
+    if record["why_en"] == unknown("")["why_en"]:
+        why = UNKNOWN_WHY.get(lang[:2], why)
     return "%-28s %-13s %s" % (record["id"], record["state"], why)
 
 
