@@ -1,0 +1,102 @@
+Subject: rayeasio: hold the graph at the rate the host asked for
+
+PIPEWIRE_RATE is only a wish: any other running stream (Raye Synth, a browser)
+keeps the graph at its own rate and FL Studio is told 44100 Hz cannot be set.
+Connect with node.force-rate too, and pin the rate even when it is already the
+one reported, so it does not move afterwards.
+---
+diff --git a/dlls/rayeasio/asio.c b/dlls/rayeasio/asio.c
+index 437a4c5..a98dd18 100644
+--- a/dlls/rayeasio/asio.c
++++ b/dlls/rayeasio/asio.c
+@@ -591,7 +591,10 @@ static LONG __thiscall asio_set_sample_rate(struct asio_driver *driver, double r
+ 
+     if (driver->state == STATE_LOADED) return ASE_NotPresent;
+     /* 0 asks for an external clock, which is the graph's anyway */
+-    if (rate == 0.0 || rate == driver->sample_rate) return ASE_OK;
++    if (rate == 0.0) return ASE_OK;
++    /* the rate already reported still has to be asked of the graph, once,
++     * before the buffers: another stream may move it */
++    if (rate == driver->sample_rate && driver->state != STATE_INITIALIZED) return ASE_OK;
+     if (!graph_rate(rate) || driver->state == STATE_RUNNING) return ASE_NoClock;
+ 
+     params.handle = driver->handle;
+diff --git a/dlls/rayeasio/jack.c b/dlls/rayeasio/jack.c
+index 0730f22..6934bb2 100644
+--- a/dlls/rayeasio/jack.c
++++ b/dlls/rayeasio/jack.c
+@@ -398,16 +398,18 @@ static unsigned int default_channels(jack_client_t *jack, BOOL capture)
+     return n;
+ }
+ 
+-/* PipeWire's JACK library reads PIPEWIRE_RATE when a client connects:
+- * that is the only way to ask the graph for another clock rate. */
++/* PipeWire's JACK library reads PIPEWIRE_RATE and PIPEWIRE_PROPS when a
++ * client connects. The rate alone is a wish that any other stream outvotes;
++ * node.force-rate makes the graph follow while this client is active, as an
++ * ASIO device does on Windows. */
+ static pthread_mutex_t env_lock = PTHREAD_MUTEX_INITIALIZER;
+ 
+ static jack_client_t *open_jack(const char *name, UINT32 rate)
+ {
+     jack_client_t *jack;
+-    char value[32], *old = NULL;
++    char value[32], props[1024], *old = NULL, *old_props = NULL;
+     const char *cur;
+-    int status;
++    int status, len;
+ 
+     pthread_mutex_lock(&env_lock);
+     if ((cur = getenv("PIPEWIRE_RATE"))) old = strdup(cur);
+@@ -415,15 +417,30 @@ static jack_client_t *open_jack(const char *name, UINT32 rate)
+     {
+         snprintf(value, sizeof(value), "1/%u", rate);
+         setenv("PIPEWIRE_RATE", value, 1);
++
++        /* whatever properties the program already has stay */
++        if ((cur = getenv("PIPEWIRE_PROPS"))) old_props = strdup(cur);
++        len = old_props ? (int)strlen(old_props) : 0;
++        while (len && old_props[len - 1] != '}') len--;
++        if (len)
++            snprintf(props, sizeof(props), "%.*s node.force-rate = %u }", len - 1, old_props, rate);
++        else if (old_props && *old_props) /* the form without braces */
++            snprintf(props, sizeof(props), "{ %s node.force-rate = %u }", old_props, rate);
++        else
++            snprintf(props, sizeof(props), "{ node.force-rate = %u }", rate);
++        setenv("PIPEWIRE_PROPS", props, 1);
+     }
+     jack = pjack_client_open(name, JackNoStartServer, &status);
+     if (rate)
+     {
+         if (old) setenv("PIPEWIRE_RATE", old, 1);
+         else unsetenv("PIPEWIRE_RATE");
++        if (old_props) setenv("PIPEWIRE_PROPS", old_props, 1);
++        else unsetenv("PIPEWIRE_PROPS");
+     }
+     pthread_mutex_unlock(&env_lock);
+     free(old);
++    free(old_props);
+     if (!jack) WARN("could not open a client, status %#x\n", status);
+     return jack;
+ }
+@@ -514,9 +531,18 @@ static NTSTATUS asio_set_rate(void *args)
+     BOOL ok = FALSE;
+ 
+     params->result = STATUS_UNSUCCESSFUL;
+-    if (pjack_get_sample_rate(client->jack) == params->rate && (!client->rate || client->rate == params->rate))
++    if (client->rate == params->rate)
++    {
+         params->result = STATUS_SUCCESS;
+-    else if (!client->active && reconnect(client, params->rate))
++        ok = TRUE;
++    }
++    else if (client->active)
++    {
++        /* too late to reconnect: fine only if the graph is already there */
++        ok = pjack_get_sample_rate(client->jack) == params->rate;
++        if (ok) params->result = STATUS_SUCCESS;
++    }
++    else if (reconnect(client, params->rate))
+     {
+         if (!pjack_activate(client->jack))
+         {

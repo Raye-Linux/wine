@@ -10,3 +10,4 @@
 0009-asio-sample-rate.patch
 0010-built-in-synth.patch
 0011-asio-lifecycle.patch
+0012-asio-force-rate.patch
