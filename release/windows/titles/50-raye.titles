@@ -27,7 +27,7 @@
 #              offline-only  the solo or training side plays here, the
 #                            online side does not
 #              partial       opens here and does part of its job;
-#                            why_en/why_fr say what does not work
+#                            the why_ lines say what does not work
 #              blocked       refused here, and the reason is not a bug
 #                            we can fix
 #              untested      nobody has played it here
@@ -46,7 +46,8 @@
 #
 # Other keys: name, anticheat, size_mb (what a "no" saves the user),
 # profile (the .profile whose match= patterns name the download),
-# why_en / why_fr (ONE line, shown before the download), source.
+# why_en, why_fr and why_de, es, hu, it, pt_BR, ru, uk (ONE line each,
+# shown before the download), source.
 #
 # Never in here: a way around an anti-cheat. A title whose protection
 # refuses this system is a "no" written in the interface. Working around
@@ -62,6 +63,13 @@ size_mb   = 3100
 profile   = roblox-studio
 why_en    = Installs and opens its sign-in page; it needs a Roblox account, with no offline mode. Signing in has not worked here yet.
 why_fr    = S'installe et ouvre sa page de connexion ; il faut un compte Roblox, sans mode hors ligne. La connexion n'a pas encore marché ici.
+why_de    = Installiert sich und zeigt die Anmeldeseite; ein Roblox-Konto ist nötig, ohne Offline-Modus. Die Anmeldung hat hier noch nicht funktioniert.
+why_es    = Se instala y abre su página de inicio de sesión; requiere cuenta de Roblox, sin modo sin conexión. Iniciar sesión aún no ha funcionado aquí.
+why_hu    = Települ és megnyitja a bejelentkezést; Roblox-fiók kell, offline mód nincs. A bejelentkezés itt még nem működött.
+why_it    = Si installa e apre la pagina di accesso; serve un account Roblox, senza modalità offline. Qui l'accesso non ha ancora funzionato.
+why_pt_BR = Instala e abre a página de login; precisa de conta Roblox, sem modo offline. O login ainda não funcionou aqui.
+why_ru    = Устанавливается и открывает страницу входа; нужна учётная запись Roblox, офлайн-режима нет. Войти здесь пока не удалось.
+why_uk    = Встановлюється й відкриває сторінку входу; потрібен обліковий запис Roblox, офлайн-режиму немає. Увійти тут поки не вдалося.
 source    = vinegarhq/vinegar runs RobloxStudioBeta.exe through this layer (cmd/vinegar/bootstrapper_run.go, master, read 2026-11-06); measured 2026-11-12 in the test VM (raye-wine 11.21, no graphics card): Studio 0.747.0.7471481 fills a 3.1 GB space, its sign-in page draws but takes no typing and its web view stops after about 65 s
 
 [roblox]
@@ -73,6 +81,13 @@ size_mb   = 400
 profile   = roblox
 why_en    = Roblox blocks this system on purpose; its publisher has to allow it.
 why_fr    = Roblox bloque ce système exprès ; c'est à son éditeur de l'autoriser.
+why_de    = Roblox blockiert dieses System absichtlich; der Herausgeber muss es erlauben.
+why_es    = Roblox bloquea este sistema a propósito; su editor tiene que permitirlo.
+why_hu    = A Roblox szándékosan tiltja ezt a rendszert; a kiadójának kell engedélyeznie.
+why_it    = Roblox blocca apposta questo sistema; deve consentirlo il suo editore.
+why_pt_BR = A Roblox bloqueia este sistema de propósito; a editora precisa liberar.
+why_ru    = Roblox намеренно блокирует эту систему; разрешить это должен издатель.
+why_uk    = Roblox навмисно блокує цю систему; дозволити це має видавець.
 source    = areweanticheatyet.com games.json @ 6c26305 (2026-10-24): Denied, Hyperion, update "Wine Support Yanked" 2024-03-01
 
 [rocket-league]
@@ -84,6 +99,13 @@ size_mb   = 23000
 profile   =
 why_en    = Its own store page says online play was switched off here in 2020 and only offline modes remain; a later note says that changed. Nobody has checked on Raye.
 why_fr    = Sa page de vente dit que le jeu en ligne a été coupé ici en 2020 et qu'il ne reste que le hors ligne ; une note plus récente dit le contraire. Personne ne l'a vérifié sur Raye.
+why_de    = Die Shopseite sagt, das Online-Spiel sei hier 2020 abgeschaltet worden; ein späterer Hinweis sagt, das habe sich geändert. Auf Raye ungeprüft.
+why_es    = Su página de venta dice que el juego en línea se cortó aquí en 2020 y solo queda el modo sin conexión; una nota posterior dice que cambió. Sin probar.
+why_hu    = A bolti oldala szerint az online játékot itt 2020-ban kikapcsolták; egy későbbi megjegyzés szerint ez változott. Raye-en senki sem próbálta.
+why_it    = La pagina del negozio dice che il gioco online è stato disattivato qui nel 2020; una nota successiva dice che è cambiato. Mai verificato su Raye.
+why_pt_BR = A página da loja diz que o jogo online foi desligado aqui em 2020; uma nota posterior diz que isso mudou. Ninguém verificou no Raye.
+why_ru    = На странице игры сказано, что сетевую игру здесь отключили в 2020 году; более поздняя заметка говорит, что это изменилось. На Raye не проверено.
+why_uk    = На сторінці гри сказано, що мережеву гру тут вимкнули 2020 року; пізніша примітка каже, що це змінилося. На Raye не перевірено.
 source    = CONFLICT: store.steampowered.com/app/252950 (read 2026-11-06) "This update disabled online functionality ... but offline features including Local Matches, and splitscreen play are still accessible" (2020-03-10) vs areweanticheatyet games.json @ 6c26305 "Supported / EAC added. Steam Deck and Linux are supported" sourced only to an x.com post nobody here could read
 
 [fortnite]
@@ -95,6 +117,13 @@ size_mb   = 40000
 profile   =
 why_en    = Epic has not turned on the Linux side of its anti-cheat; the game refuses to start here.
 why_fr    = Epic n'a pas activé la partie Linux de son anti-triche ; le jeu refuse de démarrer ici.
+why_de    = Epic hat die Linux-Seite seines Anti-Cheats nicht aktiviert; das Spiel startet hier nicht.
+why_es    = Epic no ha activado la parte Linux de su antitrampas; el juego no arranca aquí.
+why_hu    = Az Epic nem kapcsolta be a csalásgátló linuxos oldalát; a játék itt nem indul el.
+why_it    = Epic non ha attivato la parte Linux del suo anti-cheat; qui il gioco non parte.
+why_pt_BR = A Epic não ativou a parte Linux do antitrapaça; o jogo não inicia aqui.
+why_ru    = Epic не включила Linux-часть своего античита; здесь игра не запускается.
+why_uk    = Epic не ввімкнула Linux-частину свого античиту; тут гра не запускається.
 source    = areweanticheatyet.com games.json @ 6c26305 (2026-10-24): Denied, Easy Anti-Cheat
 
 [valorant]
@@ -106,6 +135,13 @@ size_mb   = 30000
 profile   =
 why_en    = Its anti-cheat is a Windows kernel driver, so no layer can run it. Riot has said no.
 why_fr    = Son anti-triche est un pilote noyau Windows : aucune couche ne peut l'exécuter. Riot a dit non.
+why_de    = Sein Anti-Cheat ist ein Windows-Kerneltreiber, den keine Schicht ausführen kann. Riot hat Nein gesagt.
+why_es    = Su antitrampas es un controlador del kernel de Windows y ninguna capa puede ejecutarlo. Riot ha dicho que no.
+why_hu    = A csalásgátlója windowsos kernelillesztő, amelyet egyetlen réteg sem tud futtatni. A Riot nemet mondott.
+why_it    = Il suo anti-cheat è un driver del kernel di Windows: nessun livello può eseguirlo. Riot ha detto di no.
+why_pt_BR = O antitrapaça é um driver de kernel do Windows, que nenhuma camada consegue rodar. A Riot disse não.
+why_ru    = Его античит — драйвер ядра Windows, его не запустит ни один слой. Riot отказала.
+why_uk    = Його античит — драйвер ядра Windows, його не запустить жоден шар. Riot відмовила.
 source    = areweanticheatyet.com games.json @ 6c26305 (2026-10-24): Denied, Vanguard, 2024-01-26 "Vanguard developer claims Linux has too much attack surface"
 
 [obs]
@@ -117,6 +153,13 @@ size_mb   = 150
 profile   = obs
 why_en    = OBS Studio is made for Raye too, and that is the one to use here; the Windows build is not ready yet.
 why_fr    = OBS Studio existe aussi pour Raye, et c'est celle-là qu'il faut prendre ici ; la version Windows n'est pas encore prête.
+why_de    = OBS Studio gibt es auch für Raye, und diese Version sollten Sie nehmen; die Windows-Version ist noch nicht so weit.
+why_es    = OBS Studio también existe para Raye y es el que conviene usar; la versión de Windows aún no está lista.
+why_hu    = Az OBS Studio Raye-re is elkészült, itt azt érdemes használni; a windowsos változat még nincs kész.
+why_it    = OBS Studio esiste anche per Raye ed è quello da usare; la versione Windows non è ancora pronta.
+why_pt_BR = O OBS Studio também existe para Raye, e é esse que deve ser usado; a versão do Windows ainda não está pronta.
+why_ru    = OBS Studio есть и для Raye, и берите именно его; версия для Windows ещё не готова.
+why_uk    = OBS Studio є й для Raye, і беріть саме його; версія для Windows ще не готова.
 source    = github.com/obsproject/obs-studio release 33.0.1 (2026-10-29) ships OBS-Studio-33.0.1-Windows-x64-Installer.exe; Raye offers the Linux build as com.obsproject.Studio; measured 2026-11-12 in the test VM: the Windows 33.0.1 stops at start on the shipped raye-wine 11.21 (GDI32 D3DKMTSetProcessSchedulingPriorityClass, fixed by patches/base/0013, not packaged), and once past that it opens its own warning window about the layer at every start; the Linux build recorded picture and sound in step
 
 [minecraft]
@@ -128,6 +171,13 @@ size_mb   = 1500
 profile   = minecraft
 why_en    = Its Windows launcher and Bedrock Edition need the Microsoft Store and the Windows Runtime, which this system does not have. Java Edition has a Linux launcher: it is in the Store.
 why_fr    = Son lanceur Windows et l'édition Bedrock exigent le Microsoft Store et le Windows Runtime, absents de ce système. L'édition Java a un lanceur Linux : il est dans le Store.
+why_de    = Windows-Launcher und Bedrock Edition brauchen Microsoft Store und Windows Runtime, die hier fehlen. Die Java Edition hat einen Linux-Launcher: im Store.
+why_es    = Su lanzador de Windows y Bedrock necesitan Microsoft Store y Windows Runtime, que aquí no existen. Java Edition tiene lanzador para Linux: está en la Store.
+why_hu    = A windowsos indító és a Bedrock kiadás a Microsoft Store-t és a Windows Runtime-ot igényli, ami itt nincs. A Java kiadás linuxos indítója az Áruházban van.
+why_it    = Il launcher Windows e la Bedrock Edition richiedono Microsoft Store e Windows Runtime, assenti qui. La Java Edition ha un launcher Linux: è nello Store.
+why_pt_BR = O lançador do Windows e a Bedrock precisam da Microsoft Store e do Windows Runtime, ausentes aqui. A Java Edition tem lançador para Linux: está na Store.
+why_ru    = Лаунчеру Windows и Bedrock нужны Microsoft Store и Windows Runtime, которых здесь нет. У Java Edition есть лаунчер для Linux: он в Магазине.
+why_uk    = Лаунчеру Windows і Bedrock потрібні Microsoft Store та Windows Runtime, яких тут немає. Java Edition має лаунчер для Linux: він у Store.
 source    = measured 2026-11-11, raye-wine 11.21: MinecraftInstaller.exe from minecraft.net quits with "Could not load file or assembly 'Windows.Foundation.UniversalApiContract'" and no window; minecraft.net/download (read 2026-11-11) offers Linux only the Java launcher (Debian, Arch, other distributions) and installs the Windows one through the Microsoft Store
 
 [winrar]
@@ -141,6 +191,13 @@ tested_on = the test VM, Raye 0.3 with raye-wine 11.21 and raye-base built from 
 tested_at = 2026-11-12
 why_en    = Installs, extracts archives and uninstalls here.
 why_fr    = S'installe, extrait les archives et se désinstalle ici.
+why_de    = Installiert sich, entpackt Archive und lässt sich hier deinstallieren.
+why_es    = Se instala, extrae archivos comprimidos y se desinstala aquí.
+why_hu    = Itt települ, kibontja az archívumokat, és eltávolítható.
+why_it    = Si installa, estrae archivi e si disinstalla.
+why_pt_BR = Instala, extrai arquivos compactados e desinstala aqui.
+why_ru    = Устанавливается, распаковывает архивы и удаляется.
+why_uk    = Встановлюється, розпаковує архіви й видаляється.
 source    = measured 2026-11-11, checked again 2026-11-12: winrar-x64-723.exe by double-click, Start entry, opens from Start, a 61.7 MB zip extracted byte for byte; uninstalled (rc 0, space gone) by the command Settings runs, with the runner of iso c575148; with the runner of the published 0.3 Settings says it couldn't uninstall it, and the Settings button has not been tried with the fix yet; says nothing about speed on real hardware
 
 [vlc-windows]
@@ -152,6 +209,13 @@ size_mb   = 190
 profile   =
 why_en    = Installs, plays sound and uninstalls here, but no video has been tried yet; VLC for Raye, in the Store, is the one to use.
 why_fr    = S'installe, joue le son et se désinstalle ici, mais aucune vidéo n'a encore été essayée ; VLC pour Raye, dans le Store, est celle à prendre.
+why_de    = Installiert sich, spielt Ton ab und lässt sich deinstallieren, Video noch ungetestet; nehmen Sie VLC für Raye aus dem Store.
+why_es    = Se instala, suena y se desinstala, pero no se ha probado vídeo; usa VLC para Raye, que está en la Store.
+why_hu    = Települ, hangot ad és eltávolítható, videót még nem próbáltunk; a Raye-hez készült VLC-t használja az Áruházból.
+why_it    = Si installa, riproduce l'audio e si disinstalla, ma il video non è stato provato; usa VLC per Raye, nello Store.
+why_pt_BR = Instala, toca som e desinstala, mas nenhum vídeo foi testado; use o VLC para Raye, que está na Store.
+why_ru    = Устанавливается, играет звук и удаляется, видео не проверяли; берите VLC для Raye из Магазина.
+why_uk    = Встановлюється, відтворює звук і видаляється, відео не перевіряли; беріть VLC для Raye зі Store.
 source    = measured 2026-11-11 in the test VM (raye-wine 11.21, no graphics card): vlc-3.0.24-win64.exe by double-click ("Windows" chosen), Start entries, an .oga played as a PipeWire stream, uninstalled by raye-windows uninstall (rc 0); a video player that has played no video is not marked works
 
 [fl-studio]
@@ -165,6 +229,13 @@ tested_on = a real PC, Raye 3.0, Intel Iris Xe graphics, KDE Plasma 6.6.7 on Way
 tested_at = 2026-12-19
 why_en    = Installs from the Store; windows, VST plugins and Raye ASIO (44.1 kHz) work, with no stray second window. A restored window can land partly off-screen.
 why_fr    = S'installe depuis le Store ; fenêtres, extensions VST et Raye ASIO (44,1 kHz) marchent, sans seconde fenêtre. Une fenêtre restaurée peut finir en partie hors de l'écran.
+why_de    = Aus dem Store installiert: Fenster, VST-Plugins und Raye ASIO (44,1 kHz) funktionieren. Ein wiederhergestelltes Fenster kann teils außerhalb des Bildschirms landen.
+why_es    = Desde la Store: ventanas, plugins VST y Raye ASIO (44,1 kHz) funcionan, sin segunda ventana suelta. Una ventana restaurada puede quedar fuera de pantalla.
+why_hu    = Az Áruházból telepítve az ablakok, a VST-bővítmények és a Raye ASIO (44,1 kHz) működnek. A visszaállított ablak részben kilóghat a képernyőről.
+why_it    = Dallo Store: finestre, plugin VST e Raye ASIO (44,1 kHz) funzionano, senza finestre in più. Una finestra ripristinata può finire in parte fuori schermo.
+why_pt_BR = Pela Store: janelas, plugins VST e Raye ASIO (44,1 kHz) funcionam, sem segunda janela solta. Uma janela restaurada pode ficar parte fora da tela.
+why_ru    = Из Магазина: окна, VST-плагины и Raye ASIO (44,1 кГц) работают, без лишнего окна. Восстановленное окно может частично уйти за экран.
+why_uk    = Зі Store: вікна, VST-плагіни та Raye ASIO (44,1 кГц) працюють, без зайвого вікна. Відновлене вікно може частково опинитися за екраном.
 source    = measured 2026-12-19 by the user on a real PC (raye-wine 11.22-1~raye7, raye-base 1.0.47): no second window (raye-base windows/0030), Raye ASIO opens at 44.1 kHz; earlier: measured 2026-12-17 on VM 173 (report flstudio-tiktok-25): FL Studio 26.2.2 from the Store; maximize/restore/drag/snap/minimize/two screens pass; plugins installed into its space by the profile all verified by its plugin scan; Raye ASIO at 44.1 and 48 kHz; measured 2026-11-19 in the agents' chroot: FL64 opens, Options > Audio shows "FL Studio ASIO: Open at 44100Hz"
 
 [affinity]
@@ -178,6 +249,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5, its standard spa
 tested_at = 2026-11-19
 why_en    = Installs through its own window, opens and draws documents here; signing in to Canva does not work yet, so its Canva features are missing.
 why_fr    = S'installe par sa propre fenêtre, s'ouvre et dessine des documents ici ; la connexion à Canva ne marche pas encore, donc ses fonctions Canva manquent.
+why_de    = Installiert sich im eigenen Fenster, öffnet und zeichnet hier Dokumente; die Canva-Anmeldung geht noch nicht, daher fehlen die Canva-Funktionen.
+why_es    = Se instala en su propia ventana, abre y dibuja documentos; iniciar sesión en Canva aún no funciona, así que faltan sus funciones de Canva.
+why_hu    = Saját ablakában települ, itt megnyit és rajzol dokumentumokat; a Canva-bejelentkezés még nem működik, így a Canva-funkciók hiányoznak.
+why_it    = Si installa dalla sua finestra, apre e disegna documenti; l'accesso a Canva non funziona ancora, quindi mancano le funzioni Canva.
+why_pt_BR = Instala pela própria janela, abre e desenha documentos; entrar no Canva ainda não funciona, então faltam os recursos do Canva.
+why_ru    = Ставится через своё окно, открывает и рисует документы; вход в Canva пока не работает, поэтому функций Canva нет.
+why_uk    = Встановлюється через власне вікно, відкриває й малює документи; вхід у Canva поки не працює, тож функцій Canva немає.
 source    = measured 2026-11-19 (twice, same build): downloads.affinity.studio "Affinity x64.exe" (sha256 618f7b18..., Affinity 3.3.3.5004) after winetricks remove_mono dotnet48 win11 (359 s); its setup first says "not recommended: a native installer exists for this CPU type", Ignore, Install, "Setup completed successfully" (1.8 GB); Affinity.exe opens to its Welcome page, a new A4 document takes a rectangle ("Add Rectangle" in History) on the built-in renderer; DXVK on software Vulkan crashed at the first document; AffinityOnLinux (seapear) lists Canva sign-in as broken; pen tablet and colour profiles not working
 
 [tiktok-live-studio]
@@ -191,6 +269,13 @@ tested_on = a real PC, Raye 3.0, Intel Iris Xe graphics, KDE Plasma 6.6.7 on Way
 tested_at = 2026-12-19
 why_en    = Installs without an account; mic, webcam, screen and windows work in the TEST preview, but going live crashes it. Portrait mode can freeze it; MJPEG crashes it.
 why_fr    = S'installe sans compte ; micro, webcam, écran et fenêtres marchent en aperçu TEST, mais le direct le fait planter. Le portrait peut le figer ; le MJPEG le plante.
+why_de    = Ohne Konto installiert; Mikro, Kamera, Bildschirm und Fenster gehen in der TEST-Vorschau, Livegehen lässt es abstürzen. Hochformat kann es einfrieren.
+why_es    = Se instala sin cuenta; micro, cámara, pantalla y ventanas van en la vista TEST, pero emitir lo cierra. El modo vertical puede colgarlo; MJPEG lo cierra.
+why_hu    = Fiók nélkül települ; a mikrofon, kamera, képernyő és ablakok a TEST előnézetben működnek, de az élő adás összeomlasztja. Álló módban lefagyhat.
+why_it    = Si installa senza account; microfono, webcam, schermo e finestre vanno nell'anteprima TEST, ma la diretta lo blocca. In verticale può congelarsi.
+why_pt_BR = Instala sem conta; microfone, câmera, tela e janelas funcionam na prévia TEST, mas entrar ao vivo derruba. O modo retrato pode travar; MJPEG derruba.
+why_ru    = Ставится без аккаунта; микрофон, камера, экран и окна работают в предпросмотре TEST, но выход в эфир роняет программу. Портретный режим может зависать.
+why_uk    = Ставиться без облікового запису; мікрофон, камера, екран і вікна працюють у перегляді TEST, але вихід в ефір обвалює програму. Портрет може зависати.
 source    = measured 2026-12-19 by the user on a real PC (raye-wine 11.22-1~raye7, raye-base 1.0.47): mic and speakers listed (raye-base windows/0031), webcam seen as a USB camera with its native modes (0032, 0033), DXVK shared textures no longer crash (dxvk/0001), no desktop tunnel after a screen share (capture/0004), the desktop's windows and games listed in its capture lists on KWin (capture/0005); limits: portrait mode froze TikTok twice in ReleaseSync ("Failed to open shared NT handle" on a 720x1280 camera texture), MJPEG camera setting crashes it, webcam 15 fps in MJPG, camera names cut at 32 characters, its game hook does not work with DXVK so Game capture falls back to window capture; tiktok.com/studio/download (read 2026-12-16)
 
 [rekordbox]
@@ -202,6 +287,13 @@ size_mb   = 1900
 profile   = rekordbox
 why_en    = Installs and opens to its sign-in here; your library, track analysis and sound have not been checked yet.
 why_fr    = S'installe et s'ouvre sur sa connexion ici ; la bibliothèque, l'analyse des morceaux et le son n'ont pas encore été vérifiés.
+why_de    = Installiert sich und zeigt hier die Anmeldung; Bibliothek, Titelanalyse und Ton wurden noch nicht geprüft.
+why_es    = Se instala y abre su inicio de sesión aquí; la biblioteca, el análisis de temas y el sonido aún no se han comprobado.
+why_hu    = Települ és megnyitja itt a bejelentkezést; a gyűjtemény, a számelemzés és a hang még nincs ellenőrizve.
+why_it    = Si installa e qui apre l'accesso; libreria, analisi dei brani e audio non sono ancora stati verificati.
+why_pt_BR = Instala e abre o login aqui; biblioteca, análise de faixas e som ainda não foram verificados.
+why_ru    = Устанавливается и открывает вход; фонотека, анализ треков и звук пока не проверены.
+why_uk    = Встановлюється й відкриває вхід; фонотеку, аналіз треків і звук ще не перевірено.
 source    = measured 2026-11-19 in the agents' chroot (raye-wine 11.21-1~raye5, Xvfb, no GPU, no sound server): cdn.rekordbox.com Install_rekordbox_x64_7_2_20.zip (sha256 as winget AlphaTheta.rekordbox 7.2.20.0354), its setup with /S /Lang=ENGLISH installs in 94 s (1.3 GB), rekordbox.exe opens its AlphaTheta sign-in in 4 s, a wrong password gets "incorrect" back from AlphaTheta with and without base/0020 (ntdll rebuilt from the raye5 tree); no account here, so nothing past sign-in was tried; erhan.es says it stalls at registration unless the version exports are hidden
 
 [faststone]
@@ -215,6 +307,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Installs quietly, opens and shows your pictures here.
 why_fr    = S'installe sans fenêtre, s'ouvre et affiche vos images ici.
+why_de    = Installiert sich still, startet und zeigt hier Ihre Bilder.
+why_es    = Se instala sin preguntas, abre y muestra tus imágenes aquí.
+why_hu    = Csendben települ, elindul, és itt megjeleníti a képeit.
+why_it    = Si installa in silenzio, si apre e mostra le tue immagini.
+why_pt_BR = Instala sem perguntas, abre e mostra suas imagens aqui.
+why_ru    = Тихо устанавливается, запускается и показывает ваши изображения.
+why_uk    = Тихо встановлюється, запускається та показує ваші зображення.
 source    = measured 2026-11-19: FSViewerSetup85.exe /S in 4 s (33 MB), FSViewer.exe opens in 2 s and shows a test JPEG passed on its command line
 
 [mp3tag]
@@ -228,6 +327,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Installs quietly, opens a music folder and reads its tags here.
 why_fr    = S'installe sans fenêtre, ouvre un dossier de musique et lit ses étiquettes ici.
+why_de    = Installiert sich still, öffnet hier einen Musikordner und liest dessen Tags.
+why_es    = Se instala sin preguntas, abre una carpeta de música y lee sus etiquetas aquí.
+why_hu    = Csendben települ, itt megnyit egy zenemappát, és olvassa a címkéit.
+why_it    = Si installa in silenzio, apre una cartella di musica e ne legge i tag.
+why_pt_BR = Instala sem perguntas, abre uma pasta de música e lê as tags.
+why_ru    = Тихо устанавливается, открывает папку с музыкой и читает теги.
+why_uk    = Тихо встановлюється, відкриває теку з музикою та читає теги.
 source    = measured 2026-11-19: mp3tag-v3.37-x64-setup.exe /S (29 MB), Mp3tag.exe /fp:<folder> lists an MP3 and an MP4 with the MP3's title and artist read
 
 [winmerge]
@@ -241,6 +347,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Installs quietly and compares two files side by side here.
 why_fr    = S'installe sans fenêtre et compare deux fichiers côte à côte ici.
+why_de    = Installiert sich still und vergleicht hier zwei Dateien nebeneinander.
+why_es    = Se instala sin preguntas y compara aquí dos archivos lado a lado.
+why_hu    = Csendben települ, és itt egymás mellett hasonlít össze két fájlt.
+why_it    = Si installa in silenzio e qui confronta due file affiancati.
+why_pt_BR = Instala sem perguntas e compara aqui dois arquivos lado a lado.
+why_ru    = Тихо устанавливается и сравнивает два файла рядом.
+why_uk    = Тихо встановлюється й порівнює два файли поруч.
 source    = measured 2026-11-19: WinMerge-2.16.60-x64-Setup.exe with Inno's /VERYSILENT in 6 s (72 MB), WinMergeU.exe a.txt b.txt shows the diff, "2 Differences Found"
 
 [sumatrapdf]
@@ -254,6 +367,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Installs quietly for you and opens PDF files here.
 why_fr    = S'installe sans fenêtre pour vous et ouvre les PDF ici.
+why_de    = Installiert sich still für Sie und öffnet hier PDF-Dateien.
+why_es    = Se instala sin preguntas para ti y abre aquí archivos PDF.
+why_hu    = Csendben települ az Ön fiókjába, és itt megnyitja a PDF-fájlokat.
+why_it    = Si installa in silenzio per te e qui apre i file PDF.
+why_pt_BR = Instala sem perguntas para você e abre arquivos PDF aqui.
+why_ru    = Тихо устанавливается для вас и открывает файлы PDF.
+why_uk    = Тихо встановлюється для вас і відкриває файли PDF.
 source    = measured 2026-11-19: SumatraPDF-3.6.1-64-install.exe -install -s in 4 s, per user under AppData\Local (29 MB), a test PDF rendered
 
 [digital-editions]
@@ -267,6 +387,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Installs quietly and opens EPUB books here; authorizing it with an Adobe ID has not been tried.
 why_fr    = S'installe sans fenêtre et ouvre les livres EPUB ici ; l'autorisation avec un identifiant Adobe n'a pas été essayée.
+why_de    = Installiert sich still und öffnet hier EPUB-Bücher; die Autorisierung mit einer Adobe ID wurde nicht probiert.
+why_es    = Se instala sin preguntas y abre libros EPUB aquí; no se ha probado autorizarlo con un Adobe ID.
+why_hu    = Csendben települ, és itt megnyitja az EPUB-könyveket; az Adobe ID-s engedélyezést nem próbáltuk.
+why_it    = Si installa in silenzio e qui apre libri EPUB; l'autorizzazione con un Adobe ID non è stata provata.
+why_pt_BR = Instala sem perguntas e abre livros EPUB aqui; autorizar com um Adobe ID não foi testado.
+why_ru    = Тихо устанавливается и открывает книги EPUB; авторизацию с Adobe ID не проверяли.
+why_uk    = Тихо встановлюється й відкриває книжки EPUB; авторизацію з Adobe ID не перевіряли.
 source    = measured 2026-11-19: ADE_4.5_Installer.exe (4.5.12) /S in 4 s (exit 5, everything in place, 22 MB), DigitalEditions.exe opens its library and reads its welcome EPUB; no Adobe ID here, so protected books were not tried
 
 [aimp]
@@ -280,6 +407,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Installs quietly, opens and plays music here.
 why_fr    = S'installe sans fenêtre, s'ouvre et lit la musique ici.
+why_de    = Installiert sich still, startet und spielt hier Musik.
+why_es    = Se instala sin preguntas, abre y reproduce música aquí.
+why_hu    = Csendben települ, elindul, és itt zenét játszik.
+why_it    = Si installa in silenzio, si apre e riproduce musica.
+why_pt_BR = Instala sem perguntas, abre e toca música aqui.
+why_ru    = Тихо устанавливается, запускается и играет музыку.
+why_uk    = Тихо встановлюється, запускається та грає музику.
 source    = measured 2026-11-19: aimp_5.40.2731_w64.exe /AUTO /SILENT in 11 s (80 MB), AIMP.exe <mp3> plays it: 3.2 MB of sound reached the output
 
 [windirstat]
@@ -293,6 +427,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Installs quietly, scans the disk and draws its map here.
 why_fr    = S'installe sans fenêtre, analyse le disque et dessine sa carte ici.
+why_de    = Installiert sich still, durchsucht den Datenträger und zeichnet hier seine Karte.
+why_es    = Se instala sin preguntas, analiza el disco y dibuja aquí su mapa.
+why_hu    = Csendben települ, átvizsgálja a lemezt, és itt kirajzolja a térképét.
+why_it    = Si installa in silenzio, analizza il disco e ne disegna la mappa.
+why_pt_BR = Instala sem perguntas, examina o disco e desenha o mapa dele aqui.
+why_ru    = Тихо устанавливается, сканирует диск и рисует его карту.
+why_uk    = Тихо встановлюється, сканує диск і малює його карту.
 source    = measured 2026-11-19: WinDirStat-x64.msi (2.9.3) /qn in 2 s, WinDirStat.exe scans C: and draws the treemap; it offers to restart elevated, No goes on
 
 [total-commander]
@@ -306,6 +447,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Installs quietly and opens with both panes listing your files here.
 why_fr    = S'installe sans fenêtre et s'ouvre avec ses deux volets qui listent vos fichiers ici.
+why_de    = Installiert sich still und zeigt hier in beiden Bereichen Ihre Dateien.
+why_es    = Se instala sin preguntas y abre aquí con ambos paneles mostrando tus archivos.
+why_hu    = Csendben települ, és itt mindkét panelen a fájljait mutatja.
+why_it    = Si installa in silenzio e qui si apre con i tuoi file in entrambi i pannelli.
+why_pt_BR = Instala sem perguntas e abre com os dois painéis listando seus arquivos.
+why_ru    = Тихо устанавливается и показывает ваши файлы в обеих панелях.
+why_uk    = Тихо встановлюється й показує ваші файли в обох панелях.
 source    = measured 2026-11-19: tcmd115801x64.exe /AHMGDU in 4 s (22 MB), TOTALCMD64.EXE opens both panes on C: behind its shareware reminder
 
 [foobar2000]
@@ -319,6 +467,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Installs quietly, opens and plays music here.
 why_fr    = S'installe sans fenêtre, s'ouvre et lit la musique ici.
+why_de    = Installiert sich still, startet und spielt hier Musik.
+why_es    = Se instala sin preguntas, abre y reproduce música aquí.
+why_hu    = Csendben települ, elindul, és itt zenét játszik.
+why_it    = Si installa in silenzio, si apre e riproduce musica.
+why_pt_BR = Instala sem perguntas, abre e toca música aqui.
+why_ru    = Тихо устанавливается, запускается и играет музыку.
+why_uk    = Тихо встановлюється, запускається та грає музику.
 source    = measured 2026-11-19: foobar2000-x64_v2.26.3.exe /S in 4 s (24 MB), foobar2000.exe /play <mp3> plays it into its playlist: 3.4 MB of sound reached the output
 
 [winamp]
@@ -332,6 +487,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Installs quietly, opens and plays music here.
 why_fr    = S'installe sans fenêtre, s'ouvre et lit la musique ici.
+why_de    = Installiert sich still, startet und spielt hier Musik.
+why_es    = Se instala sin preguntas, abre y reproduce música aquí.
+why_hu    = Csendben települ, elindul, és itt zenét játszik.
+why_it    = Si installa in silenzio, si apre e riproduce musica.
+why_pt_BR = Instala sem perguntas, abre e toca música aqui.
+why_ru    = Тихо устанавливается, запускается и играет музыку.
+why_uk    = Тихо встановлюється, запускається та грає музику.
 source    = measured 2026-11-19: winamp_latest_full.exe (5.9.2 build 10042) /S in 8 s (44 MB), first-run skin choice, winamp.exe <mp3> plays it: 8.6 MB of sound out, still running after 60 s
 
 [heidisql]
@@ -345,6 +507,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Installs quietly and opens a database here (checked with an SQLite file).
 why_fr    = S'installe sans fenêtre et ouvre une base de données ici (vérifié avec un fichier SQLite).
+why_de    = Installiert sich still und öffnet hier eine Datenbank (mit einer SQLite-Datei geprüft).
+why_es    = Se instala sin preguntas y abre aquí una base de datos (comprobado con un archivo SQLite).
+why_hu    = Csendben települ, és itt megnyit egy adatbázist (SQLite-fájllal ellenőrizve).
+why_it    = Si installa in silenzio e qui apre un database (verificato con un file SQLite).
+why_pt_BR = Instala sem perguntas e abre aqui um banco de dados (verificado com um arquivo SQLite).
+why_ru    = Тихо устанавливается и открывает базу данных (проверено на файле SQLite).
+why_uk    = Тихо встановлюється й відкриває базу даних (перевірено на файлі SQLite).
 source    = measured 2026-11-19: HeidiSQL_12.22.0.7382_Setup.exe with Inno's /VERYSILENT in 6 s (86 MB), heidisql.exe -n=10 -l=sqlite3.dll -h=<test.db> connects and lists the database; no MySQL or PostgreSQL server here
 
 [sharex]
@@ -358,6 +527,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Installs quietly and takes screenshots here; on Wayland it sees only the windows of Windows programs.
 why_fr    = S'installe sans fenêtre et fait des captures d'écran ici ; sous Wayland il ne voit que les fenêtres des programmes Windows.
+why_de    = Installiert sich still und macht hier Bildschirmfotos; unter Wayland sieht es nur die Fenster von Windows-Programmen.
+why_es    = Se instala sin preguntas y hace capturas aquí; en Wayland solo ve las ventanas de programas de Windows.
+why_hu    = Csendben települ, és itt képernyőképet készít; Waylanden csak a windowsos programok ablakait látja.
+why_it    = Si installa in silenzio e fa schermate; con Wayland vede solo le finestre dei programmi Windows.
+why_pt_BR = Instala sem perguntas e captura a tela; no Wayland só vê as janelas de programas do Windows.
+why_ru    = Тихо устанавливается и делает снимки экрана; в Wayland видит только окна программ Windows.
+why_uk    = Тихо встановлюється й робить знімки екрана; у Wayland бачить лише вікна програм Windows.
 source    = measured 2026-11-19: ShareX-22.4.0-setup-x64.exe with Inno's /VERYSILENT in 27 s (514 MB), welcome screen, ShareX.exe -PrintScreen saved a full-screen PNG to Documents\ShareX\Screenshots; X11 only, Wayland not tried
 
 [itunes]
@@ -371,6 +547,13 @@ tested_on = the agents' build machine: raye-wine 11.21-1~raye5 and its standard 
 tested_at = 2026-11-19
 why_en    = Plays and organizes your music here; iPhone sync and backups can't work, they need Apple's USB driver.
 why_fr    = Lit et range votre musique ici ; la synchronisation et les sauvegardes d'iPhone ne marchent pas, elles demandent le pilote USB d'Apple.
+why_de    = Spielt und verwaltet hier Ihre Musik; iPhone-Synchronisierung und Backups gehen nicht, sie brauchen Apples USB-Treiber.
+why_es    = Reproduce y organiza tu música; sincronizar y copiar el iPhone no funciona, necesita el controlador USB de Apple.
+why_hu    = Itt lejátssza és rendszerezi a zenéit; az iPhone szinkronizálása és mentése nem megy, ahhoz az Apple USB-illesztője kell.
+why_it    = Riproduce e organizza la tua musica; sincronizzazione e backup di iPhone non vanno, serve il driver USB di Apple.
+why_pt_BR = Toca e organiza suas músicas; sincronizar e fazer backup do iPhone não funciona, precisa do driver USB da Apple.
+why_ru    = Играет и упорядочивает музыку; синхронизация и копии iPhone не работают: нужен USB-драйвер Apple.
+why_uk    = Грає та впорядковує музику; синхронізація й копії iPhone не працюють: потрібен USB-драйвер Apple.
 source    = measured 2026-11-19: iTunes64Setup.exe (12.13.12) /quiet in 16 s (434 MB), licence then Welcome page, iTunes.exe <mp3> plays it (sound reached the output); the main window went black later in this run; Apple Mobile Device Support is a kernel driver; Store and sign-in not tried
 
 [ea-app]
@@ -382,4 +565,11 @@ size_mb   = 650
 profile   = ea-app
 why_en    = Installs quietly and opens to its sign-in here; signing in and games have not been tried yet.
 why_fr    = S'installe sans fenêtre et s'ouvre sur sa connexion ici ; la connexion et les jeux n'ont pas encore été essayés.
+why_de    = Installiert sich still und zeigt hier die Anmeldung; Anmelden und Spiele wurden noch nicht probiert.
+why_es    = Se instala sin preguntas y abre su inicio de sesión aquí; no se han probado aún la sesión ni los juegos.
+why_hu    = Csendben települ és megnyitja a bejelentkezést; a belépést és a játékokat még nem próbáltuk.
+why_it    = Si installa in silenzio e apre l'accesso; accesso e giochi non sono ancora stati provati.
+why_pt_BR = Instala sem perguntas e abre o login aqui; o login e os jogos ainda não foram testados.
+why_ru    = Тихо устанавливается и открывает вход; сам вход и игры пока не проверяли.
+why_uk    = Тихо встановлюється й відкриває вхід; сам вхід та ігри ще не перевіряли.
 source    = measured 2026-11-19: EAappInstaller.exe (EA Desktop 13.832.0.6345) /quiet in 27 s (645 MB), EADesktop.exe opens the EA sign-in page; no account here; games with their own anti-cheat follow their own titles

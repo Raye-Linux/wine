@@ -34,6 +34,7 @@ import configparser
 import fnmatch
 import json
 import os
+import re
 import sys
 
 SHIPPED = "/usr/share/raye/windows-titles"
@@ -44,8 +45,10 @@ PROFILES = "/usr/share/raye/windows-profiles"
 # A positive claim is one a user acts on, so it carries a machine and a
 # date; the rest do not need one.
 STATES = {"works": True, "offline-only": True, "partial": True, "blocked": False, "untested": False}
+# why_pt_BR in a file reads as why_pt_br: keys are lowercased
+LANGUAGES = ("en", "fr", "de", "es", "hu", "it", "pt_br", "ru", "uk")
 FIELDS = ("name", "state", "upstream", "anticheat", "size_mb", "profile",
-          "why_en", "why_fr", "source", "tested_on", "tested_at")
+          "source", "tested_on", "tested_at") + tuple("why_" + code for code in LANGUAGES)
 
 
 def directories():
@@ -88,14 +91,15 @@ def load(paths=None):
     return titles
 
 
-# why_en and why_fr say it too; the catalogue of titles has those two only
 # Machine translation (2026-12), please review.
 UNKNOWN_WHY = {
-    "es": "Raye aún no conoce este.",
+    "en": "Raye does not know this one yet.",
+    "fr": "Raye ne connaît pas encore celui-ci.",
     "de": "Raye kennt diesen Titel noch nicht.",
-    "pt": "O Raye ainda não conhece este.",
-    "it": "Raye non conosce ancora questo titolo.",
+    "es": "Raye aún no conoce este.",
     "hu": "Ezt a Raye még nem ismeri.",
+    "it": "Raye non conosce ancora questo titolo.",
+    "pt_br": "O Raye ainda não conhece este.",
     "ru": "Raye пока не знает эту программу.",
     "uk": "Raye поки не знає цю програму.",
 }
@@ -105,9 +109,8 @@ def unknown(tid):
     """A title nobody has written down. Said out loud, not guessed at."""
     return {"id": tid, "from": "", "name": tid, "state": "untested",
             "upstream": "unknown", "anticheat": "", "size_mb": "", "profile": "",
-            "why_en": "Raye does not know this one yet.",
-            "why_fr": "Raye ne connaît pas encore celui-ci.",
-            "source": "", "tested_on": "", "tested_at": ""}
+            "source": "", "tested_on": "", "tested_at": "",
+            **{"why_" + code: text for code, text in UNKNOWN_WHY.items()}}
 
 
 def profiles_directory():
@@ -154,10 +157,16 @@ def by_file(filename, profiles_dir=None):
     return None
 
 
+def why_key(lang):
+    """The record's why_ key for a locale name: any Portuguese reads pt_BR,
+    a language Raye lacks reads English."""
+    code = re.match("[A-Za-z]*", lang).group(0).lower()
+    code = "pt_br" if code == "pt" else code
+    return "why_" + (code if code in LANGUAGES else "en")
+
+
 def line(record, lang):
-    why = record["why_fr"] if lang.startswith("fr") and record["why_fr"] else record["why_en"]
-    if record["why_en"] == unknown("")["why_en"]:
-        why = UNKNOWN_WHY.get(lang[:2], why)
+    why = record[why_key(lang)] or record["why_en"]
     return "%-28s %-13s %s" % (record["id"], record["state"], why)
 
 

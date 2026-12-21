@@ -48,6 +48,47 @@ def slug(name):
     return s.strip("-")
 
 
+# Machine translation (2026-12), please review.
+WHY = {
+    'Its publisher has not turned on the Linux side of its anti-cheat.': {
+        'de': 'Der Herausgeber hat die Linux-Seite seines Anti-Cheats nicht aktiviert.',
+        'es': 'Su editor no ha activado la parte Linux de su antitrampas.',
+        'hu': 'A kiadója nem kapcsolta be a csalásgátló linuxos oldalát.',
+        'it': "L'editore non ha attivato la parte Linux del suo anti-cheat.",
+        'pt_BR': 'A editora não ativou a parte Linux do antitrapaça.',
+        'ru': 'Издатель не включил Linux-часть своего античита.',
+        'uk': 'Видавець не ввімкнув Linux-частину свого античиту.',
+    },
+    'Its publisher turned the Linux side of its anti-cheat on; not yet played here.': {
+        'de': 'Der Herausgeber hat die Linux-Seite seines Anti-Cheats aktiviert; hier noch nicht gespielt.',
+        'es': 'Su editor activó la parte Linux de su antitrampas; aún no se ha jugado aquí.',
+        'hu': 'A kiadója bekapcsolta a csalásgátló linuxos oldalát; itt még nem játszottuk.',
+        'it': "L'editore ha attivato la parte Linux del suo anti-cheat; qui non è ancora stato giocato.",
+        'pt_BR': 'A editora ativou a parte Linux do antitrapaça; ainda não foi jogado aqui.',
+        'ru': 'Издатель включил Linux-часть своего античита; здесь ещё не играли.',
+        'uk': 'Видавець увімкнув Linux-частину свого античиту; тут ще не грали.',
+    },
+    'Refused here: its anti-cheat is a Windows kernel driver.': {
+        'de': 'Hier abgelehnt: Sein Anti-Cheat ist ein Windows-Kerneltreiber.',
+        'es': 'Rechazado aquí: su antitrampas es un controlador del kernel de Windows.',
+        'hu': 'Itt elutasítva: a csalásgátlója windowsos kernelillesztő.',
+        'it': 'Rifiutato qui: il suo anti-cheat è un driver del kernel di Windows.',
+        'pt_BR': 'Recusado aqui: o antitrapaça é um driver de kernel do Windows.',
+        'ru': 'Отклоняется здесь: его античит — драйвер ядра Windows.',
+        'uk': 'Відхиляється тут: його античит — драйвер ядра Windows.',
+    },
+    'Refused here: its anti-cheat is a tamper guard its publisher withdrew here.': {
+        'de': 'Hier abgelehnt: Sein Anti-Cheat ist ein Manipulationsschutz, den der Herausgeber hier zurückgezogen hat.',
+        'es': 'Rechazado aquí: su antitrampas es una protección que su editor ha retirado aquí.',
+        'hu': 'Itt elutasítva: a csalásgátlója olyan manipulációvédelem, amelyet a kiadó itt visszavont.',
+        'it': "Rifiutato qui: il suo anti-cheat è una protezione antimanomissione che l'editore ha ritirato qui.",
+        'pt_BR': 'Recusado aqui: o antitrapaça é uma proteção contra adulteração que a editora retirou aqui.',
+        'ru': 'Отклоняется здесь: его античит — защита от вмешательства, которую издатель здесь отозвал.',
+        'uk': 'Відхиляється тут: його античит — захист від втручання, який видавець тут відкликав.',
+    },
+}
+
+
 def one_line(text):
     return " ".join(str(text).split())
 
@@ -79,7 +120,8 @@ def entries(games):
             why_fr = "Son éditeur a activé la partie Linux de son anti-triche ; pas encore essayé ici."
         seen[key] = dict(name=one_line(g["name"]), state=state, upstream=upstream,
                          anticheat=", ".join(slug(a) for a in acs) or "none",
-                         why_en=why_en, why_fr=why_fr)
+                         why_en=why_en, why_fr=why_fr,
+                         **{"why_" + lang: text for lang, text in WHY[why_en].items()})
     return seen
 
 
@@ -107,7 +149,8 @@ def render(seen, commit, when):
     for key in sorted(seen):
         e = seen[key]
         out.append("[%s]" % key)
-        for field in ("name", "state", "upstream", "anticheat", "why_en", "why_fr"):
+        whys = ["why_en", "why_fr"] + ["why_" + lang for lang in WHY[e["why_en"]]]
+        for field in ["name", "state", "upstream", "anticheat"] + whys:
             out.append("%-9s = %s" % (field, e[field]))
         out.append("source    = areweanticheatyet.com games.json @ %s: %s"
                    % (commit or "unrecorded",

@@ -17,6 +17,7 @@ profile that exists; the generated list cannot bury a verified answer;
 and the reader resolves the installer names that were measured, not
 remembered.
 """
+import json
 import configparser
 import datetime
 import importlib.machinery
@@ -59,6 +60,9 @@ def parse(path):
     return parser
 
 
+# configparser and the Store lowercase keys: why_pt_BR reads as why_pt_br
+WHY_KEYS = ["why_" + code for code in ("en", "fr", "de", "es", "hu", "it", "pt_br", "ru", "uk")]
+
 class Shape(unittest.TestCase):
     def test_there_is_at_least_one_file_and_all_of_them_parse(self):
         self.assertTrue(files(), "no *.titles in %s" % TITLES)
@@ -76,12 +80,12 @@ class Shape(unittest.TestCase):
                 state = section.get("state", "")
                 self.assertIn(state, POSITIVE, "%s [%s]" % (path.name, tid))
 
-    def test_every_title_says_why_in_both_languages_on_one_line(self):
+    def test_every_title_says_why_in_every_language_on_one_line(self):
         for path in files():
             for tid, section in parse(path).items():
                 if tid == "DEFAULT":
                     continue
-                for key in ("why_en", "why_fr"):
+                for key in WHY_KEYS:
                     why = section.get(key, "")
                     where = "%s [%s] %s" % (path.name, tid, key)
                     self.assertTrue(why.strip(), where)
@@ -206,6 +210,13 @@ class Reader(unittest.TestCase):
         self.assertEqual(r.stdout.strip(), "untested")
         self.assertEqual(r.returncode, 3, "an unknown title must be "
                                           "distinguishable from a known one")
+
+    def test_the_reader_answers_in_the_users_language(self):
+        record = json.loads(self.run_reader("--json", "roblox").stdout)
+        for locale, key in (("hu_HU.UTF-8", "why_hu"), ("uk_UA", "why_uk"), ("pt_PT.UTF-8", "why_pt_br"),
+                            ("fr_CA", "why_fr"), ("ja_JP", "why_en")):
+            with self.subTest(locale):
+                self.assertIn(record[key], self.run_reader("--lang", locale, "roblox").stdout)
 
     def test_a_blocked_title_answers_blocked_in_both_languages(self):
         self.assertEqual(self.run_reader("--state", "roblox").stdout.strip(), "blocked")
