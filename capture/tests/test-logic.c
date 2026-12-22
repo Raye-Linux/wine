@@ -197,6 +197,43 @@ static void test_window_lines(void)
     check( rcap_window_parse( line, &w ) == 0 && strlen( w.title ) == sizeof(w.title) - 1 );
 }
 
+static void write_file( const char *path, const char *text )
+{
+    char cmd[600];
+    FILE *f;
+
+    snprintf( cmd, sizeof(cmd), "mkdir -p \"$(dirname '%s')\"", path );
+    check( !system( cmd ) );
+    if ((f = fopen( path, "w" ))) { fputs( text, f ); fclose( f ); }
+}
+
+static void test_app_info(void)
+{
+    char dir[] = "/tmp/rcap-apps-XXXXXX", path[256], name[64], icon[256], cmd[128];
+
+    check( mkdtemp( dir ) != NULL );
+    setenv( "XDG_DATA_HOME", "/nonexistent", 1 );
+    setenv( "XDG_DATA_DIRS", dir, 1 );
+    snprintf( path, sizeof(path), "%s/applications/discord.desktop", dir );
+    write_file( path, "[Desktop Entry]\nName=Discord\nName[fr]=Discorde\nIcon=discord\n[Desktop Action x]\nName=Other\n" );
+    snprintf( path, sizeof(path), "%s/icons/hicolor/256x256/apps/discord.png", dir );
+    write_file( path, "png" );
+
+    rcap_app_info( "discord", name, sizeof(name), icon, sizeof(icon) );
+    check( !strcmp( name, "Discord" ) && !strcmp( icon, path ) );
+
+    /* no desktop file: still a name, never the helper's */
+    rcap_app_info( "org.kde.kate", name, sizeof(name), icon, sizeof(icon) );
+    check( !strcmp( name, "Kate" ) && !icon[0] );
+
+    /* an app id is not a path */
+    rcap_app_info( "../applications/discord", name, sizeof(name), icon, sizeof(icon) );
+    check( strcmp( name, "Discord" ) && !icon[0] );
+
+    snprintf( cmd, sizeof(cmd), "rm -r '%s'", dir );
+    check( !system( cmd ) );
+}
+
 static void test_convert(void)
 {
     const uint8_t rgbx[] = { 10, 20, 30, 0, 40, 50, 60, 0 };
@@ -291,6 +328,7 @@ int main(void)
     test_workspace();
     test_tokens();
     test_window_lines();
+    test_app_info();
     test_convert();
     test_cursor();
     test_startup_reads_do_not_ask();

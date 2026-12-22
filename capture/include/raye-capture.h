@@ -94,6 +94,12 @@ struct rcap_window
  */
 int rcap_window_list( struct rcap_window *windows, int max );
 
+/*
+ * What to call the program an app_id names, and its icon as a PNG file:
+ * always a name, and an empty icon when there is no PNG.
+ */
+void rcap_app_info( const char *app_id, char *name, size_t name_size, char *icon, size_t icon_size );
+
 /* rcap_copy_frame() flags */
 #define RCAP_COPY_CURSOR 0x1    /* draw the pointer into the copy */
 

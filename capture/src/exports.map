@@ -10,4 +10,5 @@ RAYE_CAPTURE_1 {
 RAYE_CAPTURE_1.1 {
     global:
         rcap_window_list;
+        rcap_app_info;
 } RAYE_CAPTURE_1;

@@ -9,7 +9,7 @@ DEP_CFLAGS := $(shell pkg-config --cflags $(DEPS))
 DEP_LIBS := $(shell pkg-config --libs $(DEPS))
 
 SONAME = libraye-capture.so.1
-LOGIC = src/match.c src/pixels.c src/tokens.c src/asking.c src/winlist.c
+LOGIC = src/match.c src/pixels.c src/tokens.c src/asking.c src/winlist.c src/appinfo.c
 SRCS = $(LOGIC) src/capture.c src/portal.c src/pipewire.c src/windows.c
 
 # raye-window-share lists the desktop's windows and streams one, for the

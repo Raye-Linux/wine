@@ -4,3 +4,4 @@
 0003-win32u-read-the-screen-from-the-desktop-share.patch
 0004-win32u-a-screen-to-screen-copy-stays-on-the-screen.patch
 0005-the-desktop-s-own-windows-for-a-capture-list.patch
+0006-each-app-lists-its-windows-under-its-own-name.patch

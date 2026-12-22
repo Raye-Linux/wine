@@ -1,0 +1,460 @@
+Subject: rayewinshare, rayecap: desktop windows under their app's name
+
+Capture lists name a window after the program file of its process, so
+every desktop window read "rayewinshare.exe" in TikTok LIVE Studio. Each
+desktop app now gets a process of its own, run from a copy of the program
+that carries the app's name (Firefox.exe), with the app's icon. The first
+process has no window; it starts the others, and they end with it.
+
+A window that sends no picture, as a minimized one, says so in its
+preview instead of staying black.
+---
+diff --git a/dlls/rayecap/main.c b/dlls/rayecap/main.c
+--- a/dlls/rayecap/main.c
++++ b/dlls/rayecap/main.c
+@@ -104,6 +104,16 @@
+     return S_OK;
+ }
+ 
++HRESULT WINAPI RayeCaptureGetApp( const char *app_id, char *name, UINT name_size, char *icon, UINT icon_size )
++{
++    struct app_params params = { .app_id = app_id, .name = name, .name_size = name_size,
++                                 .icon = icon, .icon_size = icon_size };
++
++    if (!app_id || !name || !name_size || !icon || !icon_size) return E_INVALIDARG;
++    if (WINE_UNIX_CALL( unix_get_app, &params )) return HRESULT_FROM_WIN32( ERROR_NOT_SUPPORTED );
++    return S_OK;
++}
++
+ HRESULT WINAPI RayeCaptureOpenWindow( const char *uuid, HRAYECAP *session )
+ {
+     struct open_params params = { .kind = RAYECAP_KIND_WINDOW, .app_key = uuid };
+diff --git a/dlls/rayecap/rayecap.spec b/dlls/rayecap/rayecap.spec
+--- a/dlls/rayecap/rayecap.spec
++++ b/dlls/rayecap/rayecap.spec
+@@ -1,5 +1,6 @@
+ @ stdcall RayeCaptureOpen(long ptr)
+ @ stdcall RayeCaptureListWindows(ptr long ptr)
++@ stdcall RayeCaptureGetApp(str ptr long ptr long)
+ @ stdcall RayeCaptureOpenWindow(str ptr)
+ @ stdcall RayeCaptureClose(ptr)
+ @ stdcall RayeCaptureState(ptr)
+diff --git a/dlls/rayecap/unixlib.c b/dlls/rayecap/unixlib.c
+--- a/dlls/rayecap/unixlib.c
++++ b/dlls/rayecap/unixlib.c
+@@ -56,6 +56,7 @@
+ 
+ /* newer than the rest: a library without it still captures screens */
+ static int (*p_window_list)( struct rayecap_window *windows, int max );
++static void (*p_app_info)( const char *app_id, char *name, size_t name_size, char *icon, size_t icon_size );
+ 
+ static pthread_once_t load_once = PTHREAD_ONCE_INIT;
+ static void *library;
+@@ -78,6 +79,7 @@
+     LOAD( p_copy_cursor, "rcap_copy_cursor" )
+ #undef LOAD
+     p_window_list = dlsym( library, "rcap_window_list" );
++    p_app_info = dlsym( library, "rcap_app_info" );
+ }
+ 
+ static void *session( UINT64 handle )
+@@ -183,6 +185,16 @@
+     return STATUS_SUCCESS;
+ }
+ 
++static NTSTATUS rayecap_get_app( void *args )
++{
++    struct app_params *params = args;
++
++    pthread_once( &load_once, load_library );
++    if (!library || !p_app_info) return STATUS_NOT_SUPPORTED;
++    p_app_info( params->app_id, params->name, params->name_size, params->icon, params->icon_size );
++    return STATUS_SUCCESS;
++}
++
+ const unixlib_entry_t __wine_unix_call_funcs[] =
+ {
+     rayecap_open,
+@@ -194,6 +206,7 @@
+     rayecap_copy,
+     rayecap_copy_cursor,
+     rayecap_list_windows,
++    rayecap_get_app,
+ };
+ 
+ C_ASSERT( ARRAYSIZE(__wine_unix_call_funcs) == unix_funcs_count );
+diff --git a/dlls/rayecap/unixlib.h b/dlls/rayecap/unixlib.h
+--- a/dlls/rayecap/unixlib.h
++++ b/dlls/rayecap/unixlib.h
+@@ -37,6 +37,15 @@
+     int result;
+ };
+ 
++struct app_params
++{
++    const char *app_id;
++    char *name;
++    UINT name_size;
++    char *icon;
++    UINT icon_size;
++};
++
+ struct handle_params
+ {
+     UINT64 handle;
+@@ -107,6 +116,7 @@
+     unix_copy,
+     unix_copy_cursor,
+     unix_list_windows,
++    unix_get_app,
+     unix_funcs_count,
+ };
+ 
+diff --git a/dlls/win32u/screencap.c b/dlls/win32u/screencap.c
+--- a/dlls/win32u/screencap.c
++++ b/dlls/win32u/screencap.c
+@@ -339,6 +339,14 @@
+     /* the newest image's number, without waiting */
+     memset( &frame, 0, sizeof(frame) );
+     p_wait( s, 0, 0, -1, 0, &frame );
++    if (!frame.seq)
++    {
++        /* a window that sent no image yet, as a minimized one: the stand-in says so */
++        if (!cached) free_bitmap_dc( memdc );
++        else window_cache_release( memdc );
++        p_unref( s );
++        return 0;
++    }
+     /* the stream is in pixels, the window list in the desktop's scaled units:
+        the stand-in learns the real size, so the next reads are pixel for pixel */
+     if (frame.width > 0 && frame.height > 0 && frame.width < 0x10000 && frame.height < 0x10000)
+diff --git a/include/rayecap.h b/include/rayecap.h
+--- a/include/rayecap.h
++++ b/include/rayecap.h
+@@ -65,6 +65,8 @@
+ HRESULT WINAPI RayeCaptureOpen( UINT kind, HRAYECAP *session );
+ /* the desktop's windows, for a program Raye lets list them; *count of them in windows */
+ HRESULT WINAPI RayeCaptureListWindows( struct rayecap_window *windows, UINT max, UINT *count );
++/* the name of the program app_id names, and its icon as a PNG file's Unix path, or none; UTF-8 */
++HRESULT WINAPI RayeCaptureGetApp( const char *app_id, char *name, UINT name_size, char *icon, UINT icon_size );
+ HRESULT WINAPI RayeCaptureOpenWindow( const char *uuid, HRAYECAP *session );
+ void    WINAPI RayeCaptureClose( HRAYECAP session );
+ UINT    WINAPI RayeCaptureState( HRAYECAP session );
+diff --git a/programs/rayewinshare/main.c b/programs/rayewinshare/main.c
+--- a/programs/rayewinshare/main.c
++++ b/programs/rayewinshare/main.c
+@@ -31,6 +31,7 @@
+ #include <winuser.h>
+ #include <tlhelp32.h>
+ #include <objbase.h>
++#include <stdio.h>
+ #include <rayecap.h>
+ 
+ #define WM_SHARE_FRAME  (WM_APP + 1)
+@@ -251,6 +252,25 @@
+ 
+ static struct standin standins[MAX_STANDINS];
+ static UINT standin_count;
++static HICON app_icon;                /* the icon of the app this process shows, if it has one */
++static WCHAR app_name[MAX_PATH];      /* set in a process that shows one app's windows */
++static char app_id[128];
++
++/* only seen while the desktop sends no picture of the window */
++static void paint_standin( HWND hwnd, HDC hdc )
++{
++    RECT rect;
++
++    GetClientRect( hwnd, &rect );
++    FillRect( hdc, &rect, GetStockObject( BLACK_BRUSH ) );
++    SetBkMode( hdc, TRANSPARENT );
++    SetTextColor( hdc, RGB( 0xe0, 0xe0, 0xe0 ) );
++    SelectObject( hdc, GetStockObject( DEFAULT_GUI_FONT ) );
++    InflateRect( &rect, -16, -16 );
++    DrawTextW( hdc, L"No picture from this window yet. If it is minimized, open it. "
++                    L"If it stays like this, capture the screen instead.",
++               -1, &rect, DT_CENTER | DT_WORDBREAK );
++}
+ 
+ static LRESULT CALLBACK standin_proc( HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam )
+ {
+@@ -259,8 +279,12 @@
+     case WM_ERASEBKGND:
+         return 1;
+     case WM_PAINT:
+-        ValidateRect( hwnd, NULL );
++    {
++        PAINTSTRUCT ps;
++        paint_standin( hwnd, BeginPaint( hwnd, &ps ) );
++        EndPaint( hwnd, &ps );
+         return 0;
++    }
+     case WM_MOUSEACTIVATE:
+         return MA_NOACTIVATE;
+     }
+@@ -313,6 +337,11 @@
+         st->hwnd = CreateWindowExW( WS_EX_APPWINDOW | WS_EX_NOACTIVATE, standin_class, title, WS_POPUP,
+                                     offscreen_x(), 0, w->width, w->height, NULL, NULL, instance, NULL );
+         if (!st->hwnd || !st->atom) return;
++        if (app_icon)
++        {
++            SendMessageW( st->hwnd, WM_SETICON, ICON_BIG, (LPARAM)app_icon );
++            SendMessageW( st->hwnd, WM_SETICON, ICON_SMALL, (LPARAM)app_icon );
++        }
+         SetPropW( st->hwnd, L"RayeShareSource", ULongToHandle( st->atom ) );
+         ShowWindow( st->hwnd, SW_SHOWNOACTIVATE );
+         lstrcpynW( st->title, title, ARRAY_SIZE(st->title) );
+@@ -343,6 +372,7 @@
+     for (i = 0; i < standin_count; i++) standins[i].seen = FALSE;
+     for (j = 0; j < count; j++)
+     {
++        if (app_name[0] && strcmp( windows[j].app_id, app_id )) continue;
+         for (i = 0; i < standin_count; i++) if (!strcmp( standins[i].uuid, windows[j].uuid )) break;
+         if (i == standin_count)
+         {
+@@ -385,6 +415,7 @@
+         while (!services && Process32NextW( snap, &entry ));
+     if (Process32FirstW( snap, &entry ))
+         do found = entry.th32ProcessID != GetCurrentProcessId() && !is_wine_service( entry.szExeFile )
++                   && entry.th32ParentProcessID != GetCurrentProcessId()
+                    && (!services || entry.th32ParentProcessID != services);
+         while (!found && Process32NextW( snap, &entry ));
+     CloseHandle( snap );
+@@ -392,6 +423,121 @@
+ }
+ 
+ /*
++ * Capture lists name a window after the program file of its process. So each
++ * desktop app gets a process of its own, run from a copy of this program
++ * with the app's name: Firefox.exe shows Firefox's windows. The first
++ * process starts them and has no window itself.
++ */
++#define MAX_APPS 24
++/* an app whose process ends this soon waits before the next try */
++#define SHORT_LIFE_MS 10000
++#define RETRY_MS 30000
++
++static const WCHAR app_variable[] = L"RAYE_SHARE_APP";
++static const WCHAR parent_variable[] = L"RAYE_SHARE_PARENT";
++static const WCHAR pick_variable[] = L"RAYE_SHARE_PICK";
++
++static struct app
++{
++    char id[128];
++    HANDLE process;             /* none while it waits for the next try */
++    DWORD start;
++} apps[MAX_APPS];
++static UINT app_count;
++
++/* a name fit for a file: "AC/DC: Live" is "AC-DC- Live" */
++static void file_name( WCHAR *name )
++{
++    /* Windows' devices, and Wine's own programs, which others look for by name */
++    static const WCHAR *const taken[] = { L"con", L"prn", L"aux", L"nul", L"services", L"explorer", L"svchost",
++        L"winedevice", L"rpcss", L"plugplay", L"conhost", L"start", L"lsass", L"winmgmt", L"msiexec", L"rayewinshare" };
++    size_t len, i;
++    WCHAR *p;
++
++    for (p = name; *p; p++) if (*p < 32 || wcschr( L"<>:\"/\\|?*", *p )) *p = '-';
++    for (len = wcslen( name ); len && (name[len - 1] == ' ' || name[len - 1] == '.'); len--) name[len - 1] = 0;
++    if (!name[0]) wcscpy( name, L"Linux window" );
++    for (i = 0; i < ARRAY_SIZE(taken); i++)
++        if (!wcsicmp( name, taken[i] )) { wcscat( name, L" window" ); break; }
++    if ((!wcsnicmp( name, L"com", 3 ) || !wcsnicmp( name, L"lpt", 3 )) && iswdigit( name[3] ) && !name[4])
++        wcscat( name, L" window" );
++}
++
++/* runs a copy of this program called name.exe, which gets variable=value */
++static HANDLE start_copy( const WCHAR *name, const WCHAR *variable, const WCHAR *value )
++{
++    WCHAR self[MAX_PATH], path[MAX_PATH], pid[16];
++    STARTUPINFOW si = { sizeof(si) };
++    PROCESS_INFORMATION pi;
++    BOOL ret;
++
++    if (!GetModuleFileNameW( NULL, self, ARRAY_SIZE(self) )) return NULL;
++    if (!GetEnvironmentVariableW( L"ProgramData", path, ARRAY_SIZE(path) - 100 )) return NULL;
++    wcscat( path, L"\\Raye" );
++    CreateDirectoryW( path, NULL );
++    wcscat( path, L"\\Windows" );
++    CreateDirectoryW( path, NULL );
++    swprintf( path + wcslen( path ), 80, L"\\%.64s.exe", name );
++    /* one that runs already cannot be replaced, and does not need to be */
++    if (!CopyFileW( self, path, FALSE ) && GetFileAttributesW( path ) == INVALID_FILE_ATTRIBUTES) return NULL;
++
++    swprintf( pid, ARRAY_SIZE(pid), L"%lu", GetCurrentProcessId() );
++    SetEnvironmentVariableW( parent_variable, pid );
++    SetEnvironmentVariableW( variable, value );
++    ret = CreateProcessW( path, NULL, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi );
++    SetEnvironmentVariableW( variable, NULL );
++    if (!ret) return NULL;
++    CloseHandle( pi.hThread );
++    return pi.hProcess;
++}
++
++static void start_app( const char *id )
++{
++    WCHAR name[128], value[128];
++    char utf8[128], icon[MAX_PATH];
++
++    if (app_count == MAX_APPS || FAILED(RayeCaptureGetApp( id, utf8, sizeof(utf8), icon, sizeof(icon) ))) return;
++    if (!MultiByteToWideChar( CP_UTF8, 0, utf8, -1, name, ARRAY_SIZE(name) )) name[0] = 0;
++    if (!MultiByteToWideChar( CP_UTF8, 0, id, -1, value, ARRAY_SIZE(value) )) return;
++    file_name( name );
++    /* a variable cannot be set and empty */
++    if (!value[0]) wcscpy( value, L"-" );
++    apps[app_count].process = start_copy( name, app_variable, value );
++    apps[app_count].start = GetTickCount();
++    strcpy( apps[app_count++].id, id );
++}
++
++/* FALSE when the desktop cannot list its windows to this process */
++static BOOL refresh_apps(void)
++{
++    static struct rayecap_window windows[MAX_STANDINS];
++    UINT count, i, j;
++
++    if (FAILED(RayeCaptureListWindows( windows, ARRAY_SIZE(windows), &count ))) return FALSE;
++    /* an app's process ends after its last window */
++    for (i = app_count; i-- > 0;)
++    {
++        DWORD age = GetTickCount() - apps[i].start;
++
++        if (apps[i].process)
++        {
++            if (WaitForSingleObject( apps[i].process, 0 )) continue;
++            CloseHandle( apps[i].process );
++            apps[i].process = NULL;
++            if (age < SHORT_LIFE_MS) continue;
++        }
++        else if (age < RETRY_MS) continue;
++        apps[i] = apps[--app_count];
++    }
++    for (j = 0; j < count; j++)
++    {
++        for (i = 0; i < app_count; i++) if (!strcmp( apps[i].id, windows[j].app_id )) break;
++        if (i == app_count) start_app( windows[j].app_id );
++    }
++    return TRUE;
++}
++
++/*
+  * Runs beside the program its profile starts it with (see raye-run-windows'
+  * companion=), and ends half a minute after the prefix's last program, so
+  * it never keeps the prefix running on its own.
+@@ -399,38 +545,78 @@
+ #define START_GRACE_MS 60000
+ #define LINGER_MS      30000
+ 
+-static BOOL run_standins( HINSTANCE instance )
++static BOOL run_manager(void)
+ {
+-    WNDCLASSEXW wc = { sizeof(wc) };
+     DWORD start = GetTickCount(), alone_since = 0;
++
++    CreateMutexW( NULL, FALSE, L"Local\\RayeWindowShareManager" );
++    if (GetLastError() == ERROR_ALREADY_EXISTS) return TRUE;  /* already running in this prefix */
++
++    if (!refresh_apps()) return FALSE;
++    for (;;)
++    {
++        DWORD now = GetTickCount();
++
++        if (programs_running()) alone_since = 0;
++        else if (!alone_since) alone_since = now;
++        if (alone_since && now - alone_since > LINGER_MS && now - start > START_GRACE_MS) return TRUE;
++        Sleep( REFRESH_MS );
++        refresh_apps();  /* a list that fails once may work the next time */
++    }
++}
++
++static HICON load_app_icon( const char *path )
++{
++    WCHAR name[MAX_PATH + 16] = L"\\\\?\\unix";
++    HICON icon = 0;
++    DWORD size, read;
++    HANDLE file;
++    BYTE *data;
++
++    if (!path[0] || !MultiByteToWideChar( CP_UTF8, 0, path, -1, name + 8, MAX_PATH )) return 0;
++    file = CreateFileW( name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, 0 );
++    if (file == INVALID_HANDLE_VALUE) return 0;
++    size = GetFileSize( file, NULL );
++    if (size && size < 0x1000000 && (data = malloc( size )))
++    {
++        if (ReadFile( file, data, size, &read, NULL ) && read == size)
++            icon = CreateIconFromResourceEx( data, size, TRUE, 0x00030000, 0, 0, 0 );
++        free( data );
++    }
++    CloseHandle( file );
++    return icon;
++}
++
++/* one app's stand-ins, until it has no window left or the first process ends */
++static void run_app( HINSTANCE instance )
++{
++    WNDCLASSEXW wc = { sizeof(wc) };
++    char name[128], icon[MAX_PATH];
++    HANDLE parent = 0;
++    WCHAR pid[16];
+     MSG msg;
+ 
+-    if (FindWindowW( standin_class, NULL )) return TRUE;  /* already running in this prefix */
++    if (!WideCharToMultiByte( CP_UTF8, 0, app_name, -1, app_id, sizeof(app_id), NULL, NULL )) return;
++    if (!strcmp( app_id, "-" )) app_id[0] = 0;
++    if (GetEnvironmentVariableW( parent_variable, pid, ARRAY_SIZE(pid) ))
++        parent = OpenProcess( SYNCHRONIZE, FALSE, wcstoul( pid, NULL, 10 ) );
++    if (!parent) return;
++    if (SUCCEEDED(RayeCaptureGetApp( app_id, name, sizeof(name), icon, sizeof(icon) ))) app_icon = load_app_icon( icon );
+ 
+     wc.lpfnWndProc = standin_proc;
+     wc.hInstance = instance;
++    wc.hIcon = app_icon ? app_icon : LoadIconW( 0, (const WCHAR *)IDI_APPLICATION );
+     wc.lpszClassName = standin_class;
+     RegisterClassExW( &wc );
+-    if (!refresh_standins( instance )) return FALSE;
+ 
+     SetTimer( NULL, 0, REFRESH_MS, NULL );
+-    while (GetMessageW( &msg, NULL, 0, 0 ))
++    refresh_standins( instance );
++    while (standin_count && WaitForSingleObject( parent, 0 ))
+     {
+-        if (msg.message == WM_TIMER && !msg.hwnd)
+-        {
+-            DWORD now = GetTickCount();
+-
+-            if (programs_running()) alone_since = 0;
+-            else if (!alone_since) alone_since = now;
+-            if (alone_since && now - alone_since > LINGER_MS && now - start > START_GRACE_MS) break;
+-            refresh_standins( instance );
+-            continue;
+-        }
+-        TranslateMessage( &msg );
+-        DispatchMessageW( &msg );
++        while (GetMessageW( &msg, NULL, 0, 0 ) && (msg.message != WM_TIMER || msg.hwnd)) DispatchMessageW( &msg );
++        refresh_standins( instance );  /* one that fails leaves the windows as they are */
+     }
+     while (standin_count) remove_standin( standin_count - 1 );
+-    return TRUE;
+ }
+ 
+ int WINAPI wWinMain( HINSTANCE instance, HINSTANCE prev, WCHAR *cmdline, int show )
+@@ -439,9 +625,18 @@
+     MSG msg;
+     HWND other;
+ 
++    if (GetEnvironmentVariableW( app_variable, app_name, ARRAY_SIZE(app_name) ))
++    {
++        run_app( instance );
++        return 0;
++    }
+     /* with Raye's window list, every desktop window has its stand-in; without
+        it (another desktop, a program not allowed), one window shows a pick */
+-    if (run_standins( instance )) return 0;
++    if (!GetEnvironmentVariableW( pick_variable, NULL, 0 ))
++    {
++        if (run_manager()) return 0;
++        if (start_copy( title, pick_variable, L"1" )) return 0;
++    }
+ 
+     /* one is enough: a second start brings the first one forward */
+     if ((other = FindWindowW( class_name, NULL )))

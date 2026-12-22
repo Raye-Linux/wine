@@ -213,6 +213,30 @@ class SharedWithoutVulkan(Patch):
         self.assertIn("if (query->desc.Query == D3D11_QUERY_EVENT)", self.source)
 
 
+class AppNames(Patch):
+    folder, name = "capture", "0006-each-app-lists-its-windows-under-its-own-name.patch"
+
+    def test_the_patch_is_in_the_series(self):
+        self.in_series()
+
+    def test_each_app_runs_under_its_own_name(self):
+        self.assertIn('L"\\\\%.64s.exe"', self.source)
+        self.assertIn("if (app_name[0] && strcmp( windows[j].app_id, app_id )) continue;", self.source)
+        self.assertIn("RayeCaptureGetApp(str ptr long ptr long)", self.source)
+
+    def test_the_app_processes_end_with_the_first_and_are_no_reason_to_stay(self):
+        self.assertIn("entry.th32ParentProcessID != GetCurrentProcessId()", self.source)
+        self.assertIn("standin_count && WaitForSingleObject( parent, 0 )", self.source)
+
+    def test_a_list_that_fails_once_does_not_end_the_sharing(self):
+        self.assertNotIn("while (refresh_apps())", self.source)
+        self.assertNotIn("while (refresh_standins( instance )", self.source)
+
+    def test_a_window_without_a_picture_says_so(self):
+        self.assertIn("if (!frame.seq)", self.source)
+        self.assertIn("No picture from this window yet.", self.source)
+
+
 class WindowHelper(unittest.TestCase):
     def setUp(self):
         self.helper = (CAPTURE / "tools" / "raye-window-share.c").read_text()
