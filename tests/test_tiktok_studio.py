@@ -169,6 +169,50 @@ class DesktopWindows(Patch):
         self.assertIn("entry.th32ParentProcessID != services", running)
 
 
+class SharedWithoutVulkan(Patch):
+    """2026-12-20: on a card DXVK cannot use, the preview stayed black and
+    the source was refused. capture/tests/windows/share-test.c proves the
+    behaviour in Wine; this keeps its parts in place."""
+    folder, name = "base", "0034-shared-textures-without-vulkan.patch"
+
+    def test_the_patch_is_in_the_series(self):
+        self.in_series()
+
+    def test_opening_a_shared_texture_is_no_longer_a_stub(self):
+        self.assertIn("return d3d_device_open_shared_texture(device, resource, FALSE, iid, out);", self.source)
+        self.assertIn("return d3d_device_open_shared_texture(device, handle, TRUE, iid, resource);", self.source)
+        self.assertEqual(removed(self.patch).count("return E_NOTIMPL;"), 2)
+
+    def test_the_picture_crosses_when_the_texture_is_handed_over(self):
+        release = function(self.source, "static HRESULT STDMETHODCALLTYPE keyed_mutex_ReleaseSync(")
+        self.assertLess(release.index("shared_texture_store("), release.index("D3DKMTReleaseKeyedMutex("))
+        acquire = function(self.source, "static HRESULT STDMETHODCALLTYPE keyed_mutex_AcquireSync(")
+        self.assertLess(acquire.index("D3DKMTAcquireKeyedMutex("), acquire.index("shared_texture_load("))
+
+    def test_sizes_from_the_other_process_are_checked_once_and_kept(self):
+        opened = self.source[self.source.index("HRESULT d3d_device_open_shared_texture("):]
+        self.assertIn("info.RegionSize < SHARED_DATA_OFFSET + (UINT64)shared->pitch * desc.Height", opened)
+        for part in ("shared_texture_store(", "shared_texture_load("):
+            self.assertNotIn("header->pitch", function(self.source, "static void " + part))
+
+    def test_a_deferred_context_never_touches_the_immediate_one(self):
+        store = function(self.source, "void d3d11_device_context_store_shared_textures(struct "
+                         "d3d11_device_context *context)\n{")
+        self.assertIn("context->type != D3D11_DEVICE_CONTEXT_IMMEDIATE", store)
+        use = function(self.source, "void d3d11_device_context_use_shared_textures(struct "
+                       "d3d11_device_context *context, ID3D11Resource *written)\n{")
+        self.assertLess(use.index("context->type == D3D11_DEVICE_CONTEXT_IMMEDIATE"),
+                        use.index("shared_texture_load("))
+
+    def test_memory_left_from_an_older_texture_is_never_written_to(self):
+        share = function(self.source, "void d3d_texture2d_share(struct d3d_device *device, "
+                         "struct d3d_texture2d *texture,\n        const D3D11_SUBRESOURCE_DATA *data)\n{")
+        self.assertLess(share.index("ERROR_ALREADY_EXISTS"), share.index("MapViewOfFile"))
+
+    def test_only_an_event_query_copies_the_picture(self):
+        self.assertIn("if (query->desc.Query == D3D11_QUERY_EVENT)", self.source)
+
+
 class WindowHelper(unittest.TestCase):
     def setUp(self):
         self.helper = (CAPTURE / "tools" / "raye-window-share.c").read_text()

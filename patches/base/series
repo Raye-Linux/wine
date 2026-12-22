@@ -32,3 +32,4 @@
 0031-audio-endpoints-name-their-adapter.patch
 0032-cameras-get-a-windows-device-path.patch
 0033-camera-native-modes-and-frame-rate.patch
+0034-shared-textures-without-vulkan.patch

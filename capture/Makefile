@@ -49,6 +49,10 @@ check: test-logic
 capture-test.exe: tests/windows/capture-test.c
 	x86_64-w64-mingw32-gcc -O2 -Wall -o $@ $< -ld3d11 -ldxgi -luser32 -lgdi32 -luuid -ldxguid
 
+# a Windows program that lists windows and shares textures like a streaming app
+share-test.exe: tests/windows/share-test.c
+	x86_64-w64-mingw32-gcc -O2 -Wall -D__USE_MINGW_ANSI_STDIO=1 -o $@ $< -ld3d11 -ldxgi -luser32 -lgdi32 -luuid -ldxguid
+
 install: all
 	install -D -m 644 $(SONAME) $(DESTDIR)$(LIBDIR)/$(SONAME)
 	install -D -m 755 raye-capture-probe $(DESTDIR)$(PREFIX)/libexec/raye/raye-capture-probe
@@ -57,6 +61,6 @@ install: all
 	install -D -m 644 tools/raye-window-share.desktop $(DESTDIR)$(PREFIX)/share/applications/raye-window-share.desktop
 
 clean:
-	rm -rf $(SONAME) raye-capture-probe raye-window-share test-logic capture-test.exe gen
+	rm -rf $(SONAME) raye-capture-probe raye-window-share test-logic capture-test.exe share-test.exe gen
 
 .PHONY: all check install clean
