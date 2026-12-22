@@ -5,8 +5,15 @@ raye-wine (11.22-1~raye8) resolute; urgency=medium
     keeps the system at the other one.
   * The window list companion no longer waits forever on Wine's on-demand
     services.
+  * Programs can share Direct3D pictures between two processes on graphics
+    cards without usable Vulkan, where Direct3D runs on OpenGL.
+  * Screen capture lists show each desktop window under its app's own name
+    and icon. A source saved under rayewinshare.exe must be chosen again.
+  * TikTok LIVE Studio is labelled "partly works": going live crashes it.
+  * The file dialog, app questions, menu entries and notes on games speak
+    more languages.
 
- -- techoraye <techoraye@users.noreply.github.com>  Mon, 21 Dec 2026 23:15:00 +0000
+ -- techoraye <techoraye@users.noreply.github.com>  Tue, 22 Dec 2026 00:25:00 +0000
 
 raye-wine (11.22-1~raye7) resolute; urgency=medium
 
