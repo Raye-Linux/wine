@@ -24,6 +24,16 @@ moves.
 
     python3 -m pytest tests
 
+## Packages and help
+
+Packages: `raye-wine`, `raye-wine-i386`, `raye-wine-mono`, `raye-wine-gecko`, `raye-wine-gecko-i386`, `raye-wine-extras`, `raye-wine-compat`. The tag `raye-wine/<version>` marks the commit a version was built from; older versions may have none.
+Every published file is also in [package-files](https://github.com/Raye-Linux/package-files/releases).
+
+- Where everything is: [the map of Raye's repositories](https://github.com/Raye-Linux)
+- Send a change: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Ask a question: `#development` on [Discord](https://discord.gg/rayelinux)
+- Report a bug: [an issue here](https://github.com/Raye-Linux/wine/issues)
+
 ## License
 
 Raye's own code is GPL-3.0-or-later; the patches are LGPL-2.1-or-later,
