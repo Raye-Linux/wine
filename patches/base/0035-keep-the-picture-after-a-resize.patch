@@ -1,0 +1,46 @@
+Subject: dxgi: accept the standard colour space on the OpenGL Direct3D
+
+After every resize OBS asks for the standard colour space, sRGB. The
+Direct3D 11 swapchain answered "not implemented", so OBS gave up halfway
+and its preview stayed black: after resizing the window, or after the
+screen slept and woke. The Direct3D 12 swapchain already accepts it.
+
+sRGB is what a swapchain shows anyway. Any other colour space is still
+refused, and CheckColorSpaceSupport says so.
+---
+diff --git a/dlls/dxgi/swapchain.c b/dlls/dxgi/swapchain.c
+--- a/dlls/dxgi/swapchain.c
++++ b/dlls/dxgi/swapchain.c
+@@ -885,18 +885,28 @@
+ static HRESULT STDMETHODCALLTYPE d3d11_swapchain_CheckColorSpaceSupport(IDXGISwapChain4 *iface,
+         DXGI_COLOR_SPACE_TYPE colour_space, UINT *colour_space_support)
+ {
+-    FIXME("iface %p, colour_space %#x, colour_space_support %p stub!\n",
++    TRACE("iface %p, colour_space %#x, colour_space_support %p.\n",
+             iface, colour_space, colour_space_support);
+ 
+-    return E_NOTIMPL;
++    if (!colour_space_support)
++        return E_INVALIDARG;
++
++    *colour_space_support = colour_space == DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709
++            ? DXGI_SWAP_CHAIN_COLOR_SPACE_SUPPORT_FLAG_PRESENT : 0;
++    return S_OK;
+ }
+ 
+ static HRESULT STDMETHODCALLTYPE d3d11_swapchain_SetColorSpace1(IDXGISwapChain4 *iface,
+         DXGI_COLOR_SPACE_TYPE colour_space)
+ {
+-    FIXME("iface %p, colour_space %#x stub!\n", iface, colour_space);
++    TRACE("iface %p, colour_space %#x.\n", iface, colour_space);
++
++    /* what every swapchain already shows; nothing to change */
++    if (colour_space == DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709)
++        return S_OK;
+ 
+-    return E_NOTIMPL;
++    FIXME("Colour space %#x not supported.\n", colour_space);
++    return E_INVALIDARG;
+ }
+ 
+ static HRESULT STDMETHODCALLTYPE d3d11_swapchain_ResizeBuffers1(IDXGISwapChain4 *iface,

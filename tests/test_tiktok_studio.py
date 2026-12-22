@@ -213,6 +213,23 @@ class SharedWithoutVulkan(Patch):
         self.assertIn("if (query->desc.Query == D3D11_QUERY_EVENT)", self.source)
 
 
+class PictureAfterResize(Patch):
+    """2026-12-22: OBS's preview stayed black after the screen slept, as it
+    asks for the standard colour space on each resize and was refused.
+    "share-test.exe resize" proves the behaviour in Wine."""
+    folder, name = "base", "0035-keep-the-picture-after-a-resize.patch"
+
+    def test_the_patch_is_in_the_series(self):
+        self.in_series()
+
+    def test_only_the_standard_colour_space_is_accepted(self):
+        accept = function(self.source, "static HRESULT STDMETHODCALLTYPE d3d11_swapchain_SetColorSpace1(")
+        self.assertLess(accept.index("if (colour_space == DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709)"),
+                        accept.index("return S_OK;"))
+        self.assertLess(accept.index("return S_OK;"), accept.index("return E_INVALIDARG;"))
+        self.assertEqual(removed(self.patch).count("return E_NOTIMPL;"), 2)
+
+
 class AppNames(Patch):
     folder, name = "capture", "0006-each-app-lists-its-windows-under-its-own-name.patch"
 

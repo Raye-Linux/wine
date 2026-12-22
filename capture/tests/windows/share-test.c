@@ -9,6 +9,9 @@
  *                                  the ways Windows has, and checks the
  *                                  picture there: the first one, one drawn
  *                                  later, one drawn by a command list
+ *   share-test resize              resizes a window's picture the way OBS
+ *                                  does, colour space included, and checks
+ *                                  that it can still be drawn on
  *
  * Exits 0 when everything asked for worked.
  *
@@ -19,7 +22,7 @@
 #define COBJMACROS
 #include <windows.h>
 #include <d3d11_1.h>
-#include <dxgi1_2.h>
+#include <dxgi1_4.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -310,6 +313,72 @@ static int writer( ID3D11Device *device, ID3D11DeviceContext *context, unsigned 
     return code != 0;
 }
 
+/* --- resize --- */
+
+static int resize_picture( ID3D11Device *device, ID3D11DeviceContext *context, const char *name, DXGI_SWAP_EFFECT effect )
+{
+    static const float color[4] = { 0x20 / 255.0f, 0x40 / 255.0f, 0xc0 / 255.0f, 1.0f };
+    DXGI_SWAP_CHAIN_DESC1 desc = { SIZE, SIZE, DXGI_FORMAT_B8G8R8A8_UNORM, FALSE, { 1, 0 },
+                                   DXGI_USAGE_RENDER_TARGET_OUTPUT, 2, DXGI_SCALING_STRETCH, effect };
+    HWND hwnd = CreateWindowW( L"static", L"share-test", WS_OVERLAPPEDWINDOW, 0, 0, 200, 200, NULL, NULL, NULL, NULL );
+    ID3D11RenderTargetView *view = NULL;
+    IDXGISwapChain1 *swapchain = NULL;
+    IDXGISwapChain3 *swapchain3 = NULL;
+    ID3D11Texture2D *texture = NULL;
+    IDXGIFactory2 *factory = NULL;
+    const char *step = "create";
+    DWORD pixel = 0;
+    UINT support = 0;
+    HRESULT hr;
+
+    hr = CreateDXGIFactory1( &IID_IDXGIFactory2, (void **)&factory );
+    if (SUCCEEDED(hr)) hr = IDXGIFactory2_CreateSwapChainForHwnd( factory, (IUnknown *)device, hwnd, &desc, NULL, NULL, &swapchain );
+    if (SUCCEEDED(hr)) hr = IDXGISwapChain1_QueryInterface( swapchain, &IID_IDXGISwapChain3, (void **)&swapchain3 );
+    if (SUCCEEDED(hr))
+    {
+        step = "resize";
+        hr = IDXGISwapChain3_ResizeBuffers( swapchain3, 2, SIZE * 2, SIZE * 2, desc.Format, 0 );
+    }
+    if (SUCCEEDED(hr))
+    {
+        step = "check colour space";
+        hr = IDXGISwapChain3_CheckColorSpaceSupport( swapchain3, DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709, &support );
+        if (SUCCEEDED(hr) && !(support & DXGI_SWAP_CHAIN_COLOR_SPACE_SUPPORT_FLAG_PRESENT)) hr = E_FAIL;
+    }
+    if (SUCCEEDED(hr))
+    {
+        step = "set colour space";
+        hr = IDXGISwapChain3_SetColorSpace1( swapchain3, DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709 );
+    }
+    if (SUCCEEDED(hr))
+    {
+        step = "draw";
+        hr = IDXGISwapChain3_GetBuffer( swapchain3, 0, &IID_ID3D11Texture2D, (void **)&texture );
+    }
+    if (SUCCEEDED(hr)) hr = ID3D11Device_CreateRenderTargetView( device, (ID3D11Resource *)texture, NULL, &view );
+    if (SUCCEEDED(hr))
+    {
+        ID3D11DeviceContext_ClearRenderTargetView( context, view, color );
+        hr = read_pixel( device, context, texture, &pixel );
+        if (SUCCEEDED(hr) && !same_color( pixel, FIRST )) hr = E_FAIL;
+    }
+    if (SUCCEEDED(hr))
+    {
+        step = "present";
+        hr = IDXGISwapChain3_Present( swapchain3, 0, 0 );
+    }
+    if (FAILED(hr)) printf( "%-12s %s: %#lx\n", name, step, hr );
+    else printf( "%-12s ok\n", name );
+
+    if (view) ID3D11RenderTargetView_Release( view );
+    if (texture) ID3D11Texture2D_Release( texture );
+    if (swapchain3) IDXGISwapChain3_Release( swapchain3 );
+    if (swapchain) IDXGISwapChain1_Release( swapchain );
+    if (factory) IDXGIFactory2_Release( factory );
+    DestroyWindow( hwnd );
+    return FAILED(hr);
+}
+
 int main( int argc, char **argv )
 {
     if (argc == 6 && !strcmp( argv[1], "reader" ))
@@ -331,6 +400,17 @@ int main( int argc, char **argv )
         for (i = 0; i < ARRAYSIZE(ways); i++) failed += writer( device, context, i );
         return failed != 0;
     }
-    printf( "usage: share-test windows | textures\n" );
+    if (argc == 2 && !strcmp( argv[1], "resize" ))
+    {
+        ID3D11DeviceContext *context;
+        ID3D11Device *device = create_device( &context );
+        int failed;
+
+        if (!device) return 1;
+        failed = resize_picture( device, context, "copy", DXGI_SWAP_EFFECT_DISCARD );
+        failed += resize_picture( device, context, "flip", DXGI_SWAP_EFFECT_FLIP_DISCARD );
+        return failed != 0;
+    }
+    printf( "usage: share-test windows | textures | resize\n" );
     return 2;
 }
