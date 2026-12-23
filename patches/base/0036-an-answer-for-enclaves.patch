@@ -1,0 +1,95 @@
+Subject: kernelbase: answer IsEnclaveTypeSupported
+
+VirtualDJ asks whether memory enclaves exist once its sign-in window is
+skipped. The function was missing, so the program was stopped and started
+itself again, each time. The answer is no, as on a PC without them.
+---
+diff --git a/dlls/kernel32/kernel32.spec b/dlls/kernel32/kernel32.spec
+--- a/dlls/kernel32/kernel32.spec
++++ b/dlls/kernel32/kernel32.spec
+@@ -1009,6 +1009,7 @@
+ @ stdcall -import IsDBCSLeadByte(long)
+ @ stdcall -import IsDBCSLeadByteEx(long long)
+ @ stdcall -import IsDebuggerPresent()
++@ stdcall -import IsEnclaveTypeSupported(long)
+ @ stub -i386 IsLSCallback
+ @ stdcall -import IsNLSDefinedString(long long ptr wstr long)
+ @ stdcall -import IsNormalizedString(long wstr long)
+diff --git a/dlls/kernel32/tests/virtual.c b/dlls/kernel32/tests/virtual.c
+--- a/dlls/kernel32/tests/virtual.c
++++ b/dlls/kernel32/tests/virtual.c
+@@ -4571,6 +4571,22 @@
+     CloseHandle(mapping);
+ }
+ 
++static void test_IsEnclaveTypeSupported(void)
++{
++    BOOL (WINAPI *pIsEnclaveTypeSupported)( DWORD type );
++    BOOL ret;
++
++    pIsEnclaveTypeSupported = (void *)GetProcAddress( GetModuleHandleA( "kernel32.dll" ), "IsEnclaveTypeSupported" );
++    if (!pIsEnclaveTypeSupported)
++    {
++        win_skip( "IsEnclaveTypeSupported not supported\n" );
++        return;
++    }
++
++    ret = pIsEnclaveTypeSupported( 0xdeadbeef );
++    ok( !ret, "an unknown enclave type is supported\n" );
++}
++
+ static void test_PrefetchVirtualMemory(void)
+ {
+     WIN32_MEMORY_RANGE_ENTRY entries[2];
+@@ -4918,6 +4934,7 @@
+     test_IsBadCodePtr();
+     test_write_watch();
+     test_largepages();
++    test_IsEnclaveTypeSupported();
+     test_PrefetchVirtualMemory();
+     test_ReadProcessMemory();
+     test_FlushProcessWriteBuffers();
+diff --git a/dlls/kernelbase/kernelbase.spec b/dlls/kernelbase/kernelbase.spec
+--- a/dlls/kernelbase/kernelbase.spec
++++ b/dlls/kernelbase/kernelbase.spec
+@@ -901,7 +901,7 @@
+ @ stdcall IsDebuggerPresent()
+ # @ stub IsDeveloperModeEnabled
+ # @ stub IsDeveloperModePolicyApplied
+-# @ stub IsEnclaveTypeSupported
++@ stdcall IsEnclaveTypeSupported(long)
+ # @ stub IsGlobalizationUserSettingsKeyRedirected
+ @ stdcall IsInternetESCEnabled()
+ @ stdcall IsNLSDefinedString(long long ptr wstr long)
+diff --git a/dlls/kernelbase/memory.c b/dlls/kernelbase/memory.c
+--- a/dlls/kernelbase/memory.c
++++ b/dlls/kernelbase/memory.c
+@@ -516,6 +516,17 @@
+ 
+ 
+ /***********************************************************************
++ *             IsEnclaveTypeSupported   (kernelbase.@)
++ */
++BOOL WINAPI DECLSPEC_HOTPATCH IsEnclaveTypeSupported( DWORD type )
++{
++    TRACE( "type %#lx\n", type );
++    SetLastError( ERROR_NOT_SUPPORTED );
++    return FALSE;
++}
++
++
++/***********************************************************************
+  *             VirtualFree   (kernelbase.@)
+  */
+ BOOL WINAPI DECLSPEC_HOTPATCH VirtualFree( void *addr, SIZE_T size, DWORD type )
+diff --git a/include/winbase.h b/include/winbase.h
+--- a/include/winbase.h
++++ b/include/winbase.h
+@@ -2199,6 +2199,7 @@
+ #define                       IsBadStringPtr WINELIB_NAME_AW(IsBadStringPtr)
+ WINBASEAPI BOOL        WINAPI IsBadWritePtr(LPVOID,UINT_PTR);
+ WINBASEAPI BOOL        WINAPI IsDebuggerPresent(void);
++WINBASEAPI BOOL        WINAPI IsEnclaveTypeSupported(DWORD);
+ WINBASEAPI BOOL        WINAPI IsSystemResumeAutomatic(void);
+ WINADVAPI  BOOL        WINAPI IsTextUnicode(LPCVOID,INT,LPINT);
+ WINADVAPI  BOOL        WINAPI IsTokenRestricted(HANDLE);
