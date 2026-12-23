@@ -1,0 +1,378 @@
+Subject: mshwgst: a gesture recognizer that finds no gesture
+
+WPF loads mshwgst.dll, from its place in the registry, for any program
+whose drawing surface names pen gestures, and throws "No gesture
+recognizer is available on the system" when it is missing. ScreenToGif's
+editor closed on that, right after a recording. The recognizer now
+exists, takes every stroke and reports no gesture.
+---
+diff --git a/configure b/configure
+--- a/configure
++++ b/configure
+@@ -1333,6 +1333,7 @@
+ enable_msgsm32_acm
+ enable_mshtml_tlb
+ enable_mshtml
++enable_mshwgst
+ enable_msi
+ enable_msident
+ enable_msimg32
+@@ -22597,6 +22598,8 @@
+ wine_fn_config_makefile dlls/mshtml.tlb enable_mshtml_tlb
+ wine_fn_config_makefile dlls/mshtml enable_mshtml
+ wine_fn_config_makefile dlls/mshtml/tests enable_tests
++wine_fn_config_makefile dlls/mshwgst enable_mshwgst
++wine_fn_config_makefile dlls/mshwgst/tests enable_tests
+ wine_fn_config_makefile dlls/msi enable_msi
+ wine_fn_config_makefile dlls/msi/tests enable_tests
+ wine_fn_config_makefile dlls/msident enable_msident
+diff --git a/configure.ac b/configure.ac
+--- a/configure.ac
++++ b/configure.ac
+@@ -2882,6 +2882,8 @@
+ WINE_CONFIG_MAKEFILE(dlls/mshtml.tlb)
+ WINE_CONFIG_MAKEFILE(dlls/mshtml)
+ WINE_CONFIG_MAKEFILE(dlls/mshtml/tests)
++WINE_CONFIG_MAKEFILE(dlls/mshwgst)
++WINE_CONFIG_MAKEFILE(dlls/mshwgst/tests)
+ WINE_CONFIG_MAKEFILE(dlls/msi)
+ WINE_CONFIG_MAKEFILE(dlls/msi/tests)
+ WINE_CONFIG_MAKEFILE(dlls/msident)
+diff --git a/dlls/mshwgst/Makefile.in b/dlls/mshwgst/Makefile.in
+new file mode 100644
+--- /dev/null
++++ b/dlls/mshwgst/Makefile.in
+@@ -0,0 +1,4 @@
++MODULE    = mshwgst.dll
++
++SOURCES = \
++	main.c
+diff --git a/dlls/mshwgst/main.c b/dlls/mshwgst/main.c
+new file mode 100644
+--- /dev/null
++++ b/dlls/mshwgst/main.c
+@@ -0,0 +1,164 @@
++/*
++ * Microsoft gesture recognizer: a stand-in that finds no gesture
++ *
++ * WPF loads this library, by its place in the registry, as soon as a
++ * program names the pen gestures it wants, and throws when it is missing.
++ *
++ * Copyright 2026 Raye Linux
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public
++ * License along with this library; if not, write to the Free Software
++ * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
++ */
++
++#include <stdarg.h>
++#include <stdlib.h>
++
++#include "windef.h"
++#include "winbase.h"
++#include "wingdi.h"
++#include "winerror.h"
++
++#include "wine/debug.h"
++
++WINE_DEFAULT_DEBUG_CHANNEL(mshwgst);
++
++static const GUID gesture_recognizer =
++        {0xbed9a940,0x7d48,0x48e3,{0x9a,0x68,0xf4,0x88,0x7a,0x5a,0x1b,0x2e}};
++
++/* the handles only have to be valid and distinct */
++struct handle
++{
++    DWORD magic;
++};
++
++#define RECOGNIZER_MAGIC 0x52474552
++#define CONTEXT_MAGIC    0x52474358
++
++static HRESULT create_handle(DWORD magic, struct handle **ret)
++{
++    if (!ret)
++        return E_POINTER;
++    if (!(*ret = malloc(sizeof(**ret))))
++        return E_OUTOFMEMORY;
++    (*ret)->magic = magic;
++    return S_OK;
++}
++
++static HRESULT check_handle(const struct handle *handle, DWORD magic)
++{
++    return handle && handle->magic == magic ? S_OK : E_INVALIDARG;
++}
++
++static HRESULT destroy_handle(struct handle *handle, DWORD magic)
++{
++    if (FAILED(check_handle(handle, magic)))
++        return E_INVALIDARG;
++    handle->magic = 0;
++    free(handle);
++    return S_OK;
++}
++
++HRESULT WINAPI CreateRecognizer(const GUID *clsid, struct handle **recognizer)
++{
++    TRACE("clsid %s, recognizer %p.\n", debugstr_guid(clsid), recognizer);
++
++    if (!clsid)
++        return E_POINTER;
++    if (!IsEqualGUID(clsid, &gesture_recognizer))
++        return E_INVALIDARG;
++    return create_handle(RECOGNIZER_MAGIC, recognizer);
++}
++
++HRESULT WINAPI DestroyRecognizer(struct handle *recognizer)
++{
++    TRACE("recognizer %p.\n", recognizer);
++    return destroy_handle(recognizer, RECOGNIZER_MAGIC);
++}
++
++HRESULT WINAPI CreateContext(struct handle *recognizer, struct handle **context)
++{
++    TRACE("recognizer %p, context %p.\n", recognizer, context);
++
++    if (FAILED(check_handle(recognizer, RECOGNIZER_MAGIC)))
++        return E_INVALIDARG;
++    return create_handle(CONTEXT_MAGIC, context);
++}
++
++HRESULT WINAPI DestroyContext(struct handle *context)
++{
++    TRACE("context %p.\n", context);
++    return destroy_handle(context, CONTEXT_MAGIC);
++}
++
++HRESULT WINAPI ResetContext(struct handle *context)
++{
++    TRACE("context %p.\n", context);
++    return check_handle(context, CONTEXT_MAGIC);
++}
++
++HRESULT WINAPI SetEnabledUnicodeRanges(struct handle *context, ULONG count, const void *ranges)
++{
++    FIXME("context %p, count %lu, ranges %p: no gesture will be found.\n", context, count, ranges);
++    return check_handle(context, CONTEXT_MAGIC);
++}
++
++HRESULT WINAPI AddStroke(struct handle *context, const void *description, ULONG size,
++        const BYTE *packets, const XFORM *transform)
++{
++    TRACE("context %p, description %p, size %lu, packets %p, transform %p.\n",
++            context, description, size, packets, transform);
++    return check_handle(context, CONTEXT_MAGIC);
++}
++
++HRESULT WINAPI Process(struct handle *context, BOOL *partial)
++{
++    TRACE("context %p, partial %p.\n", context, partial);
++
++    if (!partial)
++        return E_POINTER;
++    *partial = FALSE;
++    return check_handle(context, CONTEXT_MAGIC);
++}
++
++HRESULT WINAPI GetAlternateList(struct handle *context, void *range, ULONG *count,
++        void **alternates, int breaks)
++{
++    TRACE("context %p, range %p, count %p, alternates %p, breaks %d.\n",
++            context, range, count, alternates, breaks);
++
++    if (!count)
++        return E_POINTER;
++    *count = 0;
++    return check_handle(context, CONTEXT_MAGIC);
++}
++
++/* there is never an alternate to ask about */
++
++HRESULT WINAPI GetString(void *alternate, void *range, ULONG *size, WCHAR *string)
++{
++    TRACE("alternate %p, range %p, size %p, string %p.\n", alternate, range, size, string);
++    return E_INVALIDARG;
++}
++
++HRESULT WINAPI GetConfidenceLevel(void *alternate, void *range, int *level)
++{
++    TRACE("alternate %p, range %p, level %p.\n", alternate, range, level);
++    return E_INVALIDARG;
++}
++
++HRESULT WINAPI DestroyAlternate(void *alternate)
++{
++    TRACE("alternate %p.\n", alternate);
++    return E_INVALIDARG;
++}
+diff --git a/dlls/mshwgst/mshwgst.spec b/dlls/mshwgst/mshwgst.spec
+new file mode 100644
+--- /dev/null
++++ b/dlls/mshwgst/mshwgst.spec
+@@ -0,0 +1,12 @@
++@ stdcall AddStroke(ptr ptr long ptr ptr)
++@ stdcall CreateContext(ptr ptr)
++@ stdcall CreateRecognizer(ptr ptr)
++@ stdcall DestroyAlternate(ptr)
++@ stdcall DestroyContext(ptr)
++@ stdcall DestroyRecognizer(ptr)
++@ stdcall GetAlternateList(ptr ptr ptr ptr long)
++@ stdcall GetConfidenceLevel(ptr ptr ptr)
++@ stdcall GetString(ptr ptr ptr ptr)
++@ stdcall Process(ptr ptr)
++@ stdcall ResetContext(ptr)
++@ stdcall SetEnabledUnicodeRanges(ptr long ptr)
+diff --git a/dlls/mshwgst/tests/Makefile.in b/dlls/mshwgst/tests/Makefile.in
+new file mode 100644
+--- /dev/null
++++ b/dlls/mshwgst/tests/Makefile.in
+@@ -0,0 +1,5 @@
++TESTDLL   = mshwgst.dll
++IMPORTS   = advapi32
++
++SOURCES = \
++	mshwgst.c
+diff --git a/dlls/mshwgst/tests/mshwgst.c b/dlls/mshwgst/tests/mshwgst.c
+new file mode 100644
+--- /dev/null
++++ b/dlls/mshwgst/tests/mshwgst.c
+@@ -0,0 +1,101 @@
++/*
++ * Tests for the gesture recognizer, called the way WPF calls it
++ *
++ * Copyright 2026 Raye Linux
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * This library is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public
++ * License along with this library; if not, write to the Free Software
++ * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
++ */
++
++#include "windows.h"
++#include "wine/test.h"
++
++static HRESULT (WINAPI *pCreateRecognizer)(const GUID *, HANDLE *);
++static HRESULT (WINAPI *pDestroyRecognizer)(HANDLE);
++static HRESULT (WINAPI *pCreateContext)(HANDLE, HANDLE *);
++static HRESULT (WINAPI *pDestroyContext)(HANDLE);
++static HRESULT (WINAPI *pResetContext)(HANDLE);
++static HRESULT (WINAPI *pSetEnabledUnicodeRanges)(HANDLE, ULONG, const void *);
++static HRESULT (WINAPI *pProcess)(HANDLE, BOOL *);
++static HRESULT (WINAPI *pGetAlternateList)(HANDLE, void *, ULONG *, HANDLE *, int);
++
++static const char key_name[] =
++        "Software\\Microsoft\\TPG\\System Recognizers\\{BED9A940-7D48-48E3-9A68-F4887A5A1B2E}";
++static const GUID recognizer_id =
++        {0xbed9a940,0x7d48,0x48e3,{0x9a,0x68,0xf4,0x88,0x7a,0x5a,0x1b,0x2e}};
++
++static void test_recognizer(void)
++{
++    struct { WCHAR first, count; } all_gestures = {0xf000, 1};
++    HANDLE recognizer = NULL, context = NULL, alternates[10];
++    ULONG count = ARRAY_SIZE(alternates);
++    BOOL partial = TRUE;
++    HRESULT hr;
++
++    hr = pCreateRecognizer(&recognizer_id, &recognizer);
++    ok(hr == S_OK, "got %#lx.\n", hr);
++    ok(!!recognizer, "no recognizer.\n");
++    hr = pCreateContext(recognizer, &context);
++    ok(hr == S_OK, "got %#lx.\n", hr);
++    ok(!!context, "no context.\n");
++    hr = pSetEnabledUnicodeRanges(context, 1, &all_gestures);
++    ok(hr == S_OK, "got %#lx.\n", hr);
++    hr = pResetContext(context);
++    ok(hr == S_OK, "got %#lx.\n", hr);
++
++    hr = pProcess(context, &partial);
++    ok(hr == S_OK, "got %#lx.\n", hr);
++    ok(!partial, "nothing was drawn, yet not everything was processed.\n");
++    hr = pGetAlternateList(context, NULL, &count, alternates, 0);
++    ok(hr == S_OK, "got %#lx.\n", hr);
++    ok(!count, "got %lu gestures without a stroke.\n", count);
++
++    hr = pDestroyContext(context);
++    ok(hr == S_OK, "got %#lx.\n", hr);
++    hr = pDestroyRecognizer(recognizer);
++    ok(hr == S_OK, "got %#lx.\n", hr);
++}
++
++START_TEST(mshwgst)
++{
++    char path[MAX_PATH];
++    DWORD size = sizeof(path);
++    HMODULE module;
++    LSTATUS status;
++
++    status = RegGetValueA(HKEY_LOCAL_MACHINE, key_name, "Recognizer dll",
++            RRF_RT_REG_SZ, NULL, path, &size);
++    ok(!status, "the recognizer is not registered, error %ld.\n", status);
++    if (status)
++        return;
++    module = LoadLibraryA(path);
++    ok(!!module, "%s does not load, error %lu.\n", path, GetLastError());
++    if (!module)
++        return;
++
++#define GET_PROC(name) p##name = (void *)GetProcAddress(module, #name); \
++    ok(!!p##name, #name " is missing.\n"); if (!p##name) return
++    GET_PROC(CreateRecognizer);
++    GET_PROC(DestroyRecognizer);
++    GET_PROC(CreateContext);
++    GET_PROC(DestroyContext);
++    GET_PROC(ResetContext);
++    GET_PROC(SetEnabledUnicodeRanges);
++    GET_PROC(Process);
++    GET_PROC(GetAlternateList);
++#undef GET_PROC
++
++    test_recognizer();
++    FreeLibrary(module);
++}
+diff --git a/loader/wine.inf.in b/loader/wine.inf.in
+--- a/loader/wine.inf.in
++++ b/loader/wine.inf.in
+@@ -642,6 +642,7 @@
+ HKLM,Software\Microsoft\Rpc\SecurityService,68,2,"netlogon.dll"
+ HKLM,Software\Microsoft\Rpc\SecurityService,9,2,"secur32.dll"
+ HKLM,Software\Microsoft\Shared Tools\MSInfo,,16
++HKLM,Software\Microsoft\TPG\System Recognizers\{BED9A940-7D48-48E3-9A68-F4887A5A1B2E},"Recognizer dll",2,"%16427%\Microsoft Shared\Ink\mshwgst.dll"
+ HKLM,Software\Microsoft\SystemCertificates,,16
+ HKLM,Software\Microsoft\TermServLicensing,,16
+ HKLM,Software\Microsoft\Transaction Server,,16
+@@ -845,6 +846,7 @@
+ 16422,Windows Media Player,wmplayer.exe
+ 16422,Windows NT\Accessories,wordpad.exe
+ 16427,Microsoft Shared\Ink,inkobj.dll
++16427,Microsoft Shared\Ink,mshwgst.dll
+ 16427,Microsoft Shared\Ink,rtscom.dll
+ 16427,Microsoft Shared\Ink,tiptsf.dll
+ 16427,System\OLE DB,oledb32.dll
+@@ -916,6 +918,7 @@
+ 16422,Windows NT\Accessories,wordpad.exe
+ 16427,Microsoft Shared\TextConv,
+ 16427,Microsoft Shared\Ink,inkobj.dll
++16427,Microsoft Shared\Ink,mshwgst.dll
+ 16427,Microsoft Shared\Ink,tiptsf.dll
+ 16427,System\OLE DB,oledb32.dll
+ 16427,System\OLE DB,msdaps.dll
