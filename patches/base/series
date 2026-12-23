@@ -37,3 +37,4 @@
 0036-an-answer-for-enclaves.patch
 0037-a-gesture-recognizer-for-wpf.patch
 0038-the-keyboard-comes-back-after-a-file-dialog.patch
+0039-no-waiting-for-a-dead-thread-at-exit.patch

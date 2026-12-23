@@ -1,0 +1,132 @@
+Subject: ntdll: end the process when a SRW lock is orphaned at exit
+
+The other threads are gone when a program's DLLs and callbacks clean up at
+exit. A SRW lock one of them held is never released, so the process stayed
+for ever, without a window, and Affinity could not be started again. Windows
+ends the process at that point (since Windows 7).
+---
+diff --git a/dlls/kernel32/tests/sync.c b/dlls/kernel32/tests/sync.c
+--- a/dlls/kernel32/tests/sync.c
++++ b/dlls/kernel32/tests/sync.c
+@@ -3384,6 +3384,65 @@
+     }
+ }
+ 
++static SRWLOCK shutdown_lock;
++
++static DWORD WINAPI hold_srwlock_thread( void *event )
++{
++    AcquireSRWLockExclusive( &shutdown_lock );
++    SetEvent( event );
++    Sleep( INFINITE );
++    return 0;
++}
++
++static void WINAPI shutdown_srwlock_callback( void *shared )
++{
++    /* runs once the thread that holds the lock is gone */
++    if (shared == (void *)1) AcquireSRWLockShared( &shutdown_lock );
++    else AcquireSRWLockExclusive( &shutdown_lock );
++}
++
++static void srwlock_shutdown_child( const char *kind )
++{
++    HANDLE event = CreateEventW( NULL, FALSE, FALSE, NULL );
++    DWORD index = FlsAlloc( shutdown_srwlock_callback );
++
++    InitializeSRWLock( &shutdown_lock );
++    FlsSetValue( index, (void *)(ULONG_PTR)(strcmp( kind, "shared" ) ? 2 : 1) );
++    CloseHandle( CreateThread( NULL, 0, hold_srwlock_thread, event, 0, NULL ) );
++    WaitForSingleObject( event, INFINITE );
++    ExitProcess( 7 );
++}
++
++static void test_srwlock_shutdown(void)
++{
++    static const char *kinds[] = { "exclusive", "shared" };
++    STARTUPINFOA si = { sizeof(si) };
++    PROCESS_INFORMATION pi;
++    char cmd[MAX_PATH + 40], **argv;
++    DWORD ret, code;
++    int i;
++
++    winetest_get_mainargs( &argv );
++    for (i = 0; i < ARRAY_SIZE(kinds); i++)
++    {
++        winetest_push_context( "%s", kinds[i] );
++        sprintf( cmd, "\"%s\" sync srwlock_shutdown %s", argv[0], kinds[i] );
++        ret = CreateProcessA( NULL, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi );
++        ok( ret, "CreateProcess failed, error %lu\n", GetLastError() );
++        ret = WaitForSingleObject( pi.hProcess, 10000 );
++        ok( !ret, "the process did not end, got %lu\n", ret );
++        if (ret) TerminateProcess( pi.hProcess, 1 );
++        else
++        {
++            GetExitCodeProcess( pi.hProcess, &code );
++            ok( code == 7 || broken( code != 7 ) /* Windows gives a status of its own */, "got %#lx\n", code );
++        }
++        CloseHandle( pi.hThread );
++        CloseHandle( pi.hProcess );
++        winetest_pop_context();
++    }
++}
++
+ START_TEST(sync)
+ {
+     char **argv;
+@@ -3422,6 +3481,11 @@
+     pNtTestAlert = (void *)GetProcAddress(hntdll, "NtTestAlert");
+ 
+     argc = winetest_get_mainargs( &argv );
++    if (argc >= 4 && !strcmp( argv[2], "srwlock_shutdown" ))
++    {
++        srwlock_shutdown_child( argv[3] );
++        return;
++    }
+     if (argc >= 3)
+     {
+         if (!strcmp(argv[2], "apc_deadlock"))
+@@ -3456,6 +3520,7 @@
+     test_srwlock_base(&unaligned_srwlock.lock);
+ #endif
+     test_srwlock_example();
++    test_srwlock_shutdown();
+     test_alertable_wait();
+     test_apc_deadlock();
+     test_crit_section();
+diff --git a/dlls/ntdll/sync.c b/dlls/ntdll/sync.c
+--- a/dlls/ntdll/sync.c
++++ b/dlls/ntdll/sync.c
+@@ -500,6 +500,16 @@
+     lock->Ptr = NULL;
+ }
+ 
++/* The other threads are gone when a process shuts down, and a lock one of them
++ * held is never released: end here, like Windows does, with the exit code the
++ * process already has. */
++static void check_srw_lock_shutdown(void)
++{
++    if (!RtlDllShutdownInProgress()) return;
++    WARN( "lock held by a thread that is gone, ending the process\n" );
++    NtTerminateProcess( GetCurrentProcess(), 0 );
++}
++
+ /***********************************************************************
+  *              RtlAcquireSRWLockExclusive (NTDLL.@)
+  *
+@@ -539,6 +549,7 @@
+         } while (InterlockedCompareExchange( u.l, new.l, old.l ) != old.l);
+ 
+         if (!wait) return;
++        check_srw_lock_shutdown();
+         RtlWaitOnAddress( &u.s->owners, &new.s.owners, sizeof(short), NULL );
+     }
+ }
+@@ -578,6 +589,7 @@
+         } while (InterlockedCompareExchange( u.l, new.l, old.l ) != old.l);
+ 
+         if (!wait) return;
++        check_srw_lock_shutdown();
+         RtlWaitOnAddress( u.s, &new.s, sizeof(struct srw_lock), NULL );
+     }
+ }
