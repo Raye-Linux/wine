@@ -31,6 +31,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -92,12 +93,19 @@ class Bench:
         # into a file, not a pipe: the space's services keep a pipe open for
         # seconds after the program ended, and that wait would be timed too
         with tempfile.TemporaryFile("w+") as out:
-            r = subprocess.run(args, env=env or self.env, stdin=subprocess.DEVNULL, stdout=out,
-                               stderr=subprocess.DEVNULL, timeout=LIMIT)
+            p = subprocess.Popen(args, env=env or self.env, stdin=subprocess.DEVNULL, stdout=out,
+                                 stderr=subprocess.DEVNULL)
+            # not wait(timeout=...): that looks only every 50 ms, and rounds the reading up
+            guard = threading.Timer(LIMIT, p.kill)
+            guard.start()
+            try:
+                code = p.wait()
+            finally:
+                guard.cancel()
             out.seek(0)
             text = out.read()
-        if check and r.returncode:
-            raise RuntimeError("%s ended %d: %s" % (" ".join(args[:3]), r.returncode, text[-300:]))
+        if check and code:
+            raise RuntimeError("%s ended %d: %s" % (" ".join(args[:3]), code, text[-300:]))
         return text
 
     def probe(self, *args, exe="start-probe.exe"):

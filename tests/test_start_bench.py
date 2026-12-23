@@ -39,6 +39,16 @@ class StartBench(unittest.TestCase):
         self.assertEqual(b.run("/bin/sh", "-c", "sleep 3 & echo ok").strip(), "ok")
         self.assertLess(time.monotonic() - start, 2)
 
+    def test_a_reading_is_not_rounded_up(self):
+        # wait(timeout=...) looks after about 64 and 114 ms: 85 ms would read as 114
+        b = bench.Bench("/none", "/none", "/none", ":0")
+        took = []
+        for _ in range(8):
+            start = time.monotonic()
+            b.run("/bin/sleep", "0.085")
+            took.append(time.monotonic() - start)
+        self.assertLess(min(took), 0.1)
+
     def test_every_test_is_described(self):
         for name in bench.TESTS:
             self.assertRegex(bench.__doc__, r"(?m)^    %s\s" % name)
