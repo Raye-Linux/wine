@@ -1,0 +1,24 @@
+Subject: winex11: take the focus when the active window is enabled again
+
+Raye's file dialog belongs to another program. When it closes, the window
+manager offers the focus to the program's window while that window is still
+disabled, the offer is refused and not repeated: the window looked active
+and got no keys until the person switched windows. Only the window the
+desktop already calls active takes the focus.
+---
+diff --git a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
+--- a/dlls/winex11.drv/window.c
++++ b/dlls/winex11.drv/window.c
+@@ -2616,6 +2616,12 @@
+     {
+         set_wm_hints( data );
+         flush = TRUE;
++
++        /* a dialog of another program that closes gives the focus back while
++         * the window is still disabled, and it is not offered twice */
++        if (!(style->styleNew & WS_DISABLED) && data->managed &&
++            get_net_active_window( data->display ) == data->whole_window)
++            XSetInputFocus( data->display, data->whole_window, RevertToParent, CurrentTime );
+     }
+ 
+     if (offset == GWL_EXSTYLE)
