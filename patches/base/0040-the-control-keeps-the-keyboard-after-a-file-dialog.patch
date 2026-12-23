@@ -1,0 +1,43 @@
+Subject: comdlg32: give the keyboard back to the control that had it
+
+Raye's file dialog is a program of its own. Its window is gone a moment
+before the program ends, so the desktop makes the caller active while its
+window is still disabled. What the caller does with WM_ACTIVATE, putting
+the focus on its text area, is refused then and not tried again: after a
+cancelled dialog WordPad was in front and typed nothing.
+---
+diff --git a/dlls/comdlg32/nativedlg.c b/dlls/comdlg32/nativedlg.c
+--- a/dlls/comdlg32/nativedlg.c
++++ b/dlls/comdlg32/nativedlg.c
+@@ -133,11 +133,23 @@
+     return 0;
+ }
+ 
++/* The helper's window is gone a moment before the helper is: the program's
++ * window is active again while still disabled, so the program could not give the
++ * keyboard back to the control that had it. A focus the program chose stays. */
++static void restore_focus(HWND top, HWND control)
++{
++    HWND now = GetFocus();
++
++    if (GetActiveWindow() != top || (now && now != top)) return;
++    if (IsWindow(control) && IsChild(top, control)) SetFocus(control);
++}
++
+ /* runs the helper; the program's own windows keep getting their messages */
+ static NTSTATUS run_helper(HWND owner, char **argv)
+ {
+     struct spawn s = { argv, STATUS_UNSUCCESSFUL };
+     HWND top = owner ? GetAncestor(owner, GA_ROOT) : NULL;
++    HWND control = GetFocus();
+     BOOL disabled = FALSE, quit = FALSE;
+     WPARAM quit_code = 0;
+     HANDLE thread;
+@@ -166,6 +178,7 @@
+     CloseHandle(thread);
+     if (disabled) EnableWindow(top, TRUE);
+     if (top) SetForegroundWindow(top);
++    if (disabled) restore_focus(top, control);
+     if (quit) PostQuitMessage(quit_code);
+     return s.status;
+ }
