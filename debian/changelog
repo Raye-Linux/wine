@@ -1,3 +1,16 @@
+raye-wine (11.22-1~raye9) resolute; urgency=medium
+
+  * Windows programs keep the keyboard after Raye's file window closes.
+  * A Windows program that is closed no longer stays behind, waiting for a
+    lock that a stopped part of it still held (Affinity).
+  * VirtualDJ no longer stops when its sign-in window is skipped.
+  * Programs with a drawing surface, such as ScreenToGif's editor, no longer
+    close for want of a gesture recognizer.
+  * OBS keeps its preview after its window changes size, on graphics cards
+    without usable Vulkan.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 23 Dec 2026 10:15:00 +0000
+
 raye-wine (11.22-1~raye8) resolute; urgency=medium
 
   * Raye ASIO holds the sound card at the sample rate the host asks for, so
