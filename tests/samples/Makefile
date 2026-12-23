@@ -6,7 +6,8 @@ CFLAGS = -O2 -Wall
 PROGRAMS = d3d11-triangle.exe d3d12-clear.exe sound-check.exe crash.exe d2d1-effect.exe \
            runtimes-check.exe runtimes-check32.exe midi-in.exe midi-out.exe child-focus.exe \
            fontprobe.exe laa-check32.exe hw-check.exe hw-check32.exe deps-check.exe deps-check32.exe dialog-probe.exe dialog-probe32.exe \
-           cam-check.exe cam-check32.exe start-probe.exe start-probe32.exe sync-bench.exe
+           cam-check.exe cam-check32.exe start-probe.exe start-probe32.exe sync-bench.exe \
+           exit-lock.exe exit-lock32.exe game-focus.exe
 
 all: $(PROGRAMS)
 
@@ -80,6 +81,15 @@ start-probe32.exe: start-probe.c
 
 sync-bench.exe: sync-bench.c
 	$(CC) $(CFLAGS) -o $@ $<
+
+exit-lock.exe: exit-lock.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+exit-lock32.exe: exit-lock.c
+	$(CC32) $(CFLAGS) -o $@ $<
+
+game-focus.exe: game-focus.c
+	$(CC) $(CFLAGS) -o $@ $< -ld3d11 -ldxgi -ldxguid -luuid -lcomdlg32
 
 crash.exe: crash.c
 	$(CC) $(CFLAGS) -mwindows -o $@ $<
