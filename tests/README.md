@@ -21,6 +21,7 @@ Run by `build.sh` before it builds anything, and by
 | `test_file_dialog.py` | 30 | Open, Save and folder dialogs go to the desktop's own dialog; when the old one stays |
 | `test_gpu_probe.py` | 13 | raye-wine-gpu: Direct3D on Vulkan only where DXVK 3.1 can start (every feature and extension it requires), Direct3D 12 only where VKD3D-Proton 3.1 can; the HD 5500, AMD, NVIDIA, hybrid laptops and no Vulkan as made-up GPUs (samples/gpus); the person's choice, Proton, the kept answer and the one log line |
 | `test_camera.py` | 15 | cameras in Media Foundation (from GStreamer, the formats they give, 32-bit entries), the qcap fixes, the probe |
+| `test_start_bench.py` | 6 | the start-time bench (`bench/start-bench.py`): medians, the comparison table, its refusal to run on the build machine; the times themselves need the test VM |
 
 ## The gaps, named
 
