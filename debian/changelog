@@ -1,3 +1,10 @@
+raye-wine (11.22-1~raye10) resolute; urgency=medium
+
+  * Windows programs start sooner: what the system's fonts hold is remembered
+    between programs (~/.cache/raye-wine).
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 24 Dec 2026 11:29:40 +0000
+
 raye-wine (11.22-1~raye9) resolute; urgency=medium
 
   * Windows programs keep the keyboard after Raye's file window closes.
