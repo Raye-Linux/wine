@@ -51,7 +51,16 @@ class StartBench(unittest.TestCase):
 
     def test_every_test_is_described(self):
         for name in bench.TESTS:
-            self.assertRegex(bench.__doc__, r"(?m)^    %s\s" % name)
+            self.assertRegex(bench.__doc__, r"(?m)^    (\w+, )*%s[\s,]" % name)
+
+    def test_a_32_bit_test_differs_only_in_its_program(self):
+        b = bench.Bench("/none", "/none", "/none", ":0")
+        b.sleep_space = lambda: None
+        b.probe = lambda *args, exe: (args, exe)
+        for test, args in (("asleep", ("window",)), ("awake", ("window",)), ("console", ())):
+            self.assertEqual(b.one(test), (args, "start-probe.exe"))
+            self.assertEqual(b.one(test + "32"), (args, "start-probe32.exe"))
+        self.assertEqual(b.one("awakecon"), ((), "start-probe.exe"))
 
 
 if __name__ == "__main__":

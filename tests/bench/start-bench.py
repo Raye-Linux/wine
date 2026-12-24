@@ -17,6 +17,7 @@ own space; nothing is downloaded. What is timed (wall clock, seconds):
     console32  the same, 32-bit
     awake      a window's first drawing while the space already runs
     awakecon   a program that ends at once while the space already runs
+    cold32, asleep32, awake32  the window tests with a 32-bit program
     sync       waits a second (more is better), see samples/sync-bench.c
 
 ntsync is whatever /dev/ntsync allows this user; the result says which.
@@ -35,7 +36,8 @@ import threading
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
-TESTS = ("create", "cold", "asleep", "console", "console32", "awake", "awakecon", "sync")
+TESTS = ("create", "cold", "asleep", "console", "console32", "awake", "awakecon", "cold32", "asleep32",
+         "awake32", "sync")
 LIMIT = 300
 
 
@@ -137,14 +139,16 @@ class Bench:
     def one(self, test):
         if test == "create":
             return self.create()
-        if test in ("cold", "asleep", "console", "console32"):
+        exe = "start-probe32.exe" if test.endswith("32") else "start-probe.exe"
+        kind = test.removesuffix("32")
+        if kind in ("cold", "asleep", "console"):
             self.sleep_space()
-        if test == "cold":
+        if kind == "cold":
             os.sync()
             subprocess.run(shlex.split(os.environ["RAYE_BENCH_DROP"]), check=True)
-        if test in ("cold", "asleep", "awake"):
-            return self.probe("window")
-        return self.probe(exe="start-probe32.exe" if test == "console32" else "start-probe.exe")
+        if kind in ("cold", "asleep", "awake"):
+            return self.probe("window", exe=exe)
+        return self.probe(exe=exe)
 
     def hold(self):
         p = subprocess.Popen([self.wine, str(self.samples / "start-probe.exe"), "hold"], env=self.env,
@@ -162,9 +166,9 @@ def cmd_run(a):
     unknown = [t for t in tests if t not in TESTS]
     if unknown:
         sys.exit("start-bench: no such test: " + ", ".join(unknown))
-    if "cold" in tests and not os.environ.get("RAYE_BENCH_DROP"):
+    if not os.environ.get("RAYE_BENCH_DROP") and any(t.startswith("cold") for t in tests):
         print("cold: left out, RAYE_BENCH_DROP is not set", flush=True)
-        tests.remove("cold")
+        tests = [t for t in tests if not t.startswith("cold")]
     work = tempfile.mkdtemp(prefix="raye-start-", dir=a.work)
     xvfb = subprocess.Popen(["Xvfb", a.display, "-screen", "0", "1280x800x24", "-nolisten", "tcp"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -175,9 +179,9 @@ def cmd_run(a):
         version = b.run(b.wine, "--version").strip()
         if "create" not in tests:
             b.create()
-        for test in [t for t in tests if t not in ("awake", "awakecon", "sync")]:
+        for test in [t for t in tests if t not in ("awake", "awake32", "awakecon", "sync")]:
             raw[test] = [b.one(test) for _ in range(a.create_rounds if test == "create" else a.rounds)]
-        awake = [t for t in tests if t in ("awake", "awakecon", "sync")]
+        awake = [t for t in tests if t in ("awake", "awake32", "awakecon", "sync")]
         if awake:
             holder = b.hold()
             for test in awake:
