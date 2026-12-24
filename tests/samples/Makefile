@@ -7,7 +7,7 @@ PROGRAMS = d3d11-triangle.exe d3d12-clear.exe sound-check.exe crash.exe d2d1-eff
            runtimes-check.exe runtimes-check32.exe midi-in.exe midi-out.exe child-focus.exe \
            fontprobe.exe laa-check32.exe hw-check.exe hw-check32.exe deps-check.exe deps-check32.exe dialog-probe.exe dialog-probe32.exe \
            cam-check.exe cam-check32.exe start-probe.exe start-probe32.exe sync-bench.exe \
-           exit-lock.exe exit-lock32.exe game-focus.exe
+           exit-lock.exe exit-lock32.exe game-focus.exe known-list.exe known-list32.exe
 
 all: $(PROGRAMS)
 
@@ -90,6 +90,12 @@ exit-lock32.exe: exit-lock.c
 
 game-focus.exe: game-focus.c
 	$(CC) $(CFLAGS) -o $@ $< -ld3d11 -ldxgi -ldxguid -luuid -lcomdlg32
+
+known-list.exe: known-list.c
+	$(CC) $(CFLAGS) -o $@ $< -lntdll
+
+known-list32.exe: known-list.c
+	$(CC32) $(CFLAGS) -o $@ $< -lntdll
 
 crash.exe: crash.c
 	$(CC) $(CFLAGS) -mwindows -o $@ $<

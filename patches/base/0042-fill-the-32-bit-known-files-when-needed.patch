@@ -1,0 +1,181 @@
+Subject: wineboot, ntdll: fill the 32-bit list of known files when a 32-bit program needs it
+
+Each time a space woke up, wineboot opened and mapped 32 files of syswow64,
+also when only 64-bit programs ran: about 100 disk reads of a first start.
+wineboot now creates \KnownDlls32 empty, and the first 32-bit process fills
+it before it loads anything, under a lock. KnownDllPath is created last and
+tells that the list is complete. The list itself is the same as before.
+---
+diff --git a/dlls/ntdll/loader.c b/dlls/ntdll/loader.c
+--- a/dlls/ntdll/loader.c
++++ b/dlls/ntdll/loader.c
+@@ -4333,6 +4333,82 @@
+     NtClose( linked.LinkedToken );
+ }
+ 
++/***********************************************************************
++ *	fill_known_dlls32
++ *
++ * wineboot leaves \KnownDlls32 empty: opening some thirty 32-bit files is
++ * lost time when only 64-bit programs run. The first 32-bit process fills it
++ * before loading anything, from the names in \KnownDlls. KnownDllPath is
++ * created last, so a directory that has it is complete.
++ */
++static void fill_known_dlls32( HANDLE root )
++{
++    static const WCHAR sysdir[] = L"C:\\windows\\syswow64";
++    UNICODE_STRING path_name = RTL_CONSTANT_STRING( L"KnownDllPath" );
++    UNICODE_STRING lock_name = RTL_CONSTANT_STRING( L"\\KernelObjects\\__wine_known_dlls32" );
++    UNICODE_STRING native_name = RTL_CONSTANT_STRING( L"\\KnownDlls" );
++    UNICODE_STRING target = RTL_CONSTANT_STRING( sysdir );
++    WCHAR buffer[ARRAY_SIZE(sysdir) + 80];
++    char info[1024];
++    DIRECTORY_BASIC_INFORMATION *entry = (DIRECTORY_BASIC_INFORMATION *)info;
++    OBJECT_ATTRIBUTES attr;
++    HANDLE lock, native, handle, mapping;
++    UNICODE_STRING str;
++    IO_STATUS_BLOCK io;
++    LARGE_INTEGER size, timeout;
++    ULONG context = 0;
++
++    InitializeObjectAttributes( &attr, &path_name, 0, root, NULL );
++    if (!NtOpenSymbolicLinkObject( &handle, SYMBOLIC_LINK_QUERY, &attr ))
++    {
++        NtClose( handle );
++        return;
++    }
++
++    InitializeObjectAttributes( &attr, &lock_name, OBJ_OPENIF, 0, NULL );
++    if (!NT_SUCCESS(NtCreateMutant( &lock, MUTANT_ALL_ACCESS, &attr, FALSE ))) return;
++    /* an abandoned lock is ours too: names that exist already are kept */
++    timeout.QuadPart = -30 * (LONGLONG)10000000;  /* the owner may be frozen by a debugger */
++    if (NtWaitForSingleObject( lock, FALSE, &timeout ) == STATUS_TIMEOUT)
++    {
++        NtClose( lock );
++        return;
++    }
++
++    InitializeObjectAttributes( &attr, &path_name, 0, root, NULL );
++    if (!NtOpenSymbolicLinkObject( &handle, SYMBOLIC_LINK_QUERY, &attr ))
++    {
++        NtClose( handle );
++        goto done;
++    }
++
++    InitializeObjectAttributes( &attr, &native_name, OBJ_CASE_INSENSITIVE, 0, NULL );
++    if (NtOpenDirectoryObject( &native, DIRECTORY_QUERY, &attr )) goto done;
++    while (NT_SUCCESS(NtQueryDirectoryObject( native, entry, sizeof(info), TRUE, FALSE, &context, NULL )))
++    {
++        if (wcscmp( entry->ObjectTypeName.Buffer, L"Section" )) continue;
++        if (swprintf( buffer, ARRAY_SIZE(buffer), L"\\??\\%s\\%s", sysdir, entry->ObjectName.Buffer ) < 0) continue;
++        RtlInitUnicodeString( &str, buffer );
++        InitializeObjectAttributes( &attr, &str, OBJ_CASE_INSENSITIVE, 0, NULL );
++        if (NtOpenFile( &handle, GENERIC_READ | SYNCHRONIZE, &attr, &io, FILE_SHARE_READ | FILE_SHARE_DELETE,
++                        FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE ))
++            continue;
++        InitializeObjectAttributes( &attr, &entry->ObjectName, OBJ_CASE_INSENSITIVE | OBJ_PERMANENT, root, NULL );
++        size.QuadPart = 0;
++        if (!NtCreateSection( &mapping, STANDARD_RIGHTS_REQUIRED | SECTION_QUERY | SECTION_MAP_READ | SECTION_MAP_EXECUTE,
++                              &attr, &size, PAGE_EXECUTE_READ, SEC_IMAGE, handle ))
++            NtClose( mapping );
++        NtClose( handle );
++    }
++    NtClose( native );
++
++    InitializeObjectAttributes( &attr, &path_name, OBJ_PERMANENT, root, NULL );
++    if (!NtCreateSymbolicLinkObject( &handle, SYMBOLIC_LINK_ALL_ACCESS, &attr, &target )) NtClose( handle );
++done:
++    NtReleaseMutant( lock, NULL );
++    NtClose( lock );
++}
++
+ static void open_known_dll_ntdir(void)
+ {
+     UNICODE_STRING dir = RTL_CONSTANT_STRING( L"\\KnownDlls" );
+@@ -4350,7 +4426,8 @@
+         break;
+     }
+     InitializeObjectAttributes( &attr, &dir, OBJ_CASE_INSENSITIVE, 0, NULL );
+-    NtOpenDirectoryObject( &known_dlls_ntdir, DIRECTORY_ALL_ACCESS, &attr );
++    if (NtOpenDirectoryObject( &known_dlls_ntdir, DIRECTORY_ALL_ACCESS, &attr )) return;
++    if (current_machine == IMAGE_FILE_MACHINE_I386 && NtCurrentTeb()->WowTebOffset) fill_known_dlls32( known_dlls_ntdir );
+ }
+ 
+ #ifdef __arm64ec__
+diff --git a/programs/wineboot/wineboot.c b/programs/wineboot/wineboot.c
+--- a/programs/wineboot/wineboot.c
++++ b/programs/wineboot/wineboot.c
+@@ -975,6 +975,7 @@
+ struct known_dll
+ {
+     struct list entry;
++    BOOL        native;
+     WCHAR       name[64];
+ };
+ 
+@@ -986,6 +987,7 @@
+         if (!wcsicmp( name, dll->name )) return;
+ 
+     dll = malloc( sizeof(*dll) );
++    dll->native = FALSE;
+     wcscpy( dll->name, name );
+     list_add_tail( dll_list, &dll->entry );
+ }
+@@ -1020,7 +1022,7 @@
+     WCHAR name[64], value[64], sysdir[MAX_PATH];
+     UNICODE_STRING str, target;
+     OBJECT_ATTRIBUTES attr;
+-    HANDLE handle, root, mapping;
++    HANDLE handle, root, mapping, lock = 0;
+     DWORD type, idx = 0;
+     HKEY key;
+ 
+@@ -1043,24 +1045,45 @@
+     {
+         WORD machine = machines[i].Native ? IMAGE_FILE_MACHINE_TARGET_HOST : machines[i].Machine;
+ 
++        /* the first 32-bit process fills its directory, see fill_known_dlls32 in ntdll; it waits for this lock */
++        BOOL later = !machines[i].Native && machine == IMAGE_FILE_MACHINE_I386;
++
+         if (!GetSystemWow64Directory2W( sysdir, MAX_PATH, machine )) continue;
++        if (later)
++        {
++            RtlInitUnicodeString( &str, L"\\KernelObjects\\__wine_known_dlls32" );
++            InitializeObjectAttributes( &attr, &str, 0, 0, NULL );
++            if (NtCreateMutant( &lock, MUTANT_ALL_ACCESS, &attr, TRUE )) lock = 0;
++        }
+         RtlInitUnicodeString( &str, get_known_dll_ntdir( machine ));
+         InitializeObjectAttributes( &attr, &str, OBJ_PERMANENT, 0, NULL );
+-        if (NtCreateDirectoryObject( &root, DIRECTORY_ALL_ACCESS, &attr )) continue;
++        if (NtCreateDirectoryObject( &root, DIRECTORY_ALL_ACCESS, &attr )) goto next;
+ 
+         RtlInitUnicodeString( &target, sysdir );
+         RtlInitUnicodeString( &str, L"KnownDllPath" );
+         InitializeObjectAttributes( &attr, &str, OBJ_PERMANENT, root, NULL );
+-        if (!NtCreateSymbolicLinkObject( &handle, SYMBOLIC_LINK_ALL_ACCESS, &attr, &target ))
++        if (!later && !NtCreateSymbolicLinkObject( &handle, SYMBOLIC_LINK_ALL_ACCESS, &attr, &target ))
+             NtClose( handle );
+ 
+         LIST_FOR_EACH_ENTRY( dll, &dlls, struct known_dll, entry )
+         {
++            if (later && dll->native) continue;
+             if (!(mapping = create_known_dll_section( sysdir, root, dll->name ))) continue;
+-            if (machines[i].Native) add_imports( &dlls, mapping );
++            if (machines[i].Native)
++            {
++                dll->native = TRUE;
++                add_imports( &dlls, mapping );
++            }
+             NtClose( mapping );
+         }
+         NtClose( root );
++    next:
++        if (lock)
++        {
++            NtReleaseMutant( lock, NULL );
++            NtClose( lock );
++            lock = 0;
++        }
+     }
+ 
+     LIST_FOR_EACH_ENTRY_SAFE( dll, next, &dlls, struct known_dll, entry )

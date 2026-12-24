@@ -40,3 +40,4 @@
 0039-no-waiting-for-a-dead-thread-at-exit.patch
 0040-the-control-keeps-the-keyboard-after-a-file-dialog.patch
 0041-remember-the-fonts-between-programs.patch
+0042-fill-the-32-bit-known-files-when-needed.patch
