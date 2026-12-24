@@ -1,0 +1,360 @@
+Subject: win32u: remember what the system's fonts hold
+
+Every program that shows a window opened and parsed every font of the
+system, about 850 files, as it started; several do so when a space wakes up.
+What was found is now kept in ~/.cache/raye-wine, and a font is only parsed
+again when its size, inode or change time is another. A damaged cache is
+ignored and written again.
+---
+diff --git a/dlls/win32u/freetype.c b/dlls/win32u/freetype.c
+--- a/dlls/win32u/freetype.c
++++ b/dlls/win32u/freetype.c
+@@ -1016,6 +1016,323 @@
+     free( This );
+ }
+ 
++/*
++ * What parsing found in each font file, kept in ~/.cache/raye-wine from one
++ * process to the next: every process lists every font of the system, and
++ * opening and parsing them all is half of the start of a small program.
++ * An entry only counts while its file keeps its size, inode and change time.
++ * The cache is never needed: anything unexpected in it, and the font is parsed.
++ */
++#define FACE_CACHE_MAGIC   0x31434652   /* RFC1 */
++#define FACE_CACHE_MAX     (32 * 1024 * 1024)
++#define FACE_CACHE_STRINGS 5            /* path, then the four names */
++
++struct face_cache_header
++{
++    UINT magic;
++    UINT entry_size;
++    UINT count;
++    UINT strings_size;
++    UINT checksum;
++};
++
++struct face_cache_entry
++{
++    UINT64        ino;
++    UINT64        size;
++    INT64         ctime_sec;
++    INT64         ctime_nsec;
++    UINT          hash;
++    UINT          face_index;
++    UINT          num_faces;
++    UINT          ntm_flags;
++    UINT          weight;
++    UINT          font_version;
++    FONTSIGNATURE fs;
++    UINT          strings[FACE_CACHE_STRINGS]; /* offsets, 0 for none */
++};
++
++static struct
++{
++    BOOL                           active;    /* only while the system's fonts are listed */
++    void                          *map;
++    size_t                         map_size;
++    const struct face_cache_entry *entries;
++    const char                    *strings;
++    UINT                           count, strings_size;
++    UINT                           next;      /* fonts come in the same order each time */
++    struct face_cache_entry       *seen;
++    char                          *seen_strings;
++    UINT                           seen_count, seen_max, seen_strings_size, seen_strings_max;
++    BOOL                           changed;
++    char                           path[1024];
++} face_cache;
++
++static UINT hash_path( const char *path )
++{
++    UINT hash = 2166136261u;
++    while (*path) hash = (hash ^ (unsigned char)*path++) * 16777619u;
++    return hash;
++}
++
++static UINT face_cache_checksum( UINT sum, const void *data, size_t size )
++{
++    const UINT *ptr = data;
++    for (size /= sizeof(*ptr); size; size--) sum = ((sum << 5) | (sum >> 27)) + *ptr++ * 2654435761u;
++    return sum;
++}
++
++static BOOL face_cache_dir( char *path, size_t size )
++{
++    const char *home;
++    int len;
++
++    if ((home = getenv( "XDG_CACHE_HOME" )) && home[0] == '/') len = snprintf( path, size, "%s", home );
++    else if ((home = getenv( "HOME" )) && home[0] == '/') len = snprintf( path, size, "%s/.cache", home );
++    else return FALSE;
++    return len > 0 && len < size - 64;
++}
++
++static void face_cache_open(void)
++{
++    const struct face_cache_header *header;
++    struct stat st;
++    size_t len;
++    int fd;
++
++    if (!face_cache_dir( face_cache.path, sizeof(face_cache.path) )) return;
++    len = strlen( face_cache.path );
++    snprintf( face_cache.path + len, sizeof(face_cache.path) - len, "/raye-wine/fonts-%04x", (UINT)system_lcid );
++    face_cache.active = TRUE;
++
++    if ((fd = open( face_cache.path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC )) == -1) return;
++    if (!fstat( fd, &st ) && S_ISREG( st.st_mode ) && st.st_uid == geteuid() &&
++        st.st_size > sizeof(*header) && st.st_size <= FACE_CACHE_MAX)
++    {
++        /* files are replaced, never written in place, so the mapping stays whole */
++        face_cache.map = mmap( NULL, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0 );
++        if (face_cache.map == MAP_FAILED) face_cache.map = NULL;
++    }
++    close( fd );
++    if (!(header = face_cache.map)) return;
++
++    face_cache.map_size = st.st_size;
++    if (header->magic != FACE_CACHE_MAGIC || header->entry_size != sizeof(struct face_cache_entry) ||
++        header->count > FACE_CACHE_MAX / sizeof(struct face_cache_entry) || !header->strings_size ||
++        sizeof(*header) + (UINT64)header->count * sizeof(struct face_cache_entry) + header->strings_size != st.st_size)
++    {
++        WARN( "ignoring %s\n", debugstr_a(face_cache.path) );
++        return;
++    }
++    face_cache.entries = (const struct face_cache_entry *)(header + 1);
++    face_cache.count = header->count;
++    face_cache.strings = (const char *)(face_cache.entries + header->count);
++    face_cache.strings_size = header->strings_size;
++    /* every string ends inside the file, whatever its offset */
++    if (header->strings_size % sizeof(UINT) || face_cache.strings[face_cache.strings_size - 1] ||
++        header->checksum != face_cache_checksum( face_cache_checksum( 0, face_cache.entries, header->count *
++                                                 sizeof(*face_cache.entries) ), face_cache.strings, header->strings_size ))
++    {
++        WARN( "%s is damaged\n", debugstr_a(face_cache.path) );
++        face_cache.count = 0;
++    }
++}
++
++static const char *face_cache_string( const struct face_cache_entry *entry, UINT i )
++{
++    UINT offset = entry->strings[i];
++    return offset && offset < face_cache.strings_size ? face_cache.strings + offset : NULL;
++}
++
++static BOOL face_cache_match( const struct face_cache_entry *entry, UINT hash, const char *path, UINT face_index,
++                              const struct stat *st )
++{
++    const char *name;
++
++    return entry->hash == hash && entry->face_index == face_index && entry->ino == st->st_ino &&
++           entry->size == st->st_size && entry->ctime_sec == st->st_ctim.tv_sec &&
++           entry->ctime_nsec == st->st_ctim.tv_nsec &&
++           (name = face_cache_string( entry, 0 )) && !strcmp( name, path );
++}
++
++static WCHAR *face_cache_name( const char *str )
++{
++    WCHAR *ret;
++    DWORD len, size;
++
++    if (!str) return NULL;
++    len = strlen( str ) + 1;
++    if ((ret = malloc( len * sizeof(WCHAR) ))) RtlUTF8ToUnicodeN( ret, len * sizeof(WCHAR), &size, str, len );
++    return ret;
++}
++
++static UINT face_cache_keep_string( const char *str )
++{
++    UINT ret = face_cache.seen_strings_size, offset, len;
++    char *buffer;
++
++    if (!str) return 0;
++    len = strlen( str ) + 1;
++    if (ret + len + 2 * sizeof(UINT) > face_cache.seen_strings_max)
++    {
++        UINT max = max( 128 * 1024, 2 * (ret + len) );
++        if (!(buffer = realloc( face_cache.seen_strings, max ))) return 0;
++        face_cache.seen_strings = buffer;
++        face_cache.seen_strings_max = max;
++    }
++    if (!ret) /* offset 0 stands for none */
++    {
++        memset( face_cache.seen_strings, 0, sizeof(UINT) );
++        ret = sizeof(UINT);
++    }
++    offset = ret;
++    memcpy( face_cache.seen_strings + ret, str, len );
++    for (ret += len; ret % sizeof(UINT); ret++) face_cache.seen_strings[ret] = 0;
++    face_cache.seen_strings_size = ret;
++    return offset;
++}
++
++/* remembers one font for the next cache */
++static void face_cache_keep( const struct face_cache_entry *entry, const char * const *strings )
++{
++    struct face_cache_entry *new_entry;
++    UINT i;
++
++    if (face_cache.seen_count == face_cache.seen_max)
++    {
++        UINT max = max( 1024, 2 * face_cache.seen_max );
++        if (!(new_entry = realloc( face_cache.seen, max * sizeof(*new_entry) ))) return;
++        face_cache.seen = new_entry;
++        face_cache.seen_max = max;
++    }
++    new_entry = &face_cache.seen[face_cache.seen_count++];
++    *new_entry = *entry;
++    for (i = 0; i < FACE_CACHE_STRINGS; i++) new_entry->strings[i] = face_cache_keep_string( strings[i] );
++}
++
++static struct unix_face *face_cache_find( const char *path, UINT face_index )
++{
++    const struct face_cache_entry *entry = NULL;
++    const char *strings[FACE_CACHE_STRINGS];
++    UINT i, hash = hash_path( path );
++    struct unix_face *face;
++    struct stat st;
++
++    if (!face_cache.count || stat( path, &st )) return NULL;
++    for (i = 0; i < face_cache.count; i++)
++    {
++        UINT pos = (face_cache.next + i) % face_cache.count;
++        if (!face_cache_match( &face_cache.entries[pos], hash, path, face_index, &st )) continue;
++        entry = &face_cache.entries[pos];
++        face_cache.next = pos + 1;
++        break;
++    }
++    if (!entry) return NULL;
++    for (i = 0; i < FACE_CACHE_STRINGS; i++) strings[i] = face_cache_string( entry, i );
++    if (!strings[1] || !(face = calloc( 1, sizeof(*face) ))) return NULL;
++
++    face->scalable = TRUE;
++    face->num_faces = entry->num_faces;
++    face->ntm_flags = entry->ntm_flags;
++    face->weight = entry->weight;
++    face->font_version = entry->font_version;
++    face->fs = entry->fs;
++    face->family_name = face_cache_name( strings[1] );
++    face->second_name = face_cache_name( strings[2] );
++    face->style_name = face_cache_name( strings[3] );
++    face->full_name = face_cache_name( strings[4] );
++    if (!face->family_name)
++    {
++        unix_face_destroy( face );
++        return NULL;
++    }
++    face_cache_keep( entry, strings );
++    return face;
++}
++
++/* a font that had to be parsed */
++static void face_cache_add( const char *path, UINT face_index, const struct unix_face *face )
++{
++    const WCHAR *names[] = { face->family_name, face->second_name, face->style_name, face->full_name };
++    char buffers[ARRAY_SIZE(names)][512];
++    const char *strings[FACE_CACHE_STRINGS] = { path };
++    struct face_cache_entry entry = { 0 };
++    struct stat st;
++    DWORD size;
++    UINT i, len;
++
++    if (!face->scalable || face->ft_face || !face->family_name || stat( path, &st )) return;
++    /* a file still being replaced is not remembered yet */
++    if (st.st_ctim.tv_sec + 2 > time( NULL )) return;
++    for (i = 0; i < ARRAY_SIZE(names); i++)
++    {
++        if (!names[i]) continue;
++        len = lstrlenW( names[i] ) + 1;
++        if (len * 3 > sizeof(buffers[i])) return;
++        if (RtlUnicodeToUTF8N( buffers[i], sizeof(buffers[i]), &size, names[i], len * sizeof(WCHAR) )) return;
++        strings[i + 1] = buffers[i];
++    }
++    entry.ino = st.st_ino;
++    entry.size = st.st_size;
++    entry.ctime_sec = st.st_ctim.tv_sec;
++    entry.ctime_nsec = st.st_ctim.tv_nsec;
++    entry.hash = hash_path( path );
++    entry.face_index = face_index;
++    entry.num_faces = face->num_faces;
++    entry.ntm_flags = face->ntm_flags;
++    entry.weight = face->weight;
++    entry.font_version = face->font_version;
++    entry.fs = face->fs;
++    face_cache_keep( &entry, strings );
++    face_cache.changed = TRUE;
++}
++
++static BOOL write_all( int fd, const void *data, size_t size )
++{
++    const char *ptr = data;
++    ssize_t ret;
++
++    while (size)
++    {
++        if ((ret = write( fd, ptr, size )) <= 0) return FALSE;
++        ptr += ret;
++        size -= ret;
++    }
++    return TRUE;
++}
++
++static void face_cache_save(void)
++{
++    struct face_cache_header header = { FACE_CACHE_MAGIC, sizeof(struct face_cache_entry),
++                                        face_cache.seen_count, face_cache.seen_strings_size };
++    char dir[1024], tmp[1088];
++    int fd;
++    BOOL ok;
++
++    if (!face_cache_dir( dir, sizeof(dir) )) return;
++    header.checksum = face_cache_checksum( face_cache_checksum( 0, face_cache.seen, header.count * sizeof(*face_cache.seen) ),
++                                           face_cache.seen_strings, header.strings_size );
++    mkdir( dir, 0700 );
++    strcat( dir, "/raye-wine" );
++    mkdir( dir, 0700 );
++    snprintf( tmp, sizeof(tmp), "%s/new-XXXXXX", dir );
++    if ((fd = mkstemp( tmp )) == -1) return;
++    ok = write_all( fd, &header, sizeof(header) ) &&
++         write_all( fd, face_cache.seen, face_cache.seen_count * sizeof(*face_cache.seen) ) &&
++         write_all( fd, face_cache.seen_strings, face_cache.seen_strings_size );
++    if (close( fd )) ok = FALSE;
++    if (!ok || rename( tmp, face_cache.path )) unlink( tmp );
++}
++
++static void face_cache_close(void)
++{
++    if (face_cache.active && face_cache.changed && face_cache.seen_count) face_cache_save();
++    if (face_cache.map) munmap( face_cache.map, face_cache.map_size );
++    free( face_cache.seen );
++    free( face_cache.seen_strings );
++    memset( &face_cache, 0, sizeof(face_cache) );
++}
++
+ static int add_unix_face( const char *unix_name, const WCHAR *file, void *data_ptr, SIZE_T data_size,
+                           DWORD face_index, DWORD flags, DWORD *num_faces )
+ {
+@@ -1024,8 +1341,12 @@
+ 
+     if (num_faces) *num_faces = 0;
+ 
+-    if (!(unix_face = unix_face_create( unix_name, data_ptr, data_size, face_index, flags )))
+-        return 0;
++    if (!face_cache.active || !unix_name || !(unix_face = face_cache_find( unix_name, face_index )))
++    {
++        if (!(unix_face = unix_face_create( unix_name, data_ptr, data_size, face_index, flags )))
++            return 0;
++        if (face_cache.active && unix_name) face_cache_add( unix_name, face_index, unix_face );
++    }
+ 
+     if (unix_face->family_name[0] == '.') /* Ignore fonts with names beginning with a dot */
+     {
+@@ -1542,7 +1863,9 @@
+ static void freetype_load_fonts(void)
+ {
+ #ifdef SONAME_LIBFONTCONFIG
++    face_cache_open();
+     load_fontconfig_fonts();
++    face_cache_close();
+ #elif defined(__APPLE__)
+     load_mac_fonts();
+ #elif defined(__ANDROID__)
